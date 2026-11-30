@@ -157,11 +157,15 @@ export function ProjectDetail({ id }: { id: string }) {
           </span>
 
           <div className="flex-1 min-w-[200px]">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h1 className="text-[20px] font-bold text-[var(--text-hi)] [font-family:var(--f-title)] tracking-[0.02em]">
                 {project.name}
               </h1>
-              {completed && <span className="text-[var(--gold)] text-[14px]">✓ Completed</span>}
+              {completed && (
+                <span className="text-[var(--gold)] text-[14px] whitespace-nowrap">
+                  ✓ Completed
+                </span>
+              )}
             </div>
             {project.description && (
               <p className="text-[12px] text-[var(--text-mid)] mt-1 max-w-[640px]">
@@ -200,7 +204,7 @@ export function ProjectDetail({ id }: { id: string }) {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             <button type="button" onClick={() => setShowEdit(true)} className={btnGhost}>
               Edit
             </button>
@@ -209,20 +213,22 @@ export function ProjectDetail({ id }: { id: string }) {
                 Archive
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleComplete}
-              disabled={!canComplete || completeProject.isPending}
-              className={cn(
-                'px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] [font-family:var(--f-title)] rounded-[var(--r-sm)] border transition-all',
-                canComplete
-                  ? 'bg-gradient-to-br from-[var(--gold-fill-2)] to-[var(--gold-fill)] text-[var(--on-gold-fill)] border-[var(--gold-fill)] hover:-translate-y-px'
-                  : 'border-[var(--border)] text-[var(--text-lo)] opacity-50 cursor-not-allowed',
-              )}
-              title={canComplete ? 'Claim reward' : 'Finish all tasks first'}
-            >
-              ✓ Complete
-            </button>
+            {!completed && (
+              <button
+                type="button"
+                onClick={handleComplete}
+                disabled={!canComplete || completeProject.isPending}
+                className={cn(
+                  'px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] [font-family:var(--f-title)] rounded-[var(--r-sm)] border transition-all',
+                  canComplete
+                    ? 'bg-gradient-to-br from-[var(--gold-fill-2)] to-[var(--gold-fill)] text-[var(--on-gold-fill)] border-[var(--gold-fill)] hover:-translate-y-px'
+                    : 'border-[var(--border)] text-[var(--text-lo)] opacity-50 cursor-not-allowed',
+                )}
+                title={canComplete ? 'Claim reward' : 'Finish all tasks first'}
+              >
+                ✓ Complete
+              </button>
+            )}
           </div>
         </div>
 
