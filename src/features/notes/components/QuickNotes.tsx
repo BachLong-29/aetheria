@@ -28,17 +28,22 @@ export function QuickNotes() {
 
   const { data: notes = [], isLoading } = useNotes();
 
-  // Dealt-with notes sink to the bottom rather than vanishing: still there to
-  // look back at, but out of the way of the ones still waiting. Sorted here
-  // rather than on the server so ticking one slides it down at once, off the
-  // optimistic update, with no round trip in between.
+  // Dealt-with notes are hidden until asked for: they are history, not work.
+  // They stay one tap away behind the "Show done" toggle. Filtered and sorted
+  // here rather than on the server so ticking one drops it out at once, off
+  // the optimistic update, with no round trip in between.
+  const [showDone, setShowDone] = useState(false);
+  const doneCount = useMemo(() => notes.filter((n) => !!n.archivedAt).length, [notes]);
   const ordered = useMemo(
     () =>
-      [...notes].sort(
-        (a, b) =>
-          Number(!!a.archivedAt) - Number(!!b.archivedAt) || b.createdAt.localeCompare(a.createdAt),
-      ),
-    [notes],
+      notes
+        .filter((n) => showDone || !n.archivedAt)
+        .sort(
+          (a, b) =>
+            Number(!!a.archivedAt) - Number(!!b.archivedAt) ||
+            b.createdAt.localeCompare(a.createdAt),
+        ),
+    [notes, showDone],
   );
   const createNote = useCreateNote();
   const toggleArchived = useToggleNoteArchived();
@@ -105,6 +110,11 @@ export function QuickNotes() {
               </p>
             ) : (
               <div className="flex max-h-[40vh] flex-col gap-1.5 overflow-y-auto">
+                {ordered.length === 0 && (
+                  <p className="py-4 text-center text-[12px] text-[var(--text-lo)]">
+                    All caught up.
+                  </p>
+                )}
                 {ordered.map((note) => {
                   const done = !!note.archivedAt;
                   return (
@@ -140,6 +150,17 @@ export function QuickNotes() {
                   );
                 })}
               </div>
+            )}
+
+            {doneCount > 0 && (
+              <button
+                type="button"
+                aria-pressed={showDone}
+                onClick={() => setShowDone((v) => !v)}
+                className={doneToggle}
+              >
+                {showDone ? 'Hide done' : `Show done (${doneCount})`}
+              </button>
             )}
           </div>
         </ModalBody>
@@ -180,4 +201,9 @@ const toTask = cn(
   'shrink-0 rounded-[var(--r-sm)] border border-[var(--border)] px-1.5 py-0.5',
   'text-[9px] font-bold tracking-[0.06em] text-[var(--text-lo)] uppercase [font-family:var(--f-title)]',
   'transition-colors hover:border-[var(--gold)] hover:text-[var(--gold)]',
+);
+
+const doneToggle = cn(
+  'self-start text-[10px] font-bold tracking-[0.06em] text-[var(--text-lo)] uppercase',
+  '[font-family:var(--f-title)] transition-colors hover:text-[var(--gold)]',
 );
