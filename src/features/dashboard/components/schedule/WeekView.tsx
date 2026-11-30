@@ -408,10 +408,15 @@ export function WeekView({
               // the column cannot account for is worse than no total. Same for
               // tasks above: the meter counts what the column actually shows.
               const dayEvents = display.showEvents ? (eventsByDate[dayStr] ?? []) : [];
+              // Habits fill the day too: the server counts every habit due that day
+              // (schedule-engine / computeCapacity), so leaving them out made this
+              // meter disagree with the "Ngày quá tải" notification.
+              const dayHabits = display.showHabits ? getHabitsForDay(dayStr) : [];
               // Events are not tasks, but a busy one still spends the day.
               const taskUsageMinutes =
                 getTaskUsageForDay(dayTaskEntries.map((entry) => entry.block)) +
-                dayEvents.reduce((sum, e) => sum + (e.busy && !e.allDay ? e.duration : 0), 0);
+                dayEvents.reduce((sum, e) => sum + (e.busy && !e.allDay ? e.duration : 0), 0) +
+                dayHabits.reduce((sum, h) => sum + (h.duration ?? 0), 0);
               const isToday = dayStr === todayStr;
               const dayNum = new Date(dayStr).getDate();
 
@@ -465,7 +470,7 @@ export function WeekView({
                           item: q,
                           time: q.dueTime,
                         })),
-                        ...(display.showHabits ? getHabitsForDay(dayStr) : []).map((h) => ({
+                        ...dayHabits.map((h) => ({
                           kind: 'habit' as const,
                           item: h,
                           time: dow
