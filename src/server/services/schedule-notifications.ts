@@ -17,6 +17,11 @@ interface PendingNotification {
   /** Hidden until then; omit to show at once. */
   notifyAt?: Date;
   entityId?: string;
+  /**
+   * The message reflects live numbers (e.g. planned hours), so an existing
+   * row is rewritten each run instead of staying frozen at first insert.
+   */
+  refresh?: boolean;
 }
 
 // Persistent (DB-backed) throttle: this rebuilds the whole calendar + writes
@@ -159,6 +164,14 @@ async function runScheduleNotificationGeneration(userId: string): Promise<void> 
       message: `Hôm nay đã lên ${h(capacity.plannedMinutes)}h / ${h(capacity.availableMinutes)}h khả dụng`,
       dedupeKey: `overload:${todayKey}`,
       expiresAt: endOfToday,
+      refresh: true,
+    });
+  } else {
+    // The day is no longer overloaded (items moved or removed): drop today's
+    // warning instead of leaving a stale figure that the week view disagrees with.
+    await NotificationModel.deleteOne({
+      userId: new mongoose.Types.ObjectId(userId),
+      dedupeKey: `overload:${todayKey}`,
     });
   }
 
@@ -182,11 +195,11 @@ async function runScheduleNotificationGeneration(userId: string): Promise<void> 
       NotificationModel.updateOne(
         { userId: uid, dedupeKey: n.dedupeKey },
         {
+          ...(n.refresh ? { $set: { title: n.title, message: n.message } } : {}),
           $setOnInsert: {
             userId: uid,
             type: n.type,
-            title: n.title,
-            message: n.message,
+            ...(n.refresh ? {} : { title: n.title, message: n.message }),
             dedupeKey: n.dedupeKey,
             expiresAt: n.expiresAt,
             notifyAt: n.notifyAt,
