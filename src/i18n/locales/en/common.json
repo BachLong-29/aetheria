@@ -710,11 +710,10 @@
       "today": "TODAY"
     },
     "questCard": {
-      "moreActions": "More actions",
-      "moveToNextDay": "Move to next day",
-      "cloneTask": "Clone task",
       "edit": "Edit",
+      "cloneTask": "Clone task",
       "goToHabits": "Go to Habits",
+      "moveToNextDay": "Move to next day",
       "deleteQuest": "Delete quest",
       "editSessions": "Sessions"
     },

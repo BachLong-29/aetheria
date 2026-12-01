@@ -710,11 +710,10 @@
       "today": "วันนี้"
     },
     "questCard": {
-      "moreActions": "การกระทำเพิ่มเติม",
-      "moveToNextDay": "ย้ายไปวันถัดไป",
-      "cloneTask": "โคลนงาน",
       "edit": "แก้ไข",
+      "cloneTask": "โคลนงาน",
       "goToHabits": "ไปที่แท็บ Habits",
+      "moveToNextDay": "ย้ายไปวันถัดไป",
       "deleteQuest": "ลบเควสต์",
       "editSessions": "แก้ช่วงเวลา"
     },

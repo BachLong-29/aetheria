@@ -286,7 +286,8 @@ function DraggableCard({
 
 // ─── Style constants ──────────────────────────────────────────────────────────
 
-const slotBase = 'px-3 py-2.5 transition-colors duration-150 border-l-[3px] border-transparent';
+const slotBase =
+  'px-3 py-2.5 max-sm:px-2 transition-colors duration-150 border-l-[3px] border-transparent';
 const slotOver = 'ring-1 ring-inset ring-[oklch(0.74_0.17_85_/_0.25)]';
 
 const slotHead =

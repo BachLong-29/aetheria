@@ -710,11 +710,10 @@
       "today": "HÔM NAY"
     },
     "questCard": {
-      "moreActions": "Thao tác khác",
-      "moveToNextDay": "Dời sang ngày mai",
-      "cloneTask": "Nhân bản task",
       "edit": "Sửa",
+      "cloneTask": "Nhân bản task",
       "goToHabits": "Đến tab Habits",
+      "moveToNextDay": "Dời sang ngày mai",
       "deleteQuest": "Xoá quest",
       "editSessions": "Sửa lịch"
     },

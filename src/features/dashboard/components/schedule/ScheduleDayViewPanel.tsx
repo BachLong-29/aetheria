@@ -19,6 +19,7 @@ import { parseLocalDate, toLocalDate } from '@/features/tasks/utils/date.utils';
 
 import type { UITask } from '@/features/tasks/data/mock';
 
+import { useCollapseOnScroll } from '../../hooks/useCollapseOnScroll';
 import { useDeleteQuest } from '../../hooks/useDeleteQuest';
 import { useScheduleDayTasks } from '../../hooks/useScheduleDayTasks';
 import type { Quest } from '../../types';
@@ -100,6 +101,9 @@ export function ScheduleDayViewPanel({
     () => (showEvents ? [...visibleTasks, ...dayEvents.map(eventToUITask)] : visibleTasks),
     [showEvents, visibleTasks, dayEvents],
   );
+  const { collapsed: progressHidden, onScroll: onListScroll } = useCollapseOnScroll(
+    `${date}:${listTasks.length}`,
+  );
   const editFromList = (task: UITask) => {
     if (task.source !== 'event') return onEdit(task);
     setEditingEvent(dayEvents.find((e) => e.id === task.id) ?? null);
@@ -127,38 +131,56 @@ export function ScheduleDayViewPanel({
             <span className={questTitleText}>{t('quests.title')}</span>
             {!newMenuTarget && newMenu}
           </div>
-          {/* Phone: the app's progress — a big count, "of N cleared", one thick bar. */}
-          <div className={progMobile}>
-            <div className="flex items-baseline gap-2">
-              <span className={progMobileCount}>{progress.done}</span>
-              <span className={progMobileOf}>{t('quests.cleared', { total: progress.total })}</span>
-            </div>
-            <div className={progMobileTrack}>
-              <div className={progMobileFill} style={{ width: `${progress.pct}%` }} />
-            </div>
-            {load && (
-              <div className="mt-1 flex flex-col gap-1.5">
-                <div className="flex items-baseline justify-between text-[12px] text-[var(--text-mid)]">
-                  <span>{t('quests.workload')}</span>
-                  <span className={cn('font-semibold', loadText[load.status])}>
-                    {formatHours(load.planned)} / {formatHours(load.capacity)}
-                    {load.eventMinutes > 0 && (
-                      <span className="ml-1 text-[var(--rose)]">
-                        ({t('quests.workloadEvents', { time: formatHours(load.eventMinutes) })})
+          {/* Phone: progress in two rows (counts, then two thin bars) so the list keeps the room.
+              It folds away while the list is read downward and returns on the way up. */}
+          <div
+            aria-hidden={progressHidden}
+            inert={progressHidden}
+            className={cn(
+              progMobileWrap,
+              progressHidden ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]',
+            )}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className={progMobile}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className={progMobileCount}>{progress.done}</span>
+                    <span className={progMobileOf}>
+                      {t('quests.cleared', { total: progress.total })}
+                    </span>
+                  </div>
+                  {load && (
+                    <div className="flex items-baseline gap-1.5 text-[12px] text-[var(--text-mid)]">
+                      <span>{t('quests.workload')}</span>
+                      <span className={cn('font-semibold', loadText[load.status])}>
+                        {formatHours(load.planned)} / {formatHours(load.capacity)}
+                        {load.eventMinutes > 0 && (
+                          <span className="ml-1 text-[var(--rose)]">
+                            ({t('quests.workloadEvents', { time: formatHours(load.eventMinutes) })})
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </span>
+                    </div>
+                  )}
                 </div>
-                <div className="h-1 overflow-hidden rounded-full bg-[var(--border)]">
-                  <div
-                    className={cn('h-full rounded-full', loadFill[load.status])}
-                    style={{
-                      width: `${Math.min(100, load.capacity > 0 ? (load.planned / load.capacity) * 100 : 0)}%`,
-                    }}
-                  />
+                <div className="flex flex-col gap-1">
+                  <div className={progMobileTrack}>
+                    <div className={progMobileFill} style={{ width: `${progress.pct}%` }} />
+                  </div>
+                  {load && (
+                    <div className="h-[3px] overflow-hidden rounded-full bg-[var(--border)]">
+                      <div
+                        className={cn('h-full rounded-full', loadFill[load.status])}
+                        style={{
+                          width: `${Math.min(100, load.capacity > 0 ? (load.planned / load.capacity) * 100 : 0)}%`,
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
-            )}
+            </div>
           </div>
           <div className={cn(questProgressRow, 'max-md:hidden')}>
             <div className={progBarWrap}>
@@ -202,6 +224,7 @@ export function ScheduleDayViewPanel({
           hideDateNavOnMobile
           roundedTop={!showQuests}
           hideProgress={showQuests}
+          onListScroll={onListScroll}
         />
       </div>
 
@@ -326,10 +349,12 @@ const loadFill = {
   tight: 'bg-[var(--gold)]',
   overloaded: 'bg-[var(--rose)]',
 } as const;
-const progMobile = 'md:hidden flex flex-col gap-2 px-3 pb-3 pt-1';
+const progMobileWrap =
+  'md:hidden grid transition-[grid-template-rows,opacity] duration-200 motion-reduce:transition-none';
+const progMobile = 'flex flex-col gap-1.5 px-3 pb-2 pt-1';
 const progMobileCount =
-  '[font-family:var(--f-title)] text-[28px] font-bold leading-none text-[var(--gold-hi)]';
-const progMobileOf = 'text-[15px] text-[var(--text-mid)]';
-const progMobileTrack = 'h-2 overflow-hidden rounded-full bg-[var(--border)]';
+  '[font-family:var(--f-title)] text-[20px] font-bold leading-none text-[var(--gold-hi)]';
+const progMobileOf = 'text-[12px] text-[var(--text-mid)]';
+const progMobileTrack = 'h-1 overflow-hidden rounded-full bg-[var(--border)]';
 const progMobileFill =
   'h-full rounded-full bg-gradient-to-r from-[var(--gold-2)] to-[var(--gold-hi)] transition-[width] duration-500';

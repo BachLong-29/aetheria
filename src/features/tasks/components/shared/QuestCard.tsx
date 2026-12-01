@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 
 import { useTranslations } from 'next-intl';
@@ -10,7 +10,6 @@ import { cn } from '@/libs/utils';
 import { ProjectBadge } from '@/components/common/ProjectBadge';
 import { SessionPlanner, type PlannerTask } from '@/features/schedule/components/SessionPlanner';
 import { useTaskBlocks } from '@/features/schedule/hooks/useScheduleBlocks';
-import { useOnClickOutside } from '@/hooks';
 
 import { catOf, fmtEst, COLOR_VAR, type UITask } from '../../data/mock';
 import { qcxBtnGhost, qcxBtnPrimary } from './styles';
@@ -89,14 +88,13 @@ export function QuestCard({
       ? task.title.slice(task.icon.length).trim()
       : task.title;
 
-  // Quick actions shared between the desktop hover row and the mobile "⋯" menu
-  // (hover never fires on touch, so mobile needs a tappable equivalent).
+  // Quick actions for the desktop hover row. A phone has no hover: its actions sit in the
+  // panel the card opens, where a quest can also be deleted.
   const canMoveToNextDay =
     !!onMoveToNextDay && !task.done && !task.cancelled && task.source !== 'habit';
   const canClone = !!onClone && task.source === 'task';
   const canEdit = !!onEdit && (task.source === 'task' || task.source === 'habit');
   const canDeleteQuest = !!onDeleteQuest && task.source === 'quest';
-  const hasQuickActions = canMoveToNextDay || canClone || canEdit || canDeleteQuest;
 
   // A saga or a moved habit keeps its own look; every other card takes the quest's colour.
   const plainCard = !task.saga && !task.cancelled;
@@ -120,7 +118,7 @@ export function QuestCard({
     >
       {/* ── Collapsed main row ────────────────────────────────────────────────── */}
       <div
-        className="flex w-full cursor-pointer items-center gap-3"
+        className="flex w-full cursor-pointer items-center gap-3 max-sm:gap-2"
         onClick={
           isOverlay ? undefined : isEvent ? () => task.recurring && onEdit?.(task) : onExpand
         }
@@ -195,11 +193,10 @@ export function QuestCard({
           </div>
         </div>
 
-        {/* Quick actions. Desktop reveals them on hover; mobile has no hover, so its menu
-            stays — it is also the only place a quest can be deleted from a phone. The rest of
-            the details (rank, reward, note, actions) sit in the panel the card opens. */}
+        {/* Quick actions, revealed on hover. Below `sm` there is no hover and no room, so the
+            column is gone and the same actions sit in the panel the card opens. */}
         {!isOverlay && !isEvent && (
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-0.5 max-sm:hidden">
             {/* Desktop: hover-reveal quick actions (hover doesn't exist on touch) */}
             <div className="hidden items-center gap-0.5 sm:group-hover:flex">
               {canMoveToNextDay && (
@@ -255,22 +252,6 @@ export function QuestCard({
                 </button>
               )}
             </div>
-
-            {/* Mobile: always-visible "more actions" menu */}
-            {hasQuickActions && (
-              <QuestCardActionsMenu
-                t={t}
-                task={task}
-                canMoveToNextDay={canMoveToNextDay}
-                canClone={canClone}
-                canEdit={canEdit}
-                canDeleteQuest={canDeleteQuest}
-                onDeleteQuest={onDeleteQuest}
-                onMoveToNextDay={onMoveToNextDay}
-                onClone={onClone}
-                onEdit={onEdit}
-              />
-            )}
           </div>
         )}
 
@@ -310,6 +291,7 @@ export function QuestCard({
           onEdit={onEdit}
           onClone={onClone}
           onMoveToNextDay={onMoveToNextDay}
+          onDeleteQuest={onDeleteQuest}
         />
       )}
     </article>
@@ -327,6 +309,7 @@ function ExpandedPanel({
   onEdit,
   onClone,
   onMoveToNextDay,
+  onDeleteQuest,
 }: {
   task: UITask;
   catColor: string;
@@ -336,6 +319,7 @@ function ExpandedPanel({
   onEdit?: (task: UITask) => void;
   onClone?: (task: UITask) => void;
   onMoveToNextDay?: (task: UITask) => void;
+  onDeleteQuest?: (task: UITask) => void;
 }) {
   const t = useTranslations('tasks');
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -584,7 +568,7 @@ function ExpandedPanel({
                     onEdit(task);
                   }}
                 >
-                  ✎ Edit
+                  ✎ {t('questCard.edit')}
                 </button>
               )}
               {onClone && (
@@ -596,7 +580,7 @@ function ExpandedPanel({
                     onClone(task);
                   }}
                 >
-                  ⧉ Clone
+                  ⧉ {t('questCard.cloneTask')}
                 </button>
               )}
             </>
@@ -611,7 +595,7 @@ function ExpandedPanel({
                     onEdit(task);
                   }}
                 >
-                  ✎ Edit
+                  ✎ {t('questCard.edit')}
                 </button>
               )}
               {task.source === 'task' && onClone && (
@@ -623,7 +607,7 @@ function ExpandedPanel({
                     onClone(task);
                   }}
                 >
-                  ⧉ Clone
+                  ⧉ {t('questCard.cloneTask')}
                 </button>
               )}
               {task.source === 'habit' && onEdit && (
@@ -635,7 +619,7 @@ function ExpandedPanel({
                     onEdit(task);
                   }}
                 >
-                  ↗ Habits tab
+                  ↗ {t('questCard.goToHabits')}
                 </button>
               )}
               {task.source === 'habit' && onReschedule && (
@@ -659,7 +643,7 @@ function ExpandedPanel({
                     onMoveToNextDay(task);
                   }}
                 >
-                  → Next day
+                  → {t('questCard.moveToNextDay')}
                 </button>
               )}
             </>
@@ -672,6 +656,21 @@ function ExpandedPanel({
           Rescheduled — original slot cancelled
         </p>
       )}
+      {/* A phone has no hover row, so this is where a quest is deleted from — in every state. */}
+      {task.source === 'quest' && onDeleteQuest && (
+        <div className="flex">
+          <button
+            type="button"
+            className={cn(qcxBtnGhost, 'text-[var(--rose)]')}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDeleteQuest(task);
+            }}
+          >
+            ✕ {t('questCard.deleteQuest')}
+          </button>
+        </div>
+      )}
 
       <SessionPlanner
         open={planning && plannerTask !== null}
@@ -682,115 +681,10 @@ function ExpandedPanel({
   );
 }
 
-// ─── Mobile "more actions" menu ───────────────────────────────────────────────
-// Desktop reveals quick actions on hover, but hover never fires on touch — this
-// gives mobile a tappable, always-visible equivalent instead.
-
-interface QuestCardActionsMenuProps {
-  t: ReturnType<typeof useTranslations>;
-  task: UITask;
-  canMoveToNextDay: boolean;
-  canClone: boolean;
-  canEdit: boolean;
-  canDeleteQuest: boolean;
-  onDeleteQuest?: (task: UITask) => void;
-  onMoveToNextDay?: (task: UITask) => void;
-  onClone?: (task: UITask) => void;
-  onEdit?: (task: UITask) => void;
-}
-
-function QuestCardActionsMenu({
-  t,
-  task,
-  canMoveToNextDay,
-  canClone,
-  canEdit,
-  canDeleteQuest,
-  onDeleteQuest,
-  onMoveToNextDay,
-  onClone,
-  onEdit,
-}: QuestCardActionsMenuProps) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useOnClickOutside(ref, () => setOpen(false));
-
-  function select(action?: () => void) {
-    setOpen(false);
-    action?.();
-  }
-
-  return (
-    <div ref={ref} className="relative flex sm:hidden">
-      <button
-        type="button"
-        title={t('questCard.moreActions')}
-        aria-label={t('questCard.moreActions')}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className={moreActionsBtn}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen((o) => !o);
-        }}
-      >
-        ⋯
-      </button>
-
-      {open && (
-        <div className={moreActionsMenu} role="menu" onClick={(e) => e.stopPropagation()}>
-          {canMoveToNextDay && (
-            <button
-              type="button"
-              role="menuitem"
-              className={moreActionsItem}
-              onClick={() => select(() => onMoveToNextDay?.(task))}
-            >
-              <span>→</span> {t('questCard.moveToNextDay')}
-            </button>
-          )}
-          {canClone && (
-            <button
-              type="button"
-              role="menuitem"
-              className={moreActionsItem}
-              onClick={() => select(() => onClone?.(task))}
-            >
-              <span>⧉</span> {t('questCard.cloneTask')}
-            </button>
-          )}
-          {canEdit && (
-            <button
-              type="button"
-              role="menuitem"
-              className={moreActionsItem}
-              onClick={() => select(() => onEdit?.(task))}
-            >
-              <span>{task.source === 'habit' ? '↗' : '✎'}</span>{' '}
-              {task.source === 'habit' ? t('questCard.goToHabits') : t('questCard.edit')}
-            </button>
-          )}
-          {canDeleteQuest && (
-            <button
-              type="button"
-              role="menuitem"
-              className={cn(moreActionsItem, 'text-[var(--rose)]')}
-              onClick={() => select(() => onDeleteQuest?.(task))}
-            >
-              <span>✕</span> {t('questCard.deleteQuest')}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── Style constants ──────────────────────────────────────────────────────────
 
 const cardBase =
-  'flex flex-col gap-0 px-3 py-3 bg-[var(--panel2)] border border-[var(--border)] rounded-[var(--r-lg,14px)] mb-2 cursor-grab hover:brightness-[0.97] transition-all duration-150 active:cursor-grabbing';
+  'flex flex-col gap-0 px-3 py-3 max-sm:px-2.5 max-sm:py-2.5 bg-[var(--panel2)] border border-[var(--border)] rounded-[var(--r-lg,14px)] mb-2 cursor-grab hover:brightness-[0.97] transition-all duration-150 active:cursor-grabbing';
 
 /** The card takes its quest's colour: a soft fill and edge, so colour tells rows apart. */
 const tint = (color: string) => ({
@@ -809,13 +703,6 @@ const checkBtnLogged = 'bg-[var(--cyan)] border-[var(--cyan)] text-[var(--on-min
 
 const titleText =
   'text-[15px] font-bold text-[var(--text-hi)] leading-[1.25] truncate [font-family:var(--font-title)]';
-
-const moreActionsBtn =
-  'w-[26px] h-[26px] flex items-center justify-center text-[15px] leading-none text-[var(--text-lo)] rounded hover:text-[var(--text-hi)] hover:bg-[var(--panel3)] transition-colors cursor-pointer';
-const moreActionsMenu =
-  'absolute right-0 top-[calc(100%+4px)] z-30 min-w-[152px] flex flex-col gap-0.5 p-1 rounded-[var(--r-sm)] border border-[oklch(0.74_0.17_85_/_0.35)] bg-[var(--panel)] shadow-[0_8px_24px_oklch(0_0_0_/_0.45)]';
-const moreActionsItem =
-  'flex items-center gap-2 px-2.5 py-2 rounded-[var(--r-sm)] text-left text-[11px] whitespace-nowrap font-[var(--font-body)] text-[var(--text-mid)] border border-transparent cursor-pointer transition-all duration-150 hover:text-[var(--text-hi)] hover:bg-[oklch(0.74_0.17_85_/_0.08)] hover:border-[oklch(0.74_0.17_85_/_0.3)]';
 
 const inlineBadge =
   'text-[7px] font-bold shrink-0 px-1 py-px rounded border tracking-[0.08em] font-[var(--font-title)]';

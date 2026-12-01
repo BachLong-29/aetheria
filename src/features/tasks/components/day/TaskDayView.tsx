@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type UIEvent } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -59,6 +59,8 @@ interface TaskDayViewProps {
   hideProgress?: boolean;
   /** True when a parent shows its own day picker on mobile (the dashboard's week strip) — hides this panel's date row below `md`. */
   hideDateNavOnMobile?: boolean;
+  /** Scroll of the slot list — lets a parent tuck its header away while the list is read. */
+  onListScroll?: (e: UIEvent<HTMLDivElement>) => void;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -95,6 +97,7 @@ export function TaskDayView({
   roundedTop = true,
   hideProgress = false,
   hideDateNavOnMobile = false,
+  onListScroll,
 }: TaskDayViewProps) {
   const t = useTranslations('tasks');
 
@@ -225,9 +228,12 @@ export function TaskDayView({
           )}
 
           {/* Slot columns */}
+          {/* The floating create button sits over the bottom-right corner; the padding below
+              lets the last row scroll clear of it. */}
           <div
+            onScroll={onListScroll}
             className={cn(
-              'flex-1 overflow-y-auto flex flex-col divide-y divide-[var(--border)]',
+              'flex-1 overflow-y-auto flex flex-col divide-y divide-[var(--border)] max-md:pb-20',
               hideDateNavOnMobile && 'max-md:divide-y-0',
             )}
           >
