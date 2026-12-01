@@ -259,6 +259,7 @@
       "dailyProgress": "Daily Progress",
       "cleared": "of {total} cleared",
       "workload": "Working time",
+      "workloadEvents": "event {time}",
       "completed": "{done}/{total} Complete",
       "done": "DONE",
       "empty": "No tasks for today. Add a quest above!",

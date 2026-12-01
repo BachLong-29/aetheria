@@ -105,6 +105,7 @@ describe('dayLoad', () => {
       planned: 150,
       capacity: 600,
       status: 'normal',
+      eventMinutes: 0,
     });
   });
 
@@ -130,5 +131,17 @@ describe('dayLoad', () => {
       item({ startTime: '10:00', duration: 30, sourceType: 'task' }),
     ];
     expect(dayLoad(items, '2026-12-01', 600, { ...shown, habits: false }).planned).toBe(30);
+  });
+
+  it('reports how much of the day is events that take time', () => {
+    const items = [
+      item({ startTime: '11:00', duration: 60, sourceType: 'event', meta: { busy: true } }),
+      item({ startTime: '12:00', duration: 30, sourceType: 'event', meta: { busy: false } }),
+      item({ startTime: null, duration: 90, sourceType: 'event' }),
+      item({ startTime: '14:00', duration: 45, sourceType: 'task' }),
+    ];
+    const load = dayLoad(items, '2026-12-01', 600, shown);
+    expect(load.eventMinutes).toBe(60);
+    expect(load.planned).toBe(105);
   });
 });

@@ -259,6 +259,7 @@
       "dailyProgress": "Tiến độ hôm nay",
       "cleared": "trên {total} đã xong",
       "workload": "Thời gian làm việc",
+      "workloadEvents": "event {time}",
       "completed": "{done}/{total} hoàn thành",
       "done": "XONG",
       "empty": "Không có nhiệm vụ hôm nay. Hãy thêm mới!",

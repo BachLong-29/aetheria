@@ -259,6 +259,7 @@
       "dailyProgress": "ความคืบหน้าประจำวัน",
       "cleared": "จาก {total} เสร็จแล้ว",
       "workload": "เวลาทำงาน",
+      "workloadEvents": "อีเวนต์ {time}",
       "completed": "{done}/{total} เสร็จแล้ว",
       "done": "เสร็จ",
       "empty": "ไม่มีภารกิจวันนี้ เพิ่มภารกิจใหม่ด้านบน!",

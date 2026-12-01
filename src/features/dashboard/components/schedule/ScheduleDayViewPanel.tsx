@@ -121,6 +121,11 @@ export function ScheduleDayViewPanel({
                   <span>{t('quests.workload')}</span>
                   <span className={cn('font-semibold', loadText[load.status])}>
                     {formatHours(load.planned)} / {formatHours(load.capacity)}
+                    {load.eventMinutes > 0 && (
+                      <span className="ml-1 text-[var(--rose)]">
+                        ({t('quests.workloadEvents', { time: formatHours(load.eventMinutes) })})
+                      </span>
+                    )}
                   </span>
                 </div>
                 <div className="h-1 overflow-hidden rounded-full bg-[var(--border)]">

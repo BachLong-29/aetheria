@@ -52,6 +52,8 @@ export interface DayLoad {
   planned: number;
   capacity: number;
   status: CapacityStatus;
+  /** Part of `planned` that comes from events that take time. */
+  eventMinutes: number;
 }
 
 /**
@@ -72,7 +74,23 @@ export function dayLoad(
     return shown.events;
   });
   const day = computeCapacity(visible, [date], capacity)[0];
-  return { planned: day?.plannedMinutes ?? 0, capacity, status: day?.status ?? 'normal' };
+  // Same rule as `computeCapacity`: on the clock, with a length, and not switched to "free".
+  const eventMinutes = visible
+    .filter(
+      (i) =>
+        i.date === date &&
+        i.sourceType === 'event' &&
+        i.startTime !== null &&
+        i.duration > 0 &&
+        i.meta?.busy !== false,
+    )
+    .reduce((sum, i) => sum + i.duration, 0);
+  return {
+    planned: day?.plannedMinutes ?? 0,
+    capacity,
+    status: day?.status ?? 'normal',
+    eventMinutes,
+  };
 }
 
 /** "90" → "1h 30m", "60" → "1h", "45" → "45m". */
