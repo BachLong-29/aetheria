@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/Button';
+import { cn } from '@/libs/utils';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { TaskDayView } from '@/features/tasks/components/day/TaskDayView';
 import { AddTaskModal } from '@/features/tasks/components/shared/AddTaskModal';
@@ -27,6 +29,11 @@ interface Props {
   showQuests?: boolean;
   showHabits?: boolean;
   onAddQuest?: (q: Quest) => void;
+  /**
+   * Below `md` the "+ New" button lives in the schedule's control row, not in this panel's quest
+   * header. When set, the menu is rendered there; its state and modals stay here.
+   */
+  newMenuTarget?: HTMLElement | null;
 }
 
 export function ScheduleDayViewPanel({
@@ -36,6 +43,7 @@ export function ScheduleDayViewPanel({
   showQuests = true,
   showHabits = true,
   onAddQuest,
+  newMenuTarget = null,
 }: Props) {
   const t = useTranslations('dashboard');
 
@@ -72,22 +80,39 @@ export function ScheduleDayViewPanel({
   const [showAddHabitModal, setShowAddHabitModal] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  const newMenu = (
+    <NewItemMenu
+      showQuestOption={!!onAddQuest}
+      onSelectTask={() => setShowAddTaskModal(true)}
+      onSelectQuest={() => setShowAddQuestModal(true)}
+      onSelectHabit={() => setShowAddHabitModal(true)}
+    />
+  );
+
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+      {newMenuTarget && createPortal(newMenu, newMenuTarget)}
       {/* Quest header + progress */}
       {showQuests && (
         <div className={questHeaderWrap}>
-          <div className={questTitleRow}>
+          {/* With the menu moved up there is only a title left, and the schedule's own title is
+              already on screen — so the row goes below `md` and the progress bar leads. */}
+          <div className={cn(questTitleRow, newMenuTarget && 'max-md:hidden')}>
             <span className={questSparkle}>✦</span>
             <span className={questTitleText}>{t('quests.title')}</span>
-            <NewItemMenu
-              showQuestOption={!!onAddQuest}
-              onSelectTask={() => setShowAddTaskModal(true)}
-              onSelectQuest={() => setShowAddQuestModal(true)}
-              onSelectHabit={() => setShowAddHabitModal(true)}
-            />
+            {!newMenuTarget && newMenu}
           </div>
-          <div className={questProgressRow}>
+          {/* Phone: the app's progress — a big count, "of N cleared", one thick bar. */}
+          <div className={progMobile}>
+            <div className="flex items-baseline gap-2">
+              <span className={progMobileCount}>{progress.done}</span>
+              <span className={progMobileOf}>{t('quests.cleared', { total: progress.total })}</span>
+            </div>
+            <div className={progMobileTrack}>
+              <div className={progMobileFill} style={{ width: `${progress.pct}%` }} />
+            </div>
+          </div>
+          <div className={cn(questProgressRow, 'max-md:hidden')}>
             <div className={progBarWrap}>
               <div className={progLabel}>
                 <span>{t('quests.dailyProgress')}</span>
@@ -126,6 +151,7 @@ export function ScheduleDayViewPanel({
           rescheduleLoading={isRescheduling}
           splitMode="week"
           hideSidePanel
+          hideDateNavOnMobile
           roundedTop={!showQuests}
           hideProgress={showQuests}
         />
@@ -208,7 +234,8 @@ export function ScheduleDayViewPanel({
 
 // ── Quest header styles ────────────────────────────────────────────────────────
 
-const questHeaderWrap = 'shrink-0 border-b border-[var(--border)] bg-[oklch(0.74_0.17_85_/_0.03)]';
+const questHeaderWrap =
+  'shrink-0 border-b max-md:border-b-0 border-[var(--border)] bg-[oklch(0.74_0.17_85_/_0.03)]';
 const questTitleRow =
   'flex items-center gap-2 px-2.5 pt-1.5 pb-1 sm:px-[14px] sm:pt-[8px] sm:pb-[6px]';
 const questSparkle = 'text-[14px] animate-[spin_4s_linear_infinite]';
@@ -222,6 +249,15 @@ const progTrack =
   'h-[6px] bg-[var(--panel3)] rounded-[4px] overflow-hidden border border-[var(--border)]';
 const progFill =
   'h-full rounded-[4px] bg-[linear-gradient(90deg,var(--mint),var(--cyan))] shadow-[0_0_8px_oklch(0.76_0.14_162_/_0.5)] transition-[width] duration-[600ms] ease-[ease]';
+// The percentage repeats "3/5 Complete" beside it; below `md` the bar and that count are enough.
 const progPctWrap = 'text-center min-w-[34px]';
 const progPct = 'font-[var(--font-title)] text-[14px] font-bold text-[var(--mint)]';
 const progDone = 'text-[8px] text-[var(--text-mid)] tracking-[0.08em]';
+
+const progMobile = 'md:hidden flex flex-col gap-2 px-3 pb-3 pt-1';
+const progMobileCount =
+  '[font-family:var(--f-title)] text-[28px] font-bold leading-none text-[var(--gold-hi)]';
+const progMobileOf = 'text-[15px] text-[var(--text-mid)]';
+const progMobileTrack = 'h-2 overflow-hidden rounded-full bg-[var(--border)]';
+const progMobileFill =
+  'h-full rounded-full bg-gradient-to-r from-[var(--gold-2)] to-[var(--gold-hi)] transition-[width] duration-500';

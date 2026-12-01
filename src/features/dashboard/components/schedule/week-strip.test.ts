@@ -1,0 +1,93 @@
+import type { CalendarItem } from '@/types';
+
+import { dayDots, shiftDay, weekDaysOf } from './week-strip';
+
+describe('weekDaysOf', () => {
+  it('lists the seven days from the Monday given', () => {
+    expect(weekDaysOf('2026-11-30')).toEqual([
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
+    ]);
+  });
+
+  it('crosses a year boundary', () => {
+    expect(weekDaysOf('2026-12-28').slice(-2)).toEqual(['2027-01-02', '2027-01-03']);
+  });
+});
+
+describe('shiftDay', () => {
+  it('moves a date forward and back by whole days', () => {
+    expect(shiftDay('2026-12-03', 7)).toBe('2026-12-10');
+    expect(shiftDay('2026-12-03', -7)).toBe('2026-11-26');
+  });
+
+  it('keeps the weekday when shifted by a week', () => {
+    const weekday = (date: string) => {
+      const [y = 0, m = 1, d = 1] = date.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay();
+    };
+    expect(weekday(shiftDay('2026-12-03', 7))).toBe(weekday('2026-12-03'));
+  });
+
+  it('crosses a month and a year boundary', () => {
+    expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01');
+    expect(shiftDay('2027-03-01', -1)).toBe('2027-02-28');
+  });
+});
+
+function item(over: Partial<CalendarItem>): CalendarItem {
+  return {
+    id: 'i',
+    title: 't',
+    date: '2026-12-01',
+    startTime: null,
+    endTime: null,
+    duration: 0,
+    status: 'planned',
+    sourceType: 'task',
+    sourceId: 's',
+    icon: '',
+    color: '',
+    ...over,
+  } as CalendarItem;
+}
+
+describe('dayDots', () => {
+  it('counts the items of that day only', () => {
+    const items = [item({ id: 'a' }), item({ id: 'b' }), item({ id: 'c', date: '2026-12-02' })];
+    expect(dayDots(items, '2026-12-01')).toEqual({ total: 2, done: 0 });
+  });
+
+  it('counts done items', () => {
+    const items = [
+      item({ id: 'a', status: 'done' }),
+      item({ id: 'b' }),
+      item({ id: 'c', status: 'done' }),
+    ];
+    expect(dayDots(items, '2026-12-01')).toEqual({ total: 3, done: 2 });
+  });
+
+  it('leaves events out: they cannot be ticked', () => {
+    const items = [
+      item({ id: 'a', sourceType: 'event' }),
+      item({ id: 'b', sourceType: 'event', status: 'done' }),
+    ];
+    expect(dayDots(items, '2026-12-01')).toEqual({ total: 0, done: 0 });
+  });
+
+  it('caps the dots at four, keeping done within the cap', () => {
+    const items = Array.from({ length: 6 }, (_, i) =>
+      item({ id: `i${i}`, status: i < 5 ? 'done' : 'planned' }),
+    );
+    expect(dayDots(items, '2026-12-01')).toEqual({ total: 4, done: 4 });
+  });
+
+  it('is empty for a day with nothing', () => {
+    expect(dayDots([], '2026-12-01')).toEqual({ total: 0, done: 0 });
+  });
+});

@@ -27,6 +27,8 @@ interface SlotColumnProps {
   onClone?: (task: UITask) => void;
   onMoveToNextDay?: (task: UITask) => void;
   draggingId: string | null;
+  /** Below `md`, drop the colour bar and the rules: sections run together as plain headed lists. */
+  flatOnMobile?: boolean;
 }
 
 export function SlotColumn({
@@ -42,6 +44,7 @@ export function SlotColumn({
   onClone,
   onMoveToNextDay,
   draggingId,
+  flatOnMobile = false,
 }: SlotColumnProps) {
   const t = useTranslations('tasks');
   const { setNodeRef, isOver } = useDroppable({ id: slot.id });
@@ -71,7 +74,7 @@ export function SlotColumn({
   return (
     <div
       ref={setNodeRef}
-      className={cn(slotBase, isOver && slotOver)}
+      className={cn(slotBase, isOver && slotOver, flatOnMobile && 'max-md:border-l-0')}
       style={{
         borderLeftColor: slot.color,
         backgroundColor: isOver ? slot.bg : undefined,
@@ -82,6 +85,7 @@ export function SlotColumn({
         count={tasks.length}
         collapsed={collapsed}
         onToggle={() => setChosenCollapsed(!collapsed)}
+        flat={flatOnMobile}
       />
 
       {collapsed ? null : tasks.length === 0 ? (
@@ -139,15 +143,16 @@ interface SlotHeaderProps {
   count: number;
   collapsed: boolean;
   onToggle: () => void;
+  flat?: boolean;
 }
 
-function SlotHeader({ slot, count, collapsed, onToggle }: SlotHeaderProps) {
+function SlotHeader({ slot, count, collapsed, onToggle, flat }: SlotHeaderProps) {
   const t = useTranslations('tasks');
 
   return (
     <button
       type="button"
-      className={slotHead}
+      className={cn(slotHead, flat && 'max-md:border-b-0 max-md:pb-0')}
       onClick={onToggle}
       aria-expanded={!collapsed}
       title={collapsed ? t('slotColumn.expandSection') : t('slotColumn.collapseSection')}

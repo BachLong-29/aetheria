@@ -57,6 +57,8 @@ interface TaskDayViewProps {
   roundedTop?: boolean;
   /** True when a parent already renders its own daily progress (e.g. the dashboard schedule widget's quest header) — skips this panel's duplicate progress row. */
   hideProgress?: boolean;
+  /** True when a parent shows its own day picker on mobile (the dashboard's week strip) — hides this panel's date row below `md`. */
+  hideDateNavOnMobile?: boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -92,6 +94,7 @@ export function TaskDayView({
   hideSidePanel = false,
   roundedTop = true,
   hideProgress = false,
+  hideDateNavOnMobile = false,
 }: TaskDayViewProps) {
   const t = useTranslations('tasks');
 
@@ -146,11 +149,17 @@ export function TaskDayView({
         <section
           className={cn(
             'flex-1 min-w-0 min-h-0 bg-[var(--panel)] border border-[var(--border)] flex flex-col overflow-hidden',
+            hideDateNavOnMobile && 'max-md:border-0',
             roundedTop ? 'rounded-[var(--r)]' : 'rounded-b-[var(--r)]',
           )}
         >
           {/* Panel head with date navigation */}
-          <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 border-b border-[var(--border)] shrink-0">
+          <div
+            className={cn(
+              'flex flex-wrap items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 border-b border-[var(--border)] shrink-0',
+              hideDateNavOnMobile && 'max-md:hidden',
+            )}
+          >
             {/* Decorative chapter label — dropped on mobile, low value vs. the space it costs */}
             <span className="hidden sm:inline text-[8px] tracking-[0.18em] text-[var(--text-lo)] font-[var(--font-title)] font-bold shrink-0">
               {t('taskDayView.chapterOne')}
@@ -216,7 +225,12 @@ export function TaskDayView({
           )}
 
           {/* Slot columns */}
-          <div className="flex-1 overflow-y-auto flex flex-col divide-y divide-[var(--border)]">
+          <div
+            className={cn(
+              'flex-1 overflow-y-auto flex flex-col divide-y divide-[var(--border)]',
+              hideDateNavOnMobile && 'max-md:divide-y-0',
+            )}
+          >
             {SLOTS.map((slot) => (
               <SlotColumn
                 key={slot.id}
@@ -232,6 +246,7 @@ export function TaskDayView({
                 onClone={onClone}
                 onMoveToNextDay={handleMoveToNextDay}
                 draggingId={activeId}
+                flatOnMobile={hideDateNavOnMobile}
               />
             ))}
           </div>

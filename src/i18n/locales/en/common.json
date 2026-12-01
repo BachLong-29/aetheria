@@ -256,6 +256,7 @@
       "new": "New Quest",
       "newShort": "New",
       "dailyProgress": "Daily Progress",
+      "cleared": "of {total} cleared",
       "completed": "{done}/{total} Complete",
       "done": "DONE",
       "empty": "No tasks for today. Add a quest above!",

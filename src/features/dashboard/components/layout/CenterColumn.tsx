@@ -59,7 +59,9 @@ export const CenterColumn = memo(function CenterColumn({
           <div className={cornerTR} />
           <div className={cornerBL} />
           <div className={cornerBR} />
-          <div className={panelHeader}>
+          {/* Below `md` this title moves into ScheduleView's control row, so the panel spends one
+              row on it and the buttons instead of two. */}
+          <div className={cn(panelHeader, 'max-md:hidden')}>
             <span className={panelHeaderTitle}>{t('schedule.title')}</span>
             <span className={panelHeaderOrnament}>◆ ◆ ◆</span>
           </div>
@@ -113,7 +115,8 @@ const panelHeaderTitle =
   'font-[var(--font-title)] text-[10px] font-bold tracking-[0.15em] text-[var(--gold)] uppercase flex-1';
 const panelHeaderOrnament = 'text-[var(--gold-dim)] text-[8px] tracking-[3px] opacity-60';
 
-const cornerBase = 'absolute w-3 h-3 pointer-events-none border-[var(--gold-dim)]';
+// Ornament for wide screens; on a phone the brackets only crowd the header row.
+const cornerBase = 'absolute max-md:hidden w-3 h-3 pointer-events-none border-[var(--gold-dim)]';
 const cornerTL = cn(cornerBase, 'top-[5px] left-[5px] border-t-[1.5px] border-l-[1.5px]');
 const cornerTR = cn(cornerBase, 'top-[5px] right-[5px] border-t-[1.5px] border-r-[1.5px]');
 const cornerBL = cn(cornerBase, 'bottom-[5px] left-[5px] border-b-[1.5px] border-l-[1.5px]');

@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/libs/utils';
 import { useUIStore } from '@/stores/ui.store';
 
@@ -12,7 +13,11 @@ import { useScheduleState, type ScheduleSubTab } from '../../hooks/useScheduleSt
 import type { CenterTab, Quest } from '../../types';
 import { MonthView } from './MonthView';
 import { ScheduleDayViewPanel } from './ScheduleDayViewPanel';
+import { WeekDayStrip } from './WeekDayStrip';
 import { WeekView } from './WeekView';
+import { shiftDay, weekDaysOf } from './week-strip';
+import { useCalendar } from '@/features/schedule/hooks/useCalendar';
+import { todayISO } from '@/features/tasks/utils/date.utils';
 
 /** A one-shot request to switch the schedule sub-tab; `nonce` re-triggers even for a repeat target. */
 export interface ScheduleSubTabRequest {
@@ -58,6 +63,35 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
   const openShareAgenda = useUIStore((s) => s.openShareAgenda);
   const pendingNav = useUIStore((s) => s.pendingScheduleNav);
   const setPendingNav = useUIStore((s) => s.setPendingScheduleNav);
+  // Below `md` there is no Day/Week switch: a strip of seven days picks the day, and the day
+  // panel is always what shows — like the app's Quests tab. Wide screens keep both views.
+  const narrow = useMediaQuery('(max-width: 767px)');
+  // Where the day panel's "+ New" lands on a narrow screen: this row, beside the filters.
+  const [newSlot, setNewSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (narrow && tab !== 'day') setTab('day');
+  }, [narrow, tab, setTab]);
+
+  function changeDay(d: string) {
+    setDayDate(d);
+    setWeekStart(getMonday(d));
+    setMonth(new Date(d).getMonth());
+  }
+
+  const stripDays = weekDaysOf(weekStart);
+  const { data: stripItems = [] } = useCalendar(
+    stripDays[0] ?? weekStart,
+    stripDays[6] ?? weekStart,
+    narrow,
+  );
+  const fmtShort = (d: string) =>
+    new Date(
+      Number(d.slice(0, 4)),
+      Number(d.slice(5, 7)) - 1,
+      Number(d.slice(8, 10)),
+    ).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const stripRange = `${fmtShort(stripDays[0] ?? weekStart)} – ${fmtShort(stripDays[6] ?? weekStart)}, ${(stripDays[6] ?? weekStart).slice(0, 4)}`;
+
   const monthHidden = !(SUB_TABS as readonly ScheduleSubTab[]).includes('month');
   useEffect(() => {
     if (monthHidden && tab === 'month') setTab('day');
@@ -104,7 +138,9 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
     <div className={outerWrap}>
       {/* Sub-tab bar + display toggles */}
       <div className={controlBar}>
-        <div className={subTabGroup}>
+        {/* Narrow screens have no Day/Week switch, so the panel's title takes its place here. */}
+        <span className={narrowTitle}>{tDash('schedule.title')}</span>
+        <div className={cn(subTabGroup, 'max-md:hidden')}>
           {SUB_TABS.map((t) => (
             <button
               key={t}
@@ -240,18 +276,33 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
             ❖ {tDash('questLog')}
           </Link>
         </div>
+        {/* Filled by the day panel below `md` (a portal); empty and hidden above. */}
+        {/* The same 32px as the icon buttons beside it, and a soft glow: the default primary
+            button is taller and its halo reads as a smudge in a row of flat controls. */}
+        <div
+          ref={setNewSlot}
+          className="shrink-0 md:hidden [&>div>button:first-child]:h-8 [&>div>button:first-child]:px-3 [&>div>button:first-child]:shadow-[0_0_8px_var(--gold-glow)]"
+        />
       </div>
 
       {/* Content */}
       <div className={contentArea}>
+        {tab === 'day' && narrow && (
+          <WeekDayStrip
+            weekStart={weekStart}
+            selected={dayDate}
+            today={todayISO()}
+            items={stripItems}
+            rangeLabel={stripRange}
+            onSelect={changeDay}
+            onShiftWeek={(delta) => changeDay(shiftDay(dayDate, delta * 7))}
+          />
+        )}
         {tab === 'day' && (
           <ScheduleDayViewPanel
             date={dayDate}
-            onDateChange={(d) => {
-              setDayDate(d);
-              setWeekStart(getMonday(d));
-              setMonth(new Date(d).getMonth());
-            }}
+            onDateChange={changeDay}
+            newMenuTarget={narrow ? newSlot : null}
             showTasks={display.showTasks}
             showQuests={display.showQuests}
             showHabits={display.showHabits}
@@ -294,8 +345,11 @@ const outerWrap = 'flex flex-col flex-1 min-h-0 overflow-hidden';
 // One row at every width. Wrapping cost a second row on a phone, and the day
 // list below is what that height came out of.
 const controlBar =
-  'flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 border-b border-[var(--border)] shrink-0 flex-nowrap';
+  'flex items-center gap-1.5 sm:gap-2 px-2 py-2 sm:px-3 border-b max-md:border-b-0 border-[var(--border)] shrink-0 flex-nowrap';
 
+// Same face as the "Daily Habits" panel title, so the two tabs head their panels alike.
+const narrowTitle =
+  'md:hidden min-w-0 flex-1 truncate [font-family:var(--f-title)] text-[12px] font-bold tracking-[0.05em] text-[var(--text-hi)]';
 const subTabGroup = 'flex gap-1 shrink-0';
 const subTab =
   'px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] uppercase font-[var(--font-title)] rounded border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-mid)] cursor-pointer transition-all hover:text-[var(--text-hi)] hover:border-[oklch(0.74_0.17_85_/_0.3)]';
@@ -311,7 +365,7 @@ const subTabActive =
 const rightControls = cn(
   // The scroll is the wide-screen safety net only; below sm the controls are
   // collapsed to two, and an overflow here would clip their menus.
-  'flex items-center gap-1.5 ml-auto min-w-0 flex-nowrap sm:overflow-x-auto',
+  'flex items-center gap-1.5 ml-auto min-w-0 flex-nowrap max-md:shrink-0 sm:overflow-x-auto',
   '[&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
 );
 
@@ -319,7 +373,7 @@ const toggleBtn =
   'px-2 py-1 text-[10px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)] rounded border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-lo)] cursor-pointer transition-all hover:text-[var(--text-mid)]';
 /** Icon-only twins of the wide-screen buttons, sized for a thumb. */
 const compactBtn =
-  'flex items-center justify-center rounded border border-[var(--border)] bg-[var(--panel2)] px-2 py-1 text-[13px] leading-none text-[var(--text-mid)] no-underline cursor-pointer transition-colors hover:text-[var(--text-hi)]';
+  'flex h-8 w-8 items-center justify-center rounded border border-[var(--border)] bg-[var(--panel2)] text-[13px] leading-none text-[var(--text-mid)] no-underline cursor-pointer transition-colors hover:text-[var(--text-hi)]';
 const compactBtnQuestLog =
   'border-[oklch(0.66_0.22_295_/_0.4)] bg-[oklch(0.66_0.22_295_/_0.06)] text-[var(--violet)]';
 

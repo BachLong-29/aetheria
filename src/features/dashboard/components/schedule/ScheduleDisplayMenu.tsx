@@ -124,7 +124,7 @@ export function ScheduleDisplayMenu({ display, setDisplay }: Props) {
 // Matches the plain icon buttons beside it, so the three read as one row.
 const trigger = cn(
   'flex items-center justify-center rounded border border-[var(--border)] bg-[var(--panel2)]',
-  'px-2 py-1 text-[13px] leading-none text-[var(--text-mid)] cursor-pointer transition-colors',
+  'h-8 w-8 text-[13px] leading-none text-[var(--text-mid)] cursor-pointer transition-colors',
   'hover:text-[var(--text-hi)]',
 );
 const triggerOpen = 'border-[var(--gold)] text-[var(--gold)]';
