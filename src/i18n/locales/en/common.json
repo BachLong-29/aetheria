@@ -235,6 +235,7 @@
     "achievements": "Achievements",
     "questLog": "Quest Log",
     "quickAddMenu": {
+      "assistant": "Assistant",
       "ariaLabel": "Quick add",
       "task": "Quick add task",
       "transaction": "Quick add transaction",

@@ -235,6 +235,7 @@
     "achievements": "Thành tích",
     "questLog": "Nhật ký nhiệm vụ",
     "quickAddMenu": {
+      "assistant": "Trợ lý",
       "ariaLabel": "Thêm nhanh",
       "task": "Tạo task nhanh",
       "transaction": "Ghi giao dịch nhanh",

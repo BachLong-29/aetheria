@@ -8,6 +8,7 @@ import { ThemeSync } from '@/components/providers/ThemeSync';
 import { ToastContainer } from '@/components/common/ToastContainer';
 import { QuickAddTransaction } from '@/features/finance/components/QuickAddTransaction';
 import { QuickCreateFab } from '@/components/common/QuickCreateFab';
+import { AssistantSheet } from '@/features/assistant/components/AssistantSheet';
 import { QuickNotes } from '@/features/notes/components/QuickNotes';
 import { GlobalSearch } from '@/features/search/components/GlobalSearch';
 import { ShareAgendaModal } from '@/features/share/components/ShareAgendaModal';
@@ -48,6 +49,7 @@ export default async function ProtectedLayout({
       <QuickAddTask />
       <QuickAddTransaction />
       <QuickNotes />
+      <AssistantSheet />
       <QuickCreateFab />
       <ToastContainer />
     </>

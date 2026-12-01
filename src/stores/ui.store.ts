@@ -31,6 +31,7 @@ interface UIState {
   quickAddTransactionOpen: boolean;
   shareAgendaOpen: boolean;
   notesOpen: boolean;
+  assistantOpen: boolean;
   /** Task ID to restore + edit after a "Quest Failed" notification click */
   pendingRestoreTaskId: string | null;
   pendingScheduleNav: PendingScheduleNav | null;
@@ -57,6 +58,8 @@ interface UIState {
   closeQuickAddTransaction: () => void;
   openNotes: () => void;
   closeNotes: () => void;
+  openAssistant: () => void;
+  closeAssistant: () => void;
   openShareAgenda: () => void;
   closeShareAgenda: () => void;
   setPendingRestoreTaskId: (id: string | null) => void;
@@ -75,6 +78,7 @@ export const useUIStore = create<UIState>()(
       quickAddTransactionOpen: false,
       shareAgendaOpen: false,
       notesOpen: false,
+      assistantOpen: false,
       pendingRestoreTaskId: null,
       pendingScheduleNav: null,
       pendingAssistantPrompt: null,
@@ -91,6 +95,8 @@ export const useUIStore = create<UIState>()(
       closeQuickAddTransaction: () => set({ quickAddTransactionOpen: false }),
       openNotes: () => set({ notesOpen: true }),
       closeNotes: () => set({ notesOpen: false }),
+      openAssistant: () => set({ assistantOpen: true }),
+      closeAssistant: () => set({ assistantOpen: false }),
       openShareAgenda: () => set({ shareAgendaOpen: true }),
       closeShareAgenda: () => set({ shareAgendaOpen: false }),
       setPendingRestoreTaskId: (id) => set({ pendingRestoreTaskId: id }),

@@ -235,6 +235,7 @@
     "achievements": "ความสำเร็จ",
     "questLog": "บันทึกภารกิจ",
     "quickAddMenu": {
+      "assistant": "ผู้ช่วย",
       "ariaLabel": "เพิ่มด่วน",
       "task": "เพิ่มงานด่วน",
       "transaction": "บันทึกธุรกรรมด่วน",

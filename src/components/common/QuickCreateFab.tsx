@@ -25,6 +25,7 @@ export function QuickCreateFab() {
   const [open, setOpen] = useState(false);
 
   const openNotes = useUIStore((s) => s.openNotes);
+  const openAssistant = useUIStore((s) => s.openAssistant);
   const openQuickAddTask = useUIStore((s) => s.openQuickAddTask);
   const openQuickAddTransaction = useUIStore((s) => s.openQuickAddTransaction);
 
@@ -35,6 +36,18 @@ export function QuickCreateFab() {
   if (pathname.startsWith('/profile')) return null;
 
   const actions = [
+    // On /assistant the page already is the chat, so the entry is left out there.
+    ...(pathname.startsWith('/assistant')
+      ? []
+      : [
+          {
+            key: 'assistant',
+            icon: '✨',
+            label: t('quickAddMenu.assistant'),
+            run: openAssistant,
+            shortcut: undefined,
+          },
+        ]),
     { key: 'note', icon: '✎', label: t('quickAddMenu.note'), run: openNotes, shortcut: undefined },
     {
       key: 'task',
