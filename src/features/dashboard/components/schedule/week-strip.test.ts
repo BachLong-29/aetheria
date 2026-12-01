@@ -1,6 +1,6 @@
 import type { CalendarItem } from '@/types';
 
-import { dayDots, shiftDay, weekDaysOf } from './week-strip';
+import { dayDots, dayLoad, shiftDay, weekDaysOf } from './week-strip';
 
 describe('weekDaysOf', () => {
   it('lists the seven days from the Monday given', () => {
@@ -89,5 +89,46 @@ describe('dayDots', () => {
 
   it('is empty for a day with nothing', () => {
     expect(dayDots([], '2026-12-01')).toEqual({ total: 0, done: 0 });
+  });
+});
+
+describe('dayLoad', () => {
+  const shown = { tasks: true, quests: true, habits: true, events: true };
+
+  it('adds the minutes of what sits on the clock that day, against the capacity', () => {
+    const items = [
+      item({ startTime: '09:00', duration: 90 }),
+      item({ startTime: '14:00', duration: 60, sourceType: 'habit' }),
+      item({ startTime: '10:00', duration: 45, date: '2026-12-02' }),
+    ];
+    expect(dayLoad(items, '2026-12-01', 600, shown)).toEqual({
+      planned: 150,
+      capacity: 600,
+      status: 'normal',
+    });
+  });
+
+  it('ignores untimed items and events that are not busy, like the overload notice', () => {
+    const items = [
+      item({ startTime: null, duration: 120 }),
+      item({ startTime: '09:00', duration: 60, sourceType: 'event', meta: { busy: false } }),
+    ];
+    expect(dayLoad(items, '2026-12-01', 600, shown).planned).toBe(0);
+  });
+
+  it('marks a day tight from 80% and overloaded above 100%', () => {
+    const at = (minutes: number) =>
+      dayLoad([item({ startTime: '08:00', duration: minutes })], '2026-12-01', 600, shown).status;
+    expect(at(480)).toBe('tight');
+    expect(at(600)).toBe('tight');
+    expect(at(610)).toBe('overloaded');
+  });
+
+  it('leaves out what the display menu hides', () => {
+    const items = [
+      item({ startTime: '09:00', duration: 60, sourceType: 'habit' }),
+      item({ startTime: '10:00', duration: 30, sourceType: 'task' }),
+    ];
+    expect(dayLoad(items, '2026-12-01', 600, { ...shown, habits: false }).planned).toBe(30);
   });
 });

@@ -48,6 +48,7 @@ import {
 import { taskToUITask } from '@/features/tasks/data/adapters';
 import { parseLocalDate, todayISO } from '@/features/tasks/utils/date.utils';
 import type { ScheduleBlock, Task as CoreTask } from '@/types';
+import { formatHours } from './week-strip';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useScheduleBlocks } from '@/features/schedule/hooks/useScheduleBlocks';
 import { EventFlame } from '@/features/events/components/EventFlame';
@@ -103,16 +104,6 @@ function formatWeekRange(weekStart: string): string {
 
 function dayDiff(from: string, to: string): number {
   return Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86400000);
-}
-
-function formatUsageHours(minutes: number): string {
-  const safeMinutes = Math.max(0, minutes);
-  const hours = Math.floor(safeMinutes / 60);
-  const mins = safeMinutes % 60;
-
-  if (hours === 0) return `${mins}m`;
-  if (mins === 0) return `${hours}h`;
-  return `${hours}h ${mins}m`;
 }
 
 const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -435,8 +426,7 @@ export function WeekView({
                         <span className={dayNum2}>{dayNum}</span>
                       </button>
                       <div className={dayUsageText}>
-                        {formatUsageHours(taskUsageMinutes)} /{' '}
-                        {formatUsageHours(dailyWorkingHoursMinutes)}
+                        {formatHours(taskUsageMinutes)} / {formatHours(dailyWorkingHoursMinutes)}
                       </div>
                     </div>
                     <DayActionMenu
@@ -535,7 +525,7 @@ export function WeekView({
                                     {item.time && <span className={miniTime}>{item.time}</span>}
                                     {item.plannedMinutes != null && (
                                       <span className={miniPlanned}>
-                                        {formatUsageHours(item.plannedMinutes)}
+                                        {formatHours(item.plannedMinutes)}
                                       </span>
                                     )}
                                   </div>

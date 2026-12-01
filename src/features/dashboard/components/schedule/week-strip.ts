@@ -1,4 +1,6 @@
+import { computeCapacity } from '@/server/services/schedule-insights';
 import type { CalendarItem } from '@/types';
+import type { CapacityStatus } from '@/types/calendar-insights';
 
 function parts(date: string): [number, number, number] {
   const [y = 1970, m = 1, d = 1] = date.split('-').map(Number);
@@ -36,4 +38,49 @@ export function dayDots(
   const total = Math.min(list.length, MAX_DOTS);
   const done = Math.min(list.filter((i) => i.status === 'done').length, total);
   return { total, done };
+}
+
+/** Which kinds of item the schedule's display menu has switched on. */
+export interface ShownKinds {
+  tasks: boolean;
+  quests: boolean;
+  habits: boolean;
+  events: boolean;
+}
+
+export interface DayLoad {
+  planned: number;
+  capacity: number;
+  status: CapacityStatus;
+}
+
+/**
+ * Minutes on the clock for `date` against the daily capacity — the server's own `computeCapacity`
+ * (the same one behind the overload notice), fed only the kinds the display menu leaves on, so the
+ * number matches what the list under it shows.
+ */
+export function dayLoad(
+  items: readonly CalendarItem[],
+  date: string,
+  capacity: number,
+  shown: ShownKinds,
+): DayLoad {
+  const visible = items.filter((i) => {
+    if (i.sourceType === 'task') return shown.tasks;
+    if (i.sourceType === 'quest') return shown.quests;
+    if (i.sourceType === 'habit') return shown.habits;
+    return shown.events;
+  });
+  const day = computeCapacity(visible, [date], capacity)[0];
+  return { planned: day?.plannedMinutes ?? 0, capacity, status: day?.status ?? 'normal' };
+}
+
+/** "90" → "1h 30m", "60" → "1h", "45" → "45m". */
+export function formatHours(minutes: number): string {
+  const safe = Math.max(0, minutes);
+  const h = Math.floor(safe / 60);
+  const m = safe % 60;
+  if (h === 0) return `${m}m`;
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}m`;
 }

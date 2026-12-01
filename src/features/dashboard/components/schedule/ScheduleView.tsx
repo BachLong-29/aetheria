@@ -15,7 +15,8 @@ import { MonthView } from './MonthView';
 import { ScheduleDayViewPanel } from './ScheduleDayViewPanel';
 import { WeekDayStrip } from './WeekDayStrip';
 import { WeekView } from './WeekView';
-import { shiftDay, weekDaysOf } from './week-strip';
+import { dayLoad, shiftDay, weekDaysOf } from './week-strip';
+import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useCalendar } from '@/features/schedule/hooks/useCalendar';
 import { todayISO } from '@/features/tasks/utils/date.utils';
 
@@ -84,6 +85,13 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
     stripDays[6] ?? weekStart,
     narrow,
   );
+  const { data: profile } = useProfile();
+  const load = dayLoad(stripItems, dayDate, profile?.settings.dailyCapacityMinutes ?? 600, {
+    tasks: display.showTasks,
+    quests: display.showQuests,
+    habits: display.showHabits,
+    events: display.showEvents,
+  });
   const fmtShort = (d: string) =>
     new Date(
       Number(d.slice(0, 4)),
@@ -303,6 +311,7 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
             date={dayDate}
             onDateChange={changeDay}
             newMenuTarget={narrow ? newSlot : null}
+            load={narrow ? load : undefined}
             showTasks={display.showTasks}
             showQuests={display.showQuests}
             showHabits={display.showHabits}

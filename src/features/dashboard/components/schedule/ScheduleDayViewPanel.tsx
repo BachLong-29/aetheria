@@ -21,6 +21,7 @@ import type { Quest } from '../../types';
 import { AddHabitModal } from '../habits/AddHabitModal';
 import { AddQuestModal } from './AddQuestModal';
 import { NewItemMenu } from './NewItemMenu';
+import { formatHours, type DayLoad } from './week-strip';
 
 interface Props {
   date: string;
@@ -34,6 +35,8 @@ interface Props {
    * header. When set, the menu is rendered there; its state and modals stay here.
    */
   newMenuTarget?: HTMLElement | null;
+  /** Phone only: the day's time on the clock against the daily capacity, shown under the progress. */
+  load?: DayLoad;
 }
 
 export function ScheduleDayViewPanel({
@@ -44,6 +47,7 @@ export function ScheduleDayViewPanel({
   showHabits = true,
   onAddQuest,
   newMenuTarget = null,
+  load,
 }: Props) {
   const t = useTranslations('dashboard');
 
@@ -111,6 +115,24 @@ export function ScheduleDayViewPanel({
             <div className={progMobileTrack}>
               <div className={progMobileFill} style={{ width: `${progress.pct}%` }} />
             </div>
+            {load && (
+              <div className="mt-1 flex flex-col gap-1.5">
+                <div className="flex items-baseline justify-between text-[12px] text-[var(--text-mid)]">
+                  <span>{t('quests.workload')}</span>
+                  <span className={cn('font-semibold', loadText[load.status])}>
+                    {formatHours(load.planned)} / {formatHours(load.capacity)}
+                  </span>
+                </div>
+                <div className="h-1 overflow-hidden rounded-full bg-[var(--border)]">
+                  <div
+                    className={cn('h-full rounded-full', loadFill[load.status])}
+                    style={{
+                      width: `${Math.min(100, load.capacity > 0 ? (load.planned / load.capacity) * 100 : 0)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
           <div className={cn(questProgressRow, 'max-md:hidden')}>
             <div className={progBarWrap}>
@@ -254,6 +276,16 @@ const progPctWrap = 'text-center min-w-[34px]';
 const progPct = 'font-[var(--font-title)] text-[14px] font-bold text-[var(--mint)]';
 const progDone = 'text-[8px] text-[var(--text-mid)] tracking-[0.08em]';
 
+const loadText = {
+  normal: 'text-[var(--text-hi)]',
+  tight: 'text-[var(--gold)]',
+  overloaded: 'text-[var(--rose)]',
+} as const;
+const loadFill = {
+  normal: 'bg-[var(--mint)]',
+  tight: 'bg-[var(--gold)]',
+  overloaded: 'bg-[var(--rose)]',
+} as const;
 const progMobile = 'md:hidden flex flex-col gap-2 px-3 pb-3 pt-1';
 const progMobileCount =
   '[font-family:var(--f-title)] text-[28px] font-bold leading-none text-[var(--gold-hi)]';
