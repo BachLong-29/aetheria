@@ -94,7 +94,8 @@
      made a fill of it look muddy — buttons take the bright gold the dark theme uses. */
   --gold-fill: rgb(234 171 5);
   --gold-fill-2: oklch(0.72 0.14 82);
-  --on-gold-fill: #1f1300;
+  /* White ink on every gold fill — buttons, tabs, badges, the day chip — so they read as one set. */
+  --on-gold-fill: var(--on-gold);
   /* Deep end of the confirm-button gradients, and the bright end of the epic CTA. */
   --gold-fill-deep: oklch(0.72 0.14 82);
   --gold-fill-hi: oklch(0.86 0.16 82);
