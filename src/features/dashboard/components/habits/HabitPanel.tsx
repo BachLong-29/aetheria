@@ -105,14 +105,16 @@ export function HabitPanel({ todayStr }: HabitPanelProps) {
           <span className={sparkle}>✦</span>
           <span className={titleText}>{tDash('habitPanel.title')}</span>
         </div>
-        <div className="flex gap-1.5 w-full justify-end sm:w-auto">
+        <div className="flex shrink-0 gap-1.5">
           <button
             type="button"
             className={manageCatBtn}
             onClick={() => setShowCategoryModal(true)}
             title={tDash('habitPanel.manageCategories')}
+            aria-label={tDash('habitPanel.manageCategories')}
           >
-            ◈ {tDash('habitPanel.categories')}
+            {/* Icon only on a phone: the label does not fit beside the title and "new habit". */}◈
+            <span className="max-sm:hidden"> {tDash('habitPanel.categories')}</span>
           </button>
           <Button variant="primary" size="sm" onClick={() => setShowModal(true)}>
             <span>+</span> {tDash('habitPanel.newHabit')}
@@ -315,7 +317,8 @@ const panelViolet =
   'border-[oklch(0.66_0.22_295_/_0.35)] shadow-[0_0_20px_oklch(0.66_0.22_295_/_0.06),inset_0_0_20px_oklch(0.66_0.22_295_/_0.03)]';
 const panelLayout = 'flex-1 overflow-hidden min-h-0 flex flex-col';
 
-const cornerBase = 'absolute w-3 h-3 pointer-events-none border-[var(--violet-dim)]';
+// Ornament for wide screens; on a phone the brackets only crowd the header row.
+const cornerBase = 'absolute max-md:hidden w-3 h-3 pointer-events-none border-[var(--violet-dim)]';
 const cornerTL = cn(cornerBase, 'top-[5px] left-[5px] border-t-[1.5px] border-l-[1.5px]');
 const cornerTR = cn(cornerBase, 'top-[5px] right-[5px] border-t-[1.5px] border-r-[1.5px]');
 const cornerBL = cn(cornerBase, 'bottom-[5px] left-[5px] border-b-[1.5px] border-l-[1.5px]');
@@ -323,19 +326,19 @@ const cornerBR = cn(cornerBase, 'bottom-[5px] right-[5px] border-b-[1.5px] borde
 
 /* ── Header ── */
 const header =
-  'flex flex-col items-stretch gap-2 px-[14px] pt-[10px] pb-[8px] border-b border-[var(--border)] shrink-0 sm:flex-row sm:items-center sm:justify-between sm:gap-0';
-const titleGroup = 'flex items-center gap-2';
+  'flex items-center justify-between gap-2 px-[14px] pt-[10px] pb-[8px] border-b border-[var(--border)] shrink-0';
+const titleGroup = 'flex min-w-0 items-center gap-2';
 const sparkle = 'text-[16px] animate-[spin_4s_linear_infinite]';
 const titleText =
-  '[font-family:var(--f-title)] text-[14px] font-bold tracking-[0.08em] text-[var(--text-hi)]';
+  'truncate [font-family:var(--f-title)] text-[14px] font-bold tracking-[0.08em] text-[var(--text-hi)]';
 const manageCatBtn =
   'px-[10px] py-[5px] rounded-[var(--r-sm)] text-[10px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)] border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-mid)] cursor-pointer transition-all hover:border-[oklch(0.66_0.22_295_/_0.5)] hover:text-[var(--violet)]';
 
 /* ── Filter bar ── */
 const filterBar =
-  'flex items-center gap-1.5 px-3 py-[7px] border-b border-[var(--border)] shrink-0 flex-wrap';
+  'flex items-center gap-1 px-3 py-[7px] border-b border-[var(--border)] shrink-0 sm:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 const filterPill =
-  'relative flex flex-col items-center px-[9px] py-[3px] rounded-[3px] text-[9px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)] border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-lo)] cursor-pointer transition-all hover:text-[var(--text-mid)] hover:border-[var(--border-hi)]';
+  'relative flex flex-col items-center shrink-0 max-sm:min-w-[32px] max-sm:flex-1 max-sm:px-0 px-[9px] py-[3px] rounded-[3px] text-[9px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)] border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-lo)] cursor-pointer transition-all hover:text-[var(--text-mid)] hover:border-[var(--border-hi)]';
 const filterPillActive =
   'bg-[oklch(0.66_0.22_295_/_0.12)] text-[var(--violet)] border-[oklch(0.66_0.22_295_/_0.5)] hover:text-[var(--violet)]';
 const filterPillToday = 'text-[var(--text-mid)] border-[var(--border-hi)]';
