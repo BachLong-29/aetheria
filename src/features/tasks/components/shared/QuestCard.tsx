@@ -76,7 +76,11 @@ export function QuestCard({
 }: QuestCardProps) {
   const t = useTranslations('tasks');
   const c = catOf(task.cat);
-  const catColor = COLOR_VAR[c.color] ?? 'var(--text-lo)';
+  // An event is not a task: no tick, no detail panel, and it wears its own colour.
+  const isEvent = task.source === 'event';
+  const catColor = isEvent
+    ? (COLOR_VAR[task.color ?? ''] ?? 'var(--rose)')
+    : (COLOR_VAR[c.color] ?? 'var(--text-lo)');
 
   // For habits the title is "${icon} ${name}" — show icon in its own column
   // and strip it from the label to avoid duplication.
@@ -117,7 +121,9 @@ export function QuestCard({
       {/* ── Collapsed main row ────────────────────────────────────────────────── */}
       <div
         className="flex w-full cursor-pointer items-center gap-3"
-        onClick={!isOverlay ? onExpand : undefined}
+        onClick={
+          isOverlay ? undefined : isEvent ? () => task.recurring && onEdit?.(task) : onExpand
+        }
       >
         {/* The icon leads the row: it is what the eye scans for. */}
         {task.icon && (
@@ -192,7 +198,7 @@ export function QuestCard({
         {/* Quick actions. Desktop reveals them on hover; mobile has no hover, so its menu
             stays — it is also the only place a quest can be deleted from a phone. The rest of
             the details (rank, reward, note, actions) sit in the panel the card opens. */}
-        {!isOverlay && (
+        {!isOverlay && !isEvent && (
           <div className="flex shrink-0 items-center gap-0.5">
             {/* Desktop: hover-reveal quick actions (hover doesn't exist on touch) */}
             <div className="hidden items-center gap-0.5 sm:group-hover:flex">
@@ -269,26 +275,28 @@ export function QuestCard({
         )}
 
         {/* The state closes the row, so a check never reads as its subject. */}
-        <button
-          type="button"
-          className={cn(
-            checkBtn,
-            !task.isMultiDay && task.done && checkBtnDone,
-            task.isMultiDay && task.loggedToday && checkBtnLogged,
-          )}
-          style={
-            (task.isMultiDay ? task.loggedToday : task.done)
-              ? undefined
-              : { borderColor: `color-mix(in oklab, ${catColor} 60%, transparent)` }
-          }
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleDone?.(task.id);
-          }}
-          aria-label={task.isMultiDay ? 'Log today' : 'Toggle complete'}
-        >
-          {task.isMultiDay ? (task.loggedToday ? '✓' : '') : task.done ? '✓' : ''}
-        </button>
+        {!isEvent && (
+          <button
+            type="button"
+            className={cn(
+              checkBtn,
+              !task.isMultiDay && task.done && checkBtnDone,
+              task.isMultiDay && task.loggedToday && checkBtnLogged,
+            )}
+            style={
+              (task.isMultiDay ? task.loggedToday : task.done)
+                ? undefined
+                : { borderColor: `color-mix(in oklab, ${catColor} 60%, transparent)` }
+            }
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleDone?.(task.id);
+            }}
+            aria-label={task.isMultiDay ? 'Log today' : 'Toggle complete'}
+          >
+            {task.isMultiDay ? (task.loggedToday ? '✓' : '') : task.done ? '✓' : ''}
+          </button>
+        )}
       </div>
 
       {/* ── Expanded detail panel ─────────────────────────────────────────────── */}

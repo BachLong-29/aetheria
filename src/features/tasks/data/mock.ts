@@ -8,7 +8,7 @@ export type TaskCat = 'focus' | 'create' | 'habit' | 'reflect' | 'admin' | 'heal
 export type TaskDiff = 'S' | 'A' | 'B' | 'C' | 'D';
 
 /** Which API entity this task was derived from */
-export type UITaskSource = 'task' | 'quest' | 'habit' | 'mock';
+export type UITaskSource = 'task' | 'quest' | 'habit' | 'event' | 'mock';
 
 export interface UITask {
   id: string;
@@ -58,6 +58,8 @@ export interface UITask {
   tagId?: string;
   /** HH:MM scheduled time (task with startTime, or habit schedule time) */
   startTime?: string;
+  /** Event only — the occurrence belongs to a repeating series */
+  recurring?: boolean;
   /** Habit ObjectId this task replaces (source === 'task' && habitRef set) */
   habitRef?: string;
   /** Habit occurrence was cancelled — a replacement task exists for this day */

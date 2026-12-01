@@ -2,7 +2,7 @@
 //  Task Management — API → UITask adapters
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { Task, Habit, HabitLog, TaskLog } from '@/types';
+import type { EventOccurrence, Task, Habit, HabitLog, TaskLog } from '@/types';
 
 import type { UITask, TaskCat, TaskSlot } from './mock';
 
@@ -387,4 +387,42 @@ function timeToSlot(time?: string): TaskSlot {
   if (h < 13) return 'deep';
   if (h < 17) return 'afternoon';
   return 'evening';
+}
+
+/**
+ * An event occurrence as a day-list card: it sits in the slot of its start time like a task, but is
+ * never ticked off — so it carries no progress and `done` stays false.
+ */
+export function eventToUITask(occ: EventOccurrence): UITask {
+  const time = occ.allDay || !occ.startTime ? undefined : occ.startTime;
+  return {
+    id: occ.id,
+    sourceId: occ.eventId,
+    source: 'event',
+    title: occ.title,
+    desc: occ.note ?? '',
+    cat: 'social',
+    diff: 'C',
+    priority: 'medium',
+    xp: 0,
+    coins: 0,
+    est: occ.allDay ? 0 : occ.duration,
+    deadline: occ.date,
+    deadlineUrgency: 'today',
+    progress: 0,
+    subtasks: 0,
+    subtasksDone: 0,
+    day: dayOffset(occ.date),
+    slot: timeToSlot(time),
+    tags: [],
+    streak: 0,
+    combo: 0,
+    done: false,
+    icon: occ.icon,
+    color: occ.color,
+    tagId: occ.tagId,
+    startTime: time,
+    startDate: occ.date,
+    recurring: occ.recurring,
+  };
 }

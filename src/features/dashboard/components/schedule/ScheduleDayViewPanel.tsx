@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
@@ -9,6 +9,10 @@ import { Button } from '@/components/ui/Button';
 import { cn } from '@/libs/utils';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { TaskDayView } from '@/features/tasks/components/day/TaskDayView';
+import { OccurrenceModal } from '@/features/events/components/OccurrenceModal';
+import { useEventOccurrences, useOverrideEvent } from '@/features/events/hooks/useEvents';
+import { eventToUITask } from '@/features/tasks/data/adapters';
+import type { EventOccurrence } from '@/types';
 import { AddTaskModal } from '@/features/tasks/components/shared/AddTaskModal';
 import { EditTaskModal } from '@/features/tasks/components/shared/EditTaskModal';
 import { parseLocalDate, toLocalDate } from '@/features/tasks/utils/date.utils';
@@ -37,6 +41,8 @@ interface Props {
   newMenuTarget?: HTMLElement | null;
   /** Phone only: the day's time on the clock against the daily capacity, shown under the progress. */
   load?: DayLoad;
+  /** Phone only: list the day's events in their slots, like the app. */
+  showEvents?: boolean;
 }
 
 export function ScheduleDayViewPanel({
@@ -48,6 +54,7 @@ export function ScheduleDayViewPanel({
   onAddQuest,
   newMenuTarget = null,
   load,
+  showEvents = false,
 }: Props) {
   const t = useTranslations('dashboard');
 
@@ -83,6 +90,20 @@ export function ScheduleDayViewPanel({
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
   const [showAddHabitModal, setShowAddHabitModal] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  // ── Events (phone) ─────────────────────────────────────────────────────────
+  // They share the slots with tasks, but are not tickable and never count in the day's progress.
+  const { data: dayEvents = [] } = useEventOccurrences(date, date, showEvents);
+  const { mutate: overrideEvent } = useOverrideEvent();
+  const [editingEvent, setEditingEvent] = useState<EventOccurrence | null>(null);
+  const listTasks = useMemo(
+    () => (showEvents ? [...visibleTasks, ...dayEvents.map(eventToUITask)] : visibleTasks),
+    [showEvents, visibleTasks, dayEvents],
+  );
+  const editFromList = (task: UITask) => {
+    if (task.source !== 'event') return onEdit(task);
+    setEditingEvent(dayEvents.find((e) => e.id === task.id) ?? null);
+  };
 
   const newMenu = (
     <NewItemMenu
@@ -162,7 +183,7 @@ export function ScheduleDayViewPanel({
       {/* TaskDayView */}
       <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
         <TaskDayView
-          tasks={visibleTasks}
+          tasks={listTasks}
           allTasks={tasks}
           selectedDate={selectedDate}
           setSelectedDate={(d) => onDateChange(toLocalDate(d))}
@@ -173,7 +194,7 @@ export function ScheduleDayViewPanel({
           onMoveToSlot={onMoveToSlot}
           onRescheduleHabit={onRescheduleHabit}
           onCompleteTask={onCompleteTask}
-          onEdit={onEdit}
+          onEdit={editFromList}
           onDeleteQuest={setDeletingQuest}
           rescheduleLoading={isRescheduling}
           splitMode="week"
@@ -183,6 +204,20 @@ export function ScheduleDayViewPanel({
           hideProgress={showQuests}
         />
       </div>
+
+      {/* Move or skip one occurrence of a repeating event without touching the series */}
+      <OccurrenceModal
+        occurrence={editingEvent}
+        onClose={() => setEditingEvent(null)}
+        onMove={(occ, change) => {
+          overrideEvent({ id: occ.eventId, date: occ.date, ...change });
+          setEditingEvent(null);
+        }}
+        onSkip={(occ) => {
+          overrideEvent({ id: occ.eventId, date: occ.date, cancelled: true });
+          setEditingEvent(null);
+        }}
+      />
 
       {/* Modals */}
       {showAddQuestModal && onAddQuest && (

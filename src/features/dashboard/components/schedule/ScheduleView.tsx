@@ -312,6 +312,7 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
             onDateChange={changeDay}
             newMenuTarget={narrow ? newSlot : null}
             load={narrow ? load : undefined}
+            showEvents={narrow && display.showEvents}
             showTasks={display.showTasks}
             showQuests={display.showQuests}
             showHabits={display.showHabits}
