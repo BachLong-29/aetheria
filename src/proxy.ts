@@ -2,6 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { AUTH_ROUTES, PUBLIC_ROUTES, TOKEN_KEYS, TOKEN_MAX_AGE } from '@/constants/auth';
+import { shouldTryRefresh } from '@/libs/auth/refresh-policy';
 import { routing } from '@/i18n/routing';
 
 const handleI18n = createMiddleware(routing);
@@ -100,8 +101,8 @@ export default async function proxy(req: NextRequest): Promise<NextResponse> {
   // JavaScript, which means the axios interceptor that normally refreshes on a
   // 401 never gets a turn during a full-page navigation — without this, every
   // session ended at fifteen minutes on the first link clicked.
-  if (!token && isProtectedRoute(cleanPathname)) {
-    const refreshToken = req.cookies.get(TOKEN_KEYS.REFRESH)?.value;
+  const refreshToken = req.cookies.get(TOKEN_KEYS.REFRESH)?.value;
+  if (shouldTryRefresh(cleanPathname, Boolean(token), Boolean(refreshToken))) {
     if (refreshToken) {
       issued = await refreshTokens(req, refreshToken);
       if (issued) {
@@ -122,9 +123,12 @@ export default async function proxy(req: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Authenticated user hitting the login page → redirect to dashboard
+  // Authenticated user hitting the login page → redirect to dashboard. A session just renewed here
+  // (`issued`) is written onto this redirect too, or it would be lost and traded again next hop.
   if (cleanPathname === AUTH_ROUTES.LOGIN && token) {
-    return NextResponse.redirect(new URL(`${localePrefix}/dashboard`, req.url));
+    const redirect = NextResponse.redirect(new URL(`${localePrefix}/dashboard`, req.url));
+    if (issued) writeTokenCookies(redirect, issued);
+    return redirect;
   }
 
   // Delegate to next-intl for locale detection and routing
