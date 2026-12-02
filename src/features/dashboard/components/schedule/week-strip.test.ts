@@ -1,6 +1,6 @@
 import type { CalendarItem } from '@/types';
 
-import { dayDots, dayLoad, shiftDay, weekDaysOf } from './week-strip';
+import { dayDots, dayLabel, dayLoad, shiftDay, weekDaysOf } from './week-strip';
 
 describe('weekDaysOf', () => {
   it('lists the seven days from the Monday given', () => {
@@ -143,5 +143,15 @@ describe('dayLoad', () => {
     const load = dayLoad(items, '2026-12-01', 600, shown);
     expect(load.eventMinutes).toBe(60);
     expect(load.planned).toBe(105);
+  });
+});
+
+describe('dayLabel', () => {
+  it('names the picked day with weekday, month, day and year', () => {
+    expect(dayLabel('2026-12-02')).toBe('Wed, Dec 2, 2026');
+  });
+
+  it('reads the date as local, so it never lands on the day before', () => {
+    expect(dayLabel('2027-01-01')).toBe('Fri, Jan 1, 2027');
   });
 });

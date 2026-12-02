@@ -79,6 +79,8 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
     setMonth(new Date(d).getMonth());
   }
 
+  // Set by the day panel when its list is read downward; the strip folds with its progress block.
+  const [stripFolded, setStripFolded] = useState(false);
   const stripDays = weekDaysOf(weekStart);
   const { data: stripItems = [] } = useCalendar(
     stripDays[0] ?? weekStart,
@@ -304,6 +306,8 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
             rangeLabel={stripRange}
             onSelect={changeDay}
             onToday={() => changeDay(todayISO())}
+            folded={stripFolded}
+            onShiftDay={(delta) => changeDay(shiftDay(dayDate, delta))}
             onShiftWeek={(delta) => changeDay(shiftDay(dayDate, delta * 7))}
           />
         )}
@@ -314,6 +318,7 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
             newMenuTarget={narrow ? newSlot : null}
             load={narrow ? load : undefined}
             showEvents={narrow && display.showEvents}
+            onFoldChange={narrow ? setStripFolded : undefined}
             showTasks={display.showTasks}
             showQuests={display.showQuests}
             showHabits={display.showHabits}

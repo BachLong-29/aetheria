@@ -102,3 +102,14 @@ export function formatHours(minutes: number): string {
   if (m === 0) return `${h}h`;
   return `${h}h ${m}m`;
 }
+
+/** "Wed, Dec 2, 2026" — the picked day, read as local time so it never lands a day early. */
+export function dayLabel(date: string): string {
+  const [y = 1970, m = 1, d = 1] = parts(date);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}

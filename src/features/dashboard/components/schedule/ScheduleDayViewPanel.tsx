@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
@@ -44,6 +44,8 @@ interface Props {
   load?: DayLoad;
   /** Phone only: list the day's events in their slots, like the app. */
   showEvents?: boolean;
+  /** Phone only: told when the list is read down far enough that its headers fold away. */
+  onFoldChange?: (folded: boolean) => void;
 }
 
 export function ScheduleDayViewPanel({
@@ -56,6 +58,7 @@ export function ScheduleDayViewPanel({
   newMenuTarget = null,
   load,
   showEvents = false,
+  onFoldChange,
 }: Props) {
   const t = useTranslations('dashboard');
 
@@ -104,6 +107,10 @@ export function ScheduleDayViewPanel({
   const { collapsed: progressHidden, onScroll: onListScroll } = useCollapseOnScroll(
     `${date}:${listTasks.length}`,
   );
+  useEffect(() => {
+    onFoldChange?.(progressHidden);
+    return () => onFoldChange?.(false);
+  }, [progressHidden, onFoldChange]);
   const editFromList = (task: UITask) => {
     if (task.source !== 'event') return onEdit(task);
     setEditingEvent(dayEvents.find((e) => e.id === task.id) ?? null);

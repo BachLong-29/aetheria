@@ -7,7 +7,7 @@ import { cn } from '@/libs/utils';
 
 import type { CalendarItem } from '@/types';
 
-import { dayDots, weekDaysOf } from './week-strip';
+import { dayDots, dayLabel, weekDaysOf } from './week-strip';
 
 const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -25,6 +25,10 @@ interface Props {
   onShiftWeek: (delta: -1 | 1) => void;
   /** Jump back to today; offered only while another day is picked. */
   onToday: () => void;
+  /** The list below is being read downward: the chips fold away and the row names the day. */
+  folded?: boolean;
+  /** Folded arrows step one day, since the row names a day rather than a week. */
+  onShiftDay: (delta: -1 | 1) => void;
 }
 
 /**
@@ -41,23 +45,45 @@ export function WeekDayStrip({
   onSelect,
   onShiftWeek,
   onToday,
+  folded = false,
+  onShiftDay,
 }: Props) {
   const t = useTranslations('dashboard');
   const days = weekDaysOf(weekStart);
 
   return (
-    <div className="shrink-0 px-3 pb-2 pt-2">
-      <div className="mb-2 flex items-center gap-2">
+    <div className="shrink-0 px-3 pt-2">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           className={navBtn}
-          onClick={() => onShiftWeek(-1)}
-          aria-label="Previous week"
+          onClick={() => (folded ? onShiftDay(-1) : onShiftWeek(-1))}
+          aria-label={folded ? 'Previous day' : 'Previous week'}
         >
           <Icon icon="ArrowLeft" className="text-[20px]" />
         </button>
         <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
-          <span className="truncate text-[12px] text-[var(--text-mid)]">{rangeLabel}</span>
+          {/* Both labels share one cell and cross-fade, so the row never jumps in width. */}
+          <span className="grid min-w-0 text-[12px] text-[var(--text-mid)]">
+            <span
+              className={cn(
+                'col-start-1 row-start-1 truncate text-center transition-opacity duration-300',
+                folded && 'opacity-0',
+              )}
+              aria-hidden={folded}
+            >
+              {rangeLabel}
+            </span>
+            <span
+              className={cn(
+                'col-start-1 row-start-1 truncate text-center font-semibold text-[var(--text-hi)] transition-opacity duration-300',
+                !folded && 'opacity-0',
+              )}
+              aria-hidden={!folded}
+            >
+              {dayLabel(selected)}
+            </span>
+          </span>
           {selected !== today && (
             <button type="button" className={todayBtn} onClick={onToday}>
               {t('quests.jumpToday')}
@@ -67,53 +93,65 @@ export function WeekDayStrip({
         <button
           type="button"
           className={navBtn}
-          onClick={() => onShiftWeek(1)}
-          aria-label="Next week"
+          onClick={() => (folded ? onShiftDay(1) : onShiftWeek(1))}
+          aria-label={folded ? 'Next day' : 'Next week'}
         >
           <Icon icon="ArrowRight" className="text-[20px]" />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5" role="tablist" aria-label="Day of the week">
-        {days.map((day, i) => {
-          const on = day === selected;
-          const dots = dayDots(items, day);
-          return (
-            <button
-              key={day}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              aria-current={day === today ? 'date' : undefined}
-              onClick={() => onSelect(day)}
-              className={cn(chip, on && chipOn, !on && day === today && chipToday)}
-            >
-              <span className="text-[10px] font-bold uppercase tracking-[0.08em] [font-family:var(--f-title)]">
-                {DAY_SHORT[i]}
-              </span>
-              <span className="text-[17px] font-bold leading-none [font-family:var(--f-title)]">
-                {Number(day.slice(8, 10))}
-              </span>
-              <span className="flex h-1 gap-0.5" aria-hidden="true">
-                {Array.from({ length: dots.total }).map((_, k) => (
-                  <span
-                    key={k}
-                    className={cn(
-                      'h-1 w-1 rounded-full',
-                      k < dots.done
-                        ? on
-                          ? 'bg-[var(--on-gold-fill)]'
-                          : 'bg-[var(--mint)]'
-                        : on
-                          ? 'bg-[var(--on-gold-fill)] opacity-30'
-                          : 'bg-[var(--border-hi)]',
-                    )}
-                  />
-                ))}
-              </span>
-            </button>
-          );
-        })}
+      {/* Folds by animating the row height from 1fr to 0fr, the same trick as the progress block. */}
+      <div
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-300 ease-out',
+          folded ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]',
+        )}
+        aria-hidden={folded}
+        inert={folded}
+      >
+        <div className="min-h-0 overflow-hidden pb-2 pt-2">
+          <div className="grid grid-cols-7 gap-1.5" role="tablist" aria-label="Day of the week">
+            {days.map((day, i) => {
+              const on = day === selected;
+              const dots = dayDots(items, day);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-current={day === today ? 'date' : undefined}
+                  onClick={() => onSelect(day)}
+                  className={cn(chip, on && chipOn, !on && day === today && chipToday)}
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] [font-family:var(--f-title)]">
+                    {DAY_SHORT[i]}
+                  </span>
+                  <span className="text-[17px] font-bold leading-none [font-family:var(--f-title)]">
+                    {Number(day.slice(8, 10))}
+                  </span>
+                  <span className="flex h-1 gap-0.5" aria-hidden="true">
+                    {Array.from({ length: dots.total }).map((_, k) => (
+                      <span
+                        key={k}
+                        className={cn(
+                          'h-1 w-1 rounded-full',
+                          k < dots.done
+                            ? on
+                              ? 'bg-[var(--on-gold-fill)]'
+                              : 'bg-[var(--mint)]'
+                            : on
+                              ? 'bg-[var(--on-gold-fill)] opacity-30'
+                              : 'bg-[var(--border-hi)]',
+                        )}
+                      />
+                    ))}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );
