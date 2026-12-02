@@ -237,6 +237,8 @@
     "quickAddMenu": {
       "assistant": "Trợ lý",
       "ariaLabel": "Thêm nhanh",
+      "quest": "Quest mới",
+      "habit": "Habit mới",
       "task": "Tạo task nhanh",
       "transaction": "Ghi giao dịch nhanh",
       "note": "Ghi chú nhanh"
@@ -285,6 +287,7 @@
       "toggleTasks": "Ẩn/hiện công việc",
       "showAll": "Hiện tất cả",
       "filtered": "Đang lọc",
+      "options": "Tùy chọn",
       "display": "Hiển thị"
     },
     "analytics": {

@@ -29,6 +29,8 @@ interface UIState {
   searchOpen: boolean;
   quickAddTaskOpen: boolean;
   quickAddTransactionOpen: boolean;
+  quickAddQuestOpen: boolean;
+  quickAddHabitOpen: boolean;
   shareAgendaOpen: boolean;
   notesOpen: boolean;
   assistantOpen: boolean;
@@ -56,6 +58,10 @@ interface UIState {
   toggleQuickAddTask: () => void;
   openQuickAddTransaction: () => void;
   closeQuickAddTransaction: () => void;
+  openQuickAddQuest: () => void;
+  closeQuickAddQuest: () => void;
+  openQuickAddHabit: () => void;
+  closeQuickAddHabit: () => void;
   openNotes: () => void;
   closeNotes: () => void;
   openAssistant: () => void;
@@ -76,6 +82,8 @@ export const useUIStore = create<UIState>()(
       searchOpen: false,
       quickAddTaskOpen: false,
       quickAddTransactionOpen: false,
+      quickAddQuestOpen: false,
+      quickAddHabitOpen: false,
       shareAgendaOpen: false,
       notesOpen: false,
       assistantOpen: false,
@@ -93,6 +101,10 @@ export const useUIStore = create<UIState>()(
       toggleQuickAddTask: () => set((state) => ({ quickAddTaskOpen: !state.quickAddTaskOpen })),
       openQuickAddTransaction: () => set({ quickAddTransactionOpen: true }),
       closeQuickAddTransaction: () => set({ quickAddTransactionOpen: false }),
+      openQuickAddQuest: () => set({ quickAddQuestOpen: true }),
+      closeQuickAddQuest: () => set({ quickAddQuestOpen: false }),
+      openQuickAddHabit: () => set({ quickAddHabitOpen: true }),
+      closeQuickAddHabit: () => set({ quickAddHabitOpen: false }),
       openNotes: () => set({ notesOpen: true }),
       closeNotes: () => set({ notesOpen: false }),
       openAssistant: () => set({ assistantOpen: true }),

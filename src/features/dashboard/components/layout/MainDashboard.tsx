@@ -85,7 +85,7 @@ export default function MainDashboard() {
   });
 
   // Quest / habit / task orchestration
-  const { quests, handleAddQuest } = useQuestOrchestration();
+  const { quests } = useQuestOrchestration();
 
   // Overdue task review
   const {
@@ -233,7 +233,6 @@ export default function MainDashboard() {
           <CenterColumn
             tab={centerTab}
             onTabChange={handleTabChange}
-            onAddQuest={handleAddQuest}
             todayDateStr={todayDateStr}
             scheduleSubTabRequest={scheduleSubTabRequest}
           />
@@ -260,7 +259,6 @@ export default function MainDashboard() {
               <CenterColumn
                 tab={centerTab}
                 onTabChange={handleTabChange}
-                onAddQuest={handleAddQuest}
                 todayDateStr={todayDateStr}
                 scheduleSubTabRequest={scheduleSubTabRequest}
               />

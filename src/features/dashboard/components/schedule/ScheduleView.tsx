@@ -10,7 +10,7 @@ import { useUIStore } from '@/stores/ui.store';
 import { Link } from '@/i18n/navigation';
 import { ScheduleDisplayMenu } from './ScheduleDisplayMenu';
 import { useScheduleState, type ScheduleSubTab } from '../../hooks/useScheduleState';
-import type { CenterTab, Quest } from '../../types';
+import type { CenterTab } from '../../types';
 import { MonthView } from './MonthView';
 import { ScheduleDayViewPanel } from './ScheduleDayViewPanel';
 import { WeekDayStrip } from './WeekDayStrip';
@@ -27,7 +27,6 @@ export interface ScheduleSubTabRequest {
 }
 
 interface ScheduleViewProps {
-  onAddQuest?: (quest: Quest) => void;
   onNavigateTab?: (tab: CenterTab) => void;
   subTabRequest?: ScheduleSubTabRequest | null;
 }
@@ -39,7 +38,7 @@ interface ScheduleViewProps {
  */
 const SUB_TABS = ['day', 'week'] as const;
 
-export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: ScheduleViewProps) {
+export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps) {
   const tDash = useTranslations('dashboard');
   const tShare = useTranslations('share');
   const {
@@ -68,7 +67,6 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
   // panel is always what shows — like the app's Quests tab. Wide screens keep both views.
   const narrow = useMediaQuery('(max-width: 767px)');
   // Where the day panel's "+ New" lands on a narrow screen: this row, beside the filters.
-  const [newSlot, setNewSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (narrow && tab !== 'day') setTab('day');
   }, [narrow, tab, setTab]);
@@ -164,32 +162,15 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
         </div>
 
         <div className={rightControls}>
-          {/* Below sm the five labelled buttons cannot share a row with the
-              sub-tabs, and a second row comes straight out of the day list.
-              Only the three filters collapse — they are a set, and the control
-              still shows which of them are off. The two single actions stay
-              out here, one tap each. */}
+          {/* Below sm the labelled buttons cannot share a row with the sub-tabs, and a second row
+              comes straight out of the day list. Share and the filters go behind one button that
+              opens a sheet. */}
           <div className="flex items-center gap-1.5 sm:hidden">
-            <button
-              type="button"
-              className={compactBtn}
-              onClick={openShareAgenda}
-              title={tShare('title')}
-              aria-label={tShare('title')}
-            >
-              ⇪
-            </button>
-            <Link
-              href="/tasks"
-              className={cn(compactBtn, compactBtnQuestLog)}
-              title={tDash('scheduleView.openQuestLog')}
-              aria-label={tDash('scheduleView.openQuestLog')}
-            >
-              ❖
-            </Link>
-            {/* Last, because it is the only one that opens something rather
-                than doing something. */}
-            <ScheduleDisplayMenu display={display} setDisplay={setDisplay} />
+            <ScheduleDisplayMenu
+              display={display}
+              setDisplay={setDisplay}
+              onShare={openShareAgenda}
+            />
           </div>
 
           {/* Sits before the display toggles so it never splits that pair. */}
@@ -286,13 +267,6 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
             ❖ {tDash('questLog')}
           </Link>
         </div>
-        {/* Filled by the day panel below `md` (a portal); empty and hidden above. */}
-        {/* The same 32px as the icon buttons beside it, and a soft glow: the default primary
-            button is taller and its halo reads as a smudge in a row of flat controls. */}
-        <div
-          ref={setNewSlot}
-          className="shrink-0 md:hidden [&>div>button:first-child]:h-8 [&>div>button:first-child]:px-3 [&>div>button:first-child]:shadow-[0_0_8px_var(--gold-glow)]"
-        />
       </div>
 
       {/* Content */}
@@ -315,14 +289,12 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
           <ScheduleDayViewPanel
             date={dayDate}
             onDateChange={changeDay}
-            newMenuTarget={narrow ? newSlot : null}
             load={narrow ? load : undefined}
             showEvents={narrow && display.showEvents}
             onFoldChange={narrow ? setStripFolded : undefined}
             showTasks={display.showTasks}
             showQuests={display.showQuests}
             showHabits={display.showHabits}
-            onAddQuest={onAddQuest}
           />
         )}
         {tab === 'week' && (
@@ -387,11 +359,6 @@ const rightControls = cn(
 
 const toggleBtn =
   'px-2 py-1 text-[10px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)] rounded border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-lo)] cursor-pointer transition-all hover:text-[var(--text-mid)]';
-/** Icon-only twins of the wide-screen buttons, sized for a thumb. */
-const compactBtn =
-  'flex h-8 w-8 items-center justify-center rounded border border-[var(--border)] bg-[var(--panel2)] text-[13px] leading-none text-[var(--text-mid)] no-underline cursor-pointer transition-colors hover:text-[var(--text-hi)]';
-const compactBtnQuestLog =
-  'border-[oklch(0.66_0.22_295_/_0.4)] bg-[oklch(0.66_0.22_295_/_0.06)] text-[var(--violet)]';
 
 const filterAlert =
   'px-2 py-1 text-[10px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)] rounded border border-[var(--warning)] bg-[var(--warning)]/10 text-[var(--warning)] cursor-pointer transition-all hover:bg-[var(--warning)]/20';

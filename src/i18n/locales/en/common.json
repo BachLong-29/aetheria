@@ -237,6 +237,8 @@
     "quickAddMenu": {
       "assistant": "Assistant",
       "ariaLabel": "Quick add",
+      "quest": "New quest",
+      "habit": "New habit",
       "task": "Quick add task",
       "transaction": "Quick add transaction",
       "note": "Quick note"
@@ -285,6 +287,7 @@
       "toggleTasks": "Toggle tasks",
       "showAll": "Show all",
       "filtered": "Filters on",
+      "options": "Options",
       "display": "Display"
     },
     "analytics": {

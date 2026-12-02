@@ -27,6 +27,8 @@ export function QuickCreateFab() {
   const openNotes = useUIStore((s) => s.openNotes);
   const openAssistant = useUIStore((s) => s.openAssistant);
   const openQuickAddTask = useUIStore((s) => s.openQuickAddTask);
+  const openQuickAddQuest = useUIStore((s) => s.openQuickAddQuest);
+  const openQuickAddHabit = useUIStore((s) => s.openQuickAddHabit);
   const openQuickAddTransaction = useUIStore((s) => s.openQuickAddTransaction);
 
   // Profile keeps a fixed save bar along the bottom edge (ProfilePage.tsx),
@@ -55,6 +57,20 @@ export function QuickCreateFab() {
       label: t('quickAddMenu.task'),
       run: openQuickAddTask,
       shortcut: '⌘⇧Q',
+    },
+    {
+      key: 'quest',
+      icon: '✦',
+      label: t('quickAddMenu.quest'),
+      run: openQuickAddQuest,
+      shortcut: undefined,
+    },
+    {
+      key: 'habit',
+      icon: '⚡',
+      label: t('quickAddMenu.habit'),
+      run: openQuickAddHabit,
+      shortcut: undefined,
     },
     {
       key: 'transaction',

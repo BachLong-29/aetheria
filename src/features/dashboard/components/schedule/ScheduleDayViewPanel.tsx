@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/Button';
@@ -13,19 +12,14 @@ import { OccurrenceModal } from '@/features/events/components/OccurrenceModal';
 import { useEventOccurrences, useOverrideEvent } from '@/features/events/hooks/useEvents';
 import { eventToUITask } from '@/features/tasks/data/adapters';
 import type { EventOccurrence } from '@/types';
-import { AddTaskModal } from '@/features/tasks/components/shared/AddTaskModal';
 import { EditTaskModal } from '@/features/tasks/components/shared/EditTaskModal';
-import { parseLocalDate, toLocalDate } from '@/features/tasks/utils/date.utils';
+import { toLocalDate } from '@/features/tasks/utils/date.utils';
 
 import type { UITask } from '@/features/tasks/data/mock';
 
 import { useCollapseOnScroll } from '../../hooks/useCollapseOnScroll';
 import { useDeleteQuest } from '../../hooks/useDeleteQuest';
 import { useScheduleDayTasks } from '../../hooks/useScheduleDayTasks';
-import type { Quest } from '../../types';
-import { AddHabitModal } from '../habits/AddHabitModal';
-import { AddQuestModal } from './AddQuestModal';
-import { NewItemMenu } from './NewItemMenu';
 import { formatHours, type DayLoad } from './week-strip';
 
 interface Props {
@@ -34,12 +28,6 @@ interface Props {
   showTasks?: boolean;
   showQuests?: boolean;
   showHabits?: boolean;
-  onAddQuest?: (q: Quest) => void;
-  /**
-   * Below `md` the "+ New" button lives in the schedule's control row, not in this panel's quest
-   * header. When set, the menu is rendered there; its state and modals stay here.
-   */
-  newMenuTarget?: HTMLElement | null;
   /** Phone only: the day's time on the clock against the daily capacity, shown under the progress. */
   load?: DayLoad;
   /** Phone only: list the day's events in their slots, like the app. */
@@ -54,8 +42,6 @@ export function ScheduleDayViewPanel({
   showTasks = true,
   showQuests = true,
   showHabits = true,
-  onAddQuest,
-  newMenuTarget = null,
   load,
   showEvents = false,
   onFoldChange,
@@ -87,12 +73,9 @@ export function ScheduleDayViewPanel({
   });
 
   // ── Create-modal + expand UI state ─────────────────────────────────────────
-  const [showAddQuestModal, setShowAddQuestModal] = useState(false);
   const [deletingQuest, setDeletingQuest] = useState<UITask | null>(null);
   const tCommon = useTranslations('common');
   const { mutate: deleteQuest, isPending: deletingQuestPending } = useDeleteQuest();
-  const [showAddTaskModal, setShowAddTaskModal] = useState(false);
-  const [showAddHabitModal, setShowAddHabitModal] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   // ── Events (phone) ─────────────────────────────────────────────────────────
@@ -116,27 +99,15 @@ export function ScheduleDayViewPanel({
     setEditingEvent(dayEvents.find((e) => e.id === task.id) ?? null);
   };
 
-  const newMenu = (
-    <NewItemMenu
-      showQuestOption={!!onAddQuest}
-      onSelectTask={() => setShowAddTaskModal(true)}
-      onSelectQuest={() => setShowAddQuestModal(true)}
-      onSelectHabit={() => setShowAddHabitModal(true)}
-    />
-  );
-
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-      {newMenuTarget && createPortal(newMenu, newMenuTarget)}
       {/* Quest header + progress */}
       {showQuests && (
         <div className={questHeaderWrap}>
-          {/* With the menu moved up there is only a title left, and the schedule's own title is
-              already on screen — so the row goes below `md` and the progress bar leads. */}
-          <div className={cn(questTitleRow, newMenuTarget && 'max-md:hidden')}>
+          {/* The schedule's own title is already on screen below `md`, so the progress leads there. */}
+          <div className={cn(questTitleRow, 'max-md:hidden')}>
             <span className={questSparkle}>✦</span>
             <span className={questTitleText}>{t('quests.title')}</span>
-            {!newMenuTarget && newMenu}
           </div>
           {/* Phone: progress in two rows (counts, then two thin bars) so the list keeps the room.
               It folds away while the list is read downward and returns on the way up. */}
@@ -249,28 +220,6 @@ export function ScheduleDayViewPanel({
         }}
       />
 
-      {/* Modals */}
-      {showAddQuestModal && onAddQuest && (
-        <AddQuestModal
-          onAdd={(q) => {
-            onAddQuest(q);
-            setShowAddQuestModal(false);
-          }}
-          onClose={() => setShowAddQuestModal(false)}
-        />
-      )}
-      <AddTaskModal
-        open={showAddTaskModal}
-        onClose={() => setShowAddTaskModal(false)}
-        onSaved={() => setShowAddTaskModal(false)}
-        defaultValues={{ startDate: parseLocalDate(date) }}
-      />
-      {showAddHabitModal && (
-        <AddHabitModal
-          onClose={() => setShowAddHabitModal(false)}
-          onSaved={() => setShowAddHabitModal(false)}
-        />
-      )}
       {/* Quests have no edit path, so removing a mistaken one is the only repair */}
       <Modal open={deletingQuest !== null} onClose={() => setDeletingQuest(null)} maxWidth="360px">
         <ModalHead

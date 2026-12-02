@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { Modal, ModalBody, ModalHead } from '@/components/ui/Modal';
 import { Switch } from '@/components/ui/Switch';
 import { cn } from '@/libs/utils';
 
@@ -12,10 +12,9 @@ import type { ScheduleDisplayOptions } from '../../hooks/useScheduleState';
 interface Props {
   display: ScheduleDisplayOptions;
   setDisplay: (next: Partial<ScheduleDisplayOptions>) => void;
+  /** Opens the share-agenda dialog; the sheet closes first so the dialog is not drawn under it. */
+  onShare: () => void;
 }
-
-/** Matches the panel's own width; needed to right-align it from a rect. */
-const PANEL_WIDTH = 190;
 
 const ROWS = [
   { key: 'showTasks', glyph: '📋', label: 'tasks' },
@@ -25,84 +24,59 @@ const ROWS = [
 ] as const;
 
 /**
- * The three display filters as one control, for widths where three labelled
- * buttons do not fit on a row.
+ * Phone: the schedule's side actions behind one button. A row of four small icons was too much
+ * to read, so Share and the four display filters live in a bottom sheet — rows full width, with
+ * real labels and real switches.
  *
- * The trigger carries the state rather than hiding it: each glyph is lit or
- * dimmed, so "something is filtered out" is still answerable at a glance —
- * which is the whole reason these were not folded into a plain menu. Opening
- * it is only needed to *change* a filter, and then the rows are full width
- * with real labels and real switches, rather than 9px glyphs in a strip.
+ * The trigger still tells when something is filtered out (it turns warning-coloured), because
+ * that is the one thing a closed sheet must not hide. The Quest Log link is not here: the app's
+ * own navigation already reaches it.
  */
-export function ScheduleDisplayMenu({ display, setDisplay }: Props) {
+export function ScheduleDisplayMenu({ display, setDisplay, onShare }: Props) {
   const t = useTranslations('dashboard');
+  const tShare = useTranslations('share');
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [rect, setRect] = useState<{ top: number; left: number } | null>(null);
 
   const hiddenCount = ROWS.filter((row) => !display[row.key]).length;
 
-  const clearAll = () => {
+  const showAll = () =>
     setDisplay({ showTasks: true, showQuests: true, showHabits: true, showEvents: true });
-    setOpen(false);
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, [open]);
-
-  // Portalled: every ancestor from the schedule panel up clips its overflow,
-  // so a panel positioned inside this bar is never drawn at all.
-  useLayoutEffect(() => {
-    if (!open) return;
-
-    const update = () => {
-      const box = rootRef.current?.getBoundingClientRect();
-      if (!box) return;
-      setRect({ top: box.bottom + 6, left: Math.max(8, box.right - PANEL_WIDTH) });
-    };
-
-    update();
-    window.addEventListener('scroll', update, true);
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update, true);
-      window.removeEventListener('resize', update);
-    };
-  }, [open]);
 
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t('scheduleView.display')}
-        title={hiddenCount > 0 ? t('scheduleView.filtered') : t('scheduleView.display')}
+        aria-label={t('scheduleView.options')}
+        title={hiddenCount > 0 ? t('scheduleView.filtered') : t('scheduleView.options')}
         className={cn(trigger, open && triggerOpen, hiddenCount > 0 && triggerFiltered)}
       >
         ⋯
       </button>
 
-      {open &&
-        rect &&
-        createPortal(
-          <div ref={panelRef} style={{ top: rect.top, left: rect.left }} className={panel}>
-            <div className={panelHead}>{t('scheduleView.display')}</div>
+      <Modal open={open} onClose={() => setOpen(false)} maxWidth="520px" bottomSheet closeButton>
+        <ModalHead title={t('scheduleView.options')} className="px-3 pb-2 pt-3" />
+        <ModalBody className="px-3 py-2">
+          <div className="flex flex-col">
+            <button
+              type="button"
+              className={actionRow}
+              onClick={() => {
+                setOpen(false);
+                onShare();
+              }}
+            >
+              <span className="text-[18px]">⇪</span>
+              <span>{tShare('title')}</span>
+            </button>
 
+            <div className={sectionHead}>{t('scheduleView.display')}</div>
             {ROWS.map((row) => (
-              <div key={row.key} className={rowWrap}>
+              <div key={row.key} className={switchRow}>
                 <Switch checked={display[row.key]} onChange={(on) => setDisplay({ [row.key]: on })}>
-                  <span className="text-[12px] text-[var(--text-hi)]">
+                  <span className="text-[14px] text-[var(--text-hi)]">
                     {row.glyph} {t(`scheduleView.${row.label}`)}
                   </span>
                 </Switch>
@@ -110,40 +84,36 @@ export function ScheduleDisplayMenu({ display, setDisplay }: Props) {
             ))}
 
             {hiddenCount > 0 && (
-              <button type="button" className={showAllBtn} onClick={clearAll}>
+              <button type="button" className={showAllBtn} onClick={showAll}>
                 ⚠ {t('scheduleView.showAll')} ({hiddenCount})
               </button>
             )}
-          </div>,
-          document.body,
-        )}
-    </div>
+          </div>
+        </ModalBody>
+      </Modal>
+    </>
   );
 }
 
-// Matches the plain icon buttons beside it, so the three read as one row.
+// Matches the "+ New" button's height beside it.
 const trigger = cn(
   'flex items-center justify-center rounded border border-[var(--border)] bg-[var(--panel2)]',
-  'h-8 w-8 text-[13px] leading-none text-[var(--text-mid)] cursor-pointer transition-colors',
+  'h-8 w-8 text-[15px] leading-none text-[var(--text-mid)] cursor-pointer transition-colors',
   'hover:text-[var(--text-hi)]',
 );
 const triggerOpen = 'border-[var(--gold)] text-[var(--gold)]';
-/**
- * The trigger no longer spells out which filters are on, so this colour is the
- * only remaining sign that something is being hidden. The panel behind it
- * still carries the count on its "show all" button.
- */
+/** The trigger shows no filter state of its own, so this colour is the sign that something is hidden. */
 const triggerFiltered = 'border-[var(--warning)] text-[var(--warning)]';
 
-const panel = cn(
-  'fixed z-[1050] w-[190px] p-1.5',
-  'rounded-[var(--r-md)] border border-[var(--border-hi)] bg-[var(--bg-2)] shadow-[var(--sh-3)]',
+const actionRow = cn(
+  'flex min-h-[44px] w-full items-center gap-3 rounded-[var(--r-md)] text-left',
+  'text-[14px] text-[var(--text-hi)] cursor-pointer transition-colors hover:bg-[var(--panel2)]',
 );
-const panelHead =
-  'px-1.5 pb-1.5 text-[9px] font-bold tracking-[0.18em] uppercase text-[var(--text-dim)] font-[var(--font-title)]';
-const rowWrap = 'px-1.5 py-1.5';
+const sectionHead =
+  'mt-2 pb-1 text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--text-dim)] font-[var(--font-title)]';
+const switchRow = 'flex min-h-[44px] items-center';
 const showAllBtn = cn(
-  'mt-1 w-full rounded-[var(--r-sm)] border border-[var(--warning)] px-2 py-1.5',
-  'text-[10px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)]',
+  'mt-2 w-full rounded-[var(--r-sm)] border border-[var(--warning)] px-3 py-2',
+  'text-[11px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)]',
   'bg-[var(--warning)]/10 text-[var(--warning)] cursor-pointer transition-colors hover:bg-[var(--warning)]/20',
 );

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/libs/utils';
 
-import type { CenterTab, Quest } from '../../types';
+import type { CenterTab } from '../../types';
 import { AnalyticsPanel } from '../analytics/AnalyticsPanel';
 import { HabitPanel } from '../habits/HabitPanel';
 import { ScheduleView, type ScheduleSubTabRequest } from '../schedule/ScheduleView';
@@ -13,7 +13,6 @@ import { ScheduleView, type ScheduleSubTabRequest } from '../schedule/ScheduleVi
 interface Props {
   tab: CenterTab;
   onTabChange: (tab: CenterTab) => void;
-  onAddQuest: (quest: Quest) => void;
   todayDateStr: string;
   scheduleSubTabRequest?: ScheduleSubTabRequest | null;
 }
@@ -21,7 +20,6 @@ interface Props {
 export const CenterColumn = memo(function CenterColumn({
   tab,
   onTabChange,
-  onAddQuest,
   todayDateStr,
   scheduleSubTabRequest,
 }: Props) {
@@ -65,11 +63,7 @@ export const CenterColumn = memo(function CenterColumn({
             <span className={panelHeaderTitle}>{t('schedule.title')}</span>
             <span className={panelHeaderOrnament}>◆ ◆ ◆</span>
           </div>
-          <ScheduleView
-            onAddQuest={onAddQuest}
-            onNavigateTab={onTabChange}
-            subTabRequest={scheduleSubTabRequest}
-          />
+          <ScheduleView onNavigateTab={onTabChange} subTabRequest={scheduleSubTabRequest} />
         </div>
       )}
       {tab === 'stats' && (
