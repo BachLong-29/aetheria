@@ -43,6 +43,7 @@ const updateSchema = z.object({
   // levels the hero (see `awardProgress`), so a client can't write its own balance.
   timezone: z.string().max(60).optional(),
   theme: z.enum(['dark', 'light', 'system']).optional(),
+  language: z.enum(['en', 'vi', 'th']).optional(),
   dailyCapacityMinutes: z.number().min(60).max(1440).optional(),
   cashLogEnabled: z.boolean().optional(),
   cashLogTime: z
@@ -99,6 +100,7 @@ async function serializeSetting(s: IUserSetting): Promise<UserSettingData> {
     userId: s.userId.toString(),
     timezone: s.timezone,
     theme: s.theme,
+    language: s.language,
     dailyCapacityMinutes: s.schedule?.dailyCapacityMinutes ?? 600,
     cashLogEnabled: s.cashLog?.enabled ?? true,
     cashLogTime: s.cashLog?.time ?? '22:00',
@@ -176,7 +178,7 @@ export const PUT = asyncHandler(async (req: NextRequest) => {
     'badges',
   ] as const;
 
-  const settingKeys = ['timezone', 'theme'] as const;
+  const settingKeys = ['timezone', 'theme', 'language'] as const;
   if (data.cashLogEnabled !== undefined) settingFields['cashLog.enabled'] = data.cashLogEnabled;
   if (data.cashLogTime !== undefined) settingFields['cashLog.time'] = data.cashLogTime;
   if (data.cashLogCategoryIds !== undefined) {

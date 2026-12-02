@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { verifyAccessToken } from '@/libs/jwt';
 import { TOKEN_KEYS } from '@/constants/auth';
 import { defaultLocale } from '@/i18n/config';
+import { LanguageSync } from '@/components/providers/LanguageSync';
 import { ThemeSync } from '@/components/providers/ThemeSync';
 import { ToastContainer } from '@/components/common/ToastContainer';
 import { QuickAddTransaction } from '@/features/finance/components/QuickAddTransaction';
@@ -44,6 +45,7 @@ export default async function ProtectedLayout({
   return (
     <>
       <ThemeSync />
+      <LanguageSync />
       {children}
       <GlobalSearch />
       <ShareAgendaModal />

@@ -18,6 +18,7 @@ import { useAuthStore } from '@/features/auth/stores/auth.store';
 import { EventMarquee } from '@/features/events/components/EventMarquee';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useUpdateTheme } from '@/features/profile/hooks/useUpdateTheme';
+import { useChangeLocale } from '@/features/profile/hooks/useChangeLocale';
 import { locales, type Locale } from '@/i18n/config';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
@@ -39,6 +40,7 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
   const tCommon = useTranslations('common');
   const tShare = useTranslations('share');
   const router = useRouter();
+  const changeLocale = useChangeLocale();
   const pathname = usePathname();
   const logout = useLogout();
   const { resolvedTheme, setTheme } = useTheme();
@@ -89,7 +91,7 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
   const handleToggleLocale = () => {
     const currentIndex = locales.indexOf(locale);
     const nextLocale = locales[(currentIndex + 1) % locales.length] ?? locales[0];
-    router.replace(pathname, { locale: nextLocale });
+    changeLocale(nextLocale);
   };
 
   return (

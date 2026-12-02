@@ -41,6 +41,8 @@ export interface UserSettingData {
   userId: string;
   timezone: string;
   theme: ThemePreference;
+  /** The interface language; unset until first chosen. */
+  language?: 'en' | 'vi' | 'th';
   dailyCapacityMinutes: number;
   cashLogEnabled: boolean;
   /** `HH:MM`, read in `timezone`. */

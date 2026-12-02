@@ -10,8 +10,9 @@ import { GoldPanel } from '@/components/common/GoldPanel';
 import { Icon } from '@/components/common/Icon';
 import type { Character, DashboardSettings } from '../../types';
 import { cn } from '@/libs/utils';
+import { useChangeLocale } from '@/features/profile/hooks/useChangeLocale';
 import { locales, localeLabels, type Locale } from '@/i18n/config';
-import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useAuthStore } from '@/features/auth/stores/auth.store';
 import { useLogout } from '@/features/auth/hooks/useLogout';
@@ -43,8 +44,7 @@ export function CharacterPanel({ char, settings }: CharacterPanelProps) {
   const logout = useLogout();
 
   const locale = useLocale() as Locale;
-  const router = useRouter();
-  const pathname = usePathname();
+  const changeLocale = useChangeLocale();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -53,7 +53,7 @@ export function CharacterPanel({ char, settings }: CharacterPanelProps) {
   const handleToggleLocale = () => {
     const currentIndex = locales.indexOf(locale);
     const nextLocale = locales[(currentIndex + 1) % locales.length] ?? locales[0];
-    router.replace(pathname, { locale: nextLocale });
+    changeLocale(nextLocale);
   };
 
   const xpPct = (char.xp / char.xpNext) * 100;

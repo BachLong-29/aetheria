@@ -39,6 +39,8 @@ export interface IUserSetting extends Document {
   userId: mongoose.Types.ObjectId;
   timezone: string;
   theme: ThemeEnum;
+  /** The interface language. Unset until the user first picks or signs in, so the page's own wins. */
+  language?: 'en' | 'vi' | 'th';
   schedule: IScheduleSettings;
   cashLog: ICashLogSettings;
   /** Uploaded icon images kept for reuse in the icon picker, newest first. */
@@ -92,6 +94,7 @@ const userSettingSchema = new Schema<IUserSetting>(
       enum: ['dark', 'light', 'system'] satisfies ThemeEnum[],
       default: 'dark',
     },
+    language: { type: String, enum: ['en', 'vi', 'th'] },
     iconLibrary: { type: [String], default: [] },
     schedule: {
       dailyCapacityMinutes: { type: Number, default: 600, min: 60, max: 1440 },
