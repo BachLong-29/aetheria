@@ -67,3 +67,10 @@ export {
   type CommandPaletteProps,
 } from './CommandPalette';
 export { Calendar } from './Calendar';
+export {
+  PeekSheet,
+  PeekChip,
+  type PeekSheetProps,
+  type PeekFact,
+  type PeekAction,
+} from './PeekSheet';
