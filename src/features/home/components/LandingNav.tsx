@@ -82,7 +82,7 @@ export function LandingNav() {
         </a>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="lp-nav-actions flex items-center gap-2">
         <ThemeChip />
 
         {/* Language switcher */}
@@ -105,7 +105,7 @@ export function LandingNav() {
               <circle cx="12" cy="12" r="10" />
               <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
-            {locale.toUpperCase()}
+            <span className="lp-nav-lang-code">{locale.toUpperCase()}</span>
           </button>
 
           {langOpen && (
@@ -131,7 +131,7 @@ export function LandingNav() {
         </div>
 
         <Link className="lp-nav-cta" href="/login">
-          {t('beginSaga')} <span>›</span>
+          {t('beginSaga')} <span className="lp-nav-cta-arrow">›</span>
         </Link>
       </div>
     </nav>

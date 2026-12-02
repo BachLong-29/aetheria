@@ -2878,6 +2878,10 @@ body {
   .lp-nav-links {
     display: none;
   }
+  /* The links are hidden on phones, so nothing else pushes the buttons to the pill's right end. */
+  .lp-nav-actions {
+    margin-left: auto;
+  }
   .lp-nav-mark {
     width: 28px;
     height: 28px;
@@ -2892,6 +2896,31 @@ body {
     padding: 7px 14px;
     letter-spacing: 0.1em;
     white-space: nowrap;
+  }
+}
+
+/* The bar is as wide as its content and the content outgrew a 360px phone: the button stuck out
+   of the pill. Each step gives up the least useful thing first — the "EN" next to the globe, the
+   arrow, then the gaps; the name goes only on the very narrowest screens, the logo still says who. */
+@media (max-width: 420px) {
+  .lp-nav {
+    gap: 8px;
+    max-width: calc(100vw - 24px);
+  }
+  .lp-nav-actions {
+    gap: 6px;
+  }
+  .lp-nav-lang-code,
+  .lp-nav-cta-arrow {
+    display: none;
+  }
+  .lp-nav-cta {
+    padding: 7px 12px;
+  }
+}
+@media (max-width: 340px) {
+  .lp-nav-name {
+    display: none;
   }
 }
 
