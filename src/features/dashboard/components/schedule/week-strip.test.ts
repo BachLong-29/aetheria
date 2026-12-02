@@ -98,7 +98,7 @@ describe('dayLoad', () => {
   it('adds the minutes of what sits on the clock that day, against the capacity', () => {
     const items = [
       item({ startTime: '09:00', duration: 90 }),
-      item({ startTime: '14:00', duration: 60, sourceType: 'habit' }),
+      item({ startTime: '14:00', duration: 60, sourceType: 'habit', meta: { busy: true } }),
       item({ startTime: '10:00', duration: 45, date: '2026-12-02' }),
     ];
     expect(dayLoad(items, '2026-12-01', 600, shown)).toEqual({
@@ -127,7 +127,7 @@ describe('dayLoad', () => {
 
   it('leaves out what the display menu hides', () => {
     const items = [
-      item({ startTime: '09:00', duration: 60, sourceType: 'habit' }),
+      item({ startTime: '09:00', duration: 60, sourceType: 'habit', meta: { busy: true } }),
       item({ startTime: '10:00', duration: 30, sourceType: 'task' }),
     ];
     expect(dayLoad(items, '2026-12-01', 600, { ...shown, habits: false }).planned).toBe(30);

@@ -7,6 +7,7 @@ import { Icon } from '@/components/common/Icon';
 import { IconPickerSheet } from '@/components/common/IconPickerSheet';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui';
+import { Switch } from '@/components/ui/Switch';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { cn } from '@/libs/utils';
 import type { Category } from '@/types';
@@ -59,6 +60,7 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
   const [duration, setDuration] = useState(
     editing?.duration != null ? String(editing.duration) : '',
   );
+  const [busy, setBusy] = useState(editing?.busy ?? false);
   const [note, setNote] = useState(editing?.note ?? '');
   const [tagId, setTagId] = useState(editing?.tagId ?? '');
   const [color, setColor] = useState<HabitColor>(editing?.color ?? 'gold');
@@ -148,6 +150,7 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
       name: name.trim(),
       schedule: validSchedule.map(({ days, time }) => ({ days, time })),
       duration: durationNum && !Number.isNaN(durationNum) ? durationNum : undefined,
+      busy,
       note: note.trim() || undefined,
       tagId: resolvedTagId,
       color,
@@ -304,6 +307,13 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
             )}
           </div>
         </div>
+
+        <Switch checked={busy} onChange={setBusy} disabled={isPending}>
+          {tDash('addHabitModal.fields.busy')}
+        </Switch>
+        <p className="-mt-1 mb-2 text-[10px] text-[var(--text-lo)]">
+          {tDash('addHabitModal.fields.busyHint')}
+        </p>
 
         {/* Category */}
         <div className="modal-field">

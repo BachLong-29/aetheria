@@ -13,8 +13,11 @@ function toMinutes(time: string): number {
 /**
  * Whether an item spends the day. An event switched to "doesn't take up my time" stays
  * on the calendar but neither fills the day's capacity nor collides with other items.
+ * A habit is the other way round: it spends time only once it is switched on, so every
+ * habit that predates the flag (no `busy`) is off.
  */
-function spendsTime(item: CalendarItem): boolean {
+export function spendsTime(item: CalendarItem): boolean {
+  if (item.sourceType === 'habit') return item.meta?.busy === true;
   return !(item.sourceType === 'event' && item.meta?.busy === false);
 }
 

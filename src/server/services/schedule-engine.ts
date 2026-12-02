@@ -145,6 +145,7 @@ export async function buildCalendar(
           sourceId: hid,
           icon: habit.icon,
           color: habit.color,
+          meta: { busy: habit.busy === true },
         });
       }
     }

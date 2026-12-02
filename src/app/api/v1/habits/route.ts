@@ -25,6 +25,7 @@ const createSchema = z.object({
     .min(1, 'At least one schedule entry is required')
     .refine(slotsHaveUniqueDays, REPEATED_DAY_MESSAGE),
   duration: z.number().int().min(1).max(1440).optional(),
+  busy: z.boolean().optional(),
   note: z.string().max(500).optional(),
   tagId: z.string().min(1, 'Tag is required'),
   color: z.enum(HABIT_COLORS),
@@ -38,6 +39,7 @@ function serialize(h: IHabit): Habit {
     name: h.name,
     schedule: h.schedule.map((e) => ({ days: e.days, time: e.time })),
     duration: h.duration,
+    busy: h.busy ?? false,
     note: h.note,
     tagId: h.tagId,
     color: h.color,
@@ -77,6 +79,7 @@ export const POST = asyncHandler(async (req: NextRequest) => {
     name: data.name,
     schedule: data.schedule,
     duration: data.duration,
+    busy: data.busy ?? false,
     note: data.note,
     tagId: data.tagId,
     color: data.color,

@@ -18,6 +18,8 @@ export interface Habit {
   schedule: HabitScheduleEntry[];
   /** Optional estimated duration in minutes */
   duration?: number;
+  /** Counts towards the day's capacity and can collide with other items. Off unless set. */
+  busy?: boolean;
   note?: string;
   tagId: string;
   color: HabitColor;
@@ -39,6 +41,7 @@ export interface CreateHabitPayload {
   name: string;
   schedule: HabitScheduleEntry[];
   duration?: number;
+  busy?: boolean;
   note?: string;
   tagId: string;
   color: HabitColor;
@@ -49,6 +52,7 @@ export interface UpdateHabitPayload {
   name?: string;
   schedule?: HabitScheduleEntry[];
   duration?: number;
+  busy?: boolean;
   note?: string;
   tagId?: string;
   color?: HabitColor;

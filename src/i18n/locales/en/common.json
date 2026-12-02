@@ -372,6 +372,8 @@
         "habitName": "Habit Name",
         "schedule": "Schedule",
         "duration": "Duration (minutes, optional)",
+        "busy": "Takes up my time",
+        "busyHint": "Off keeps it on the calendar without spending the day's capacity or clashing with other items.",
         "category": "Category",
         "color": "Color",
         "icon": "Icon",

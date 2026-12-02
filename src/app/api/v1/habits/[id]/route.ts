@@ -28,6 +28,7 @@ const updateSchema = z.object({
     .refine(slotsHaveUniqueDays, REPEATED_DAY_MESSAGE)
     .optional(),
   duration: z.number().int().min(1).max(1440).optional().nullable(),
+  busy: z.boolean().optional(),
   note: z.string().max(500).optional().nullable(),
   tagId: z.string().min(1).optional(),
   color: z.enum(HABIT_COLORS).optional(),
@@ -42,6 +43,7 @@ function serialize(h: IHabit): Habit {
     name: h.name,
     schedule: h.schedule.map((e) => ({ days: e.days, time: e.time })),
     duration: h.duration,
+    busy: h.busy ?? false,
     note: h.note,
     tagId: h.tagId,
     color: h.color,

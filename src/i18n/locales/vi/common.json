@@ -372,6 +372,8 @@
         "habitName": "Tên habit",
         "schedule": "Lịch",
         "duration": "Thời lượng (phút, tùy chọn)",
+        "busy": "Chiếm thời gian của tôi",
+        "busyHint": "Tắt thì habit vẫn hiện trên lịch nhưng không trừ vào capacity của ngày và không báo trùng giờ.",
         "category": "Danh mục",
         "color": "Màu",
         "icon": "Icon",

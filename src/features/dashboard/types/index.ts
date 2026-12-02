@@ -43,6 +43,8 @@ export interface Habit {
   name: string;
   schedule: HabitScheduleEntry[];
   duration?: number;
+  /** Counts towards the day's capacity and can clash with other items. Off unless set. */
+  busy?: boolean;
   note?: string;
   tagId: string;
   color: HabitColor;

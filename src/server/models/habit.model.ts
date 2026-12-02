@@ -4,7 +4,7 @@ import mongoose, { Schema } from 'mongoose';
 import type { HabitColor, HabitDay } from '@/types/habit';
 
 const HABIT_COLORS: HabitColor[] = ['gold', 'mint', 'violet', 'cyan', 'rose', 'amber', 'blue'];
-const HABIT_DAYS: HabitDay[]     = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const HABIT_DAYS: HabitDay[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export interface IHabitScheduleEntry {
@@ -18,6 +18,8 @@ export interface IHabit extends Document {
   name: string;
   schedule: IHabitScheduleEntry[];
   duration?: number;
+  /** Counts towards the day's capacity and can collide with other items. Off unless set. */
+  busy?: boolean;
   note?: string;
   tagId: string;
   color: HabitColor;
@@ -74,6 +76,7 @@ const habitSchema = new Schema<IHabit>(
       min: 1,
       max: 1440,
     },
+    busy: { type: Boolean, default: false },
     note: {
       type: String,
       trim: true,

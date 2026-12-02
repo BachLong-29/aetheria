@@ -47,6 +47,12 @@ const createHabitArgs = z.object({
   name: z.string().min(1).max(100).describe('Short habit name'),
   schedule: scheduleArg,
   duration: z.number().int().min(1).max(1440).optional().describe('Minutes per session'),
+  busy: z
+    .boolean()
+    .optional()
+    .describe(
+      'Whether the habit takes up the day (counts towards daily capacity and can clash with other items). Default false.',
+    ),
   tagId: z
     .string()
     .optional()
@@ -67,6 +73,10 @@ const updateHabitArgs = z
       .nullable()
       .optional()
       .describe('New minutes per session. null clears it.'),
+    busy: z
+      .boolean()
+      .optional()
+      .describe('New value: does the habit count towards daily capacity and clashes?'),
     tagId: z.string().optional().describe('New category id from list_categories'),
     note: z.string().max(500).nullable().optional().describe('New note. null clears it.'),
   })
@@ -141,6 +151,7 @@ function brief(habit: IHabit) {
     name: habit.name,
     schedule: habit.schedule.map((e) => ({ days: e.days, time: e.time })),
     duration: habit.duration,
+    busy: habit.busy === true,
     tagId: habit.tagId,
     active: habit.active,
   };
@@ -197,6 +208,9 @@ export async function proposeHabitAction(
     if (args.duration !== undefined) {
       parts.push(args.duration ? `${args.duration} min` : 'no duration');
     }
+    if (args.busy !== undefined) {
+      parts.push(args.busy ? 'counts towards capacity' : 'no longer counts towards capacity');
+    }
     if (args.tagId !== undefined) parts.push('new category');
     if (args.note !== undefined) parts.push(args.note ? 'new note' : 'clear note');
     return { args, summary: `Edit habit "${habit.name}": ${parts.join(', ')}` };
@@ -233,6 +247,7 @@ export async function executeHabitAction(
       name: input.name,
       schedule: input.schedule,
       duration: input.duration,
+      busy: input.busy ?? false,
       note: input.note,
       tagId: tag._id.toString(),
       color: DEFAULT_COLOR,
@@ -255,6 +270,7 @@ export async function executeHabitAction(
     put('name', input.name);
     put('schedule', input.schedule);
     put('duration', input.duration);
+    put('busy', input.busy);
     put('note', input.note);
 
     if (input.tagId !== undefined) {

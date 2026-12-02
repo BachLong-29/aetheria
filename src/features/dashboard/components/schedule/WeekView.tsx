@@ -407,7 +407,7 @@ export function WeekView({
               const taskUsageMinutes =
                 getTaskUsageForDay(dayTaskEntries.map((entry) => entry.block)) +
                 dayEvents.reduce((sum, e) => sum + (e.busy && !e.allDay ? e.duration : 0), 0) +
-                dayHabits.reduce((sum, h) => sum + (h.duration ?? 0), 0);
+                dayHabits.reduce((sum, h) => sum + (h.busy ? (h.duration ?? 0) : 0), 0);
               const isToday = dayStr === todayStr;
               const dayNum = new Date(dayStr).getDate();
 

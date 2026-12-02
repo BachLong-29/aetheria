@@ -4,6 +4,7 @@ import { ScheduleBlockModel } from '@/server/models/schedule-block.model';
 import { TaskModel } from '@/server/models/task.model';
 import type { ITask } from '@/server/models/task.model';
 import { buildCalendar, dateKeysBetween } from '@/server/services/schedule-engine';
+import { spendsTime } from '@/server/services/schedule-insights';
 
 import {
   freeIntervals,
@@ -171,8 +172,8 @@ async function loadBusy(
 
   for (const item of items) {
     if (!item.startTime || item.duration <= 0) continue;
-    // An event marked "free" does not take the day's time.
-    if (item.sourceType === 'event' && item.meta?.busy === false) continue;
+    // An event marked "free", or a habit not marked busy, does not take the day's time.
+    if (!spendsTime(item)) continue;
     // Being re-planned: its old slot is not an obstacle to its new one.
     if (item.sourceType === 'task' && ignoreTaskIds.has(item.sourceId)) continue;
 
