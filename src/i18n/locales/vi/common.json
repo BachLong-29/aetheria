@@ -275,6 +275,19 @@
     "schedule": {
       "title": "Lịch hôm nay"
     },
+    "habitPeek": {
+      "habit": "Habit",
+      "active": "Đang bật",
+      "inactive": "Đang tắt",
+      "schedule": "Lịch",
+      "estimate": "Ước tính",
+      "category": "Danh mục",
+      "status": "Trạng thái",
+      "edit": "Sửa",
+      "delete": "Xoá",
+      "doneToday": "Đã xong hôm nay",
+      "pendingToday": "Chưa làm hôm nay"
+    },
     "scheduleView": {
       "openQuestLog": "Mở nhật ký nhiệm vụ",
       "quests": "Quest",

@@ -3,8 +3,12 @@
 import { Icon } from '@/components/common/Icon';
 import { cn } from '@/libs/utils';
 
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+
 import { ALL_HABIT_DAYS, HABIT_COLORS, HABIT_DAY_SHORT } from '../../constants';
-import type { Habit, HabitColor, HabitDay } from '../../types';
+import type { Habit, HabitColor } from '../../types';
+import { HabitRow } from './HabitRow';
+import { buildScheduleText } from './habit-text';
 
 interface HabitCardProps {
   habit: Habit;
@@ -20,21 +24,6 @@ interface HabitCardProps {
   onToggleActive: (habit: Habit) => void;
 }
 
-function buildScheduleText(habit: Habit): string {
-  if (!habit.schedule?.length) return '–';
-  return habit.schedule
-    .map((e) => {
-      const days = [...e.days]
-        .sort(
-          (a, b) => ALL_HABIT_DAYS.indexOf(a as HabitDay) - ALL_HABIT_DAYS.indexOf(b as HabitDay),
-        )
-        .map((d) => HABIT_DAY_SHORT[d as HabitDay] ?? d)
-        .join('·');
-      return `${days} ${e.time}`;
-    })
-    .join(' / ');
-}
-
 export function HabitCard({
   habit,
   tagLabel,
@@ -48,10 +37,28 @@ export function HabitCard({
   onDelete,
   onToggleActive,
 }: HabitCardProps) {
+  const narrow = useMediaQuery('(max-width: 767px)');
   const colorVal = HABIT_COLORS[habit.color as HabitColor]?.value ?? HABIT_COLORS.gold.value;
   const colorLabel = HABIT_COLORS[habit.color as HabitColor]?.label ?? habit.color;
   const displayTag = tagLabel ?? habit.tagId;
   const scheduleText = buildScheduleText(habit);
+
+  // A phone gets the app's row: tap it for the details, instead of four small buttons and a drawer.
+  if (narrow) {
+    return (
+      <HabitRow
+        habit={habit}
+        tagLabel={displayTag}
+        isToday={isToday}
+        todayDone={todayDone}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onToggleActive={onToggleActive}
+        activateLabel={activateLabel}
+        inactivateLabel={inactivateLabel}
+      />
+    );
+  }
 
   return (
     <div className={cn(card, !habit.active && cardInactive)} style={{ borderLeftColor: colorVal }}>

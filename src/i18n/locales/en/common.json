@@ -275,6 +275,19 @@
     "schedule": {
       "title": "Today's Schedule"
     },
+    "habitPeek": {
+      "habit": "Habit",
+      "active": "Active",
+      "inactive": "Inactive",
+      "schedule": "Schedule",
+      "estimate": "Estimate",
+      "category": "Category",
+      "status": "Status",
+      "edit": "Edit",
+      "delete": "Delete",
+      "doneToday": "Done today",
+      "pendingToday": "Pending today"
+    },
     "scheduleView": {
       "openQuestLog": "Open Quest Log",
       "quests": "Quests",

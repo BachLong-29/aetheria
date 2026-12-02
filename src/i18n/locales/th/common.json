@@ -275,6 +275,19 @@
     "schedule": {
       "title": "ตารางวันนี้"
     },
+    "habitPeek": {
+      "habit": "นิสัย",
+      "active": "เปิดอยู่",
+      "inactive": "ปิดอยู่",
+      "schedule": "ตาราง",
+      "estimate": "เวลาโดยประมาณ",
+      "category": "หมวดหมู่",
+      "status": "สถานะ",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "doneToday": "เสร็จวันนี้",
+      "pendingToday": "ยังไม่ทำวันนี้"
+    },
     "scheduleView": {
       "openQuestLog": "เปิดบันทึกภารกิจ",
       "quests": "เควสต์",
