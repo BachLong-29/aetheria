@@ -260,6 +260,7 @@
       "cleared": "of {total} cleared",
       "workload": "Working time",
       "workloadEvents": "event {time}",
+      "jumpToday": "Today",
       "completed": "{done}/{total} Complete",
       "done": "DONE",
       "empty": "No tasks for today. Add a quest above!",

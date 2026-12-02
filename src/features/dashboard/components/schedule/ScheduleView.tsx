@@ -303,6 +303,7 @@ export function ScheduleView({ onAddQuest, onNavigateTab, subTabRequest }: Sched
             items={stripItems}
             rangeLabel={stripRange}
             onSelect={changeDay}
+            onToday={() => changeDay(todayISO())}
             onShiftWeek={(delta) => changeDay(shiftDay(dayDate, delta * 7))}
           />
         )}

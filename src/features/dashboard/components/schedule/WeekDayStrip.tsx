@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { Icon } from '@/components/common/Icon';
 import { cn } from '@/libs/utils';
 
@@ -21,6 +23,8 @@ interface Props {
   rangeLabel: string;
   onSelect: (date: string) => void;
   onShiftWeek: (delta: -1 | 1) => void;
+  /** Jump back to today; offered only while another day is picked. */
+  onToday: () => void;
 }
 
 /**
@@ -36,7 +40,9 @@ export function WeekDayStrip({
   rangeLabel,
   onSelect,
   onShiftWeek,
+  onToday,
 }: Props) {
+  const t = useTranslations('dashboard');
   const days = weekDaysOf(weekStart);
 
   return (
@@ -50,7 +56,14 @@ export function WeekDayStrip({
         >
           <Icon icon="ArrowLeft" className="text-[20px]" />
         </button>
-        <span className="flex-1 text-center text-[12px] text-[var(--text-mid)]">{rangeLabel}</span>
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
+          <span className="truncate text-[12px] text-[var(--text-mid)]">{rangeLabel}</span>
+          {selected !== today && (
+            <button type="button" className={todayBtn} onClick={onToday}>
+              {t('quests.jumpToday')}
+            </button>
+          )}
+        </div>
         <button
           type="button"
           className={navBtn}
@@ -71,6 +84,7 @@ export function WeekDayStrip({
               type="button"
               role="tab"
               aria-selected={on}
+              aria-current={day === today ? 'date' : undefined}
               onClick={() => onSelect(day)}
               className={cn(chip, on && chipOn, !on && day === today && chipToday)}
             >
@@ -107,10 +121,15 @@ export function WeekDayStrip({
 
 const navBtn =
   'flex h-9 w-9 items-center justify-center rounded-[var(--r-sm)] text-[var(--gold)] transition-opacity active:opacity-60';
+const todayBtn =
+  'shrink-0 rounded-full border border-[var(--gold)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--gold)] transition-opacity active:opacity-60 [font-family:var(--f-title)]';
 const chip =
   'flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--panel)] text-[var(--text-mid)] transition-colors';
 // The same fill as the primary button (the "+ NEW" next to this strip), so the picked day reads
 // as part of the same set of controls. Text and dots use `--on-gold-fill`, like the button's.
 const chipOn =
   'border-[var(--gold-fill)] bg-gradient-to-br from-[var(--gold-fill-2)] to-[var(--gold-fill)] text-[var(--on-gold-fill)] btn-shadow-primary';
-const chipToday = 'border-[oklch(0.74_0.17_85_/_0.55)] text-[var(--gold)]';
+// Today, when another day is picked: a gold-tinted chip with a gold edge and gold text, so it is
+// found at a glance — a hairline border was not enough to tell today from the other six.
+const chipToday =
+  'border-[var(--gold)] bg-[color-mix(in_oklab,var(--gold)_16%,var(--panel))] text-[var(--gold)] ring-1 ring-inset ring-[var(--gold)]';
