@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { CoinIcon } from '@/components/common/CoinIcon';
@@ -118,15 +118,15 @@ export function PenaltyModal({
 
   const itemNoun = source === 'task' ? 'task' : 'quest';
 
-  const totalSecs = useMemo(() => TIME_BY_TIER[tier] ?? 60 * 60, [tier]);
+  const totalSecs = PENALTY_TIME_LIMIT_SECS;
   const [secsLeft, setSecsLeft] = useState(totalSecs);
   const [accepted, setAccepted] = useState(false);
 
-  // Reset the countdown when the duration changes — the render-phase "adjust state
-  // on prop change" pattern (same as FocusTimer), avoiding a setState-in-effect.
-  const [prevTotalSecs, setPrevTotalSecs] = useState(totalSecs);
-  if (prevTotalSecs !== totalSecs) {
-    setPrevTotalSecs(totalSecs);
+  // A new tier is a new penalty: start the countdown over. Same render-phase "adjust state on
+  // prop change" pattern as FocusTimer, avoiding a setState-in-effect.
+  const [prevTier, setPrevTier] = useState(tier);
+  if (prevTier !== tier) {
+    setPrevTier(tier);
     setSecsLeft(totalSecs);
     setAccepted(false);
   }
@@ -191,8 +191,7 @@ export function PenaltyModal({
               <div className={penaltySectionLabel}>◆ EVIDENCE OF NEGLIGENCE</div>
               <div className={penaltyEvidenceText}>
                 You failed to complete <span className={penaltyNum}>{unfinished.length}</span>{' '}
-                {unfinished.length === 1 ? itemNoun : `${itemNoun}s`} before the day&apos;s end. The
-                System has issued a corrective task.
+                {`${unfinished.length === 1 ? itemNoun : `${itemNoun}s`} before the day's end. The System has issued a corrective task.`}
               </div>
               <div className={penaltyEvidenceList}>
                 {unfinished.map((item) => (
@@ -208,14 +207,18 @@ export function PenaltyModal({
             </div>
 
             <div className={penaltyQuestCard}>
-              <div className={penaltyQuestLabel}>▼ MANDATORY TASK ▼</div>
-              <div className="flex items-center gap-3 text-left">
+              <div className={penaltyQuestLabel}>
+                <span className={penaltyQuestRule} />
+                <span>▼ MANDATORY TASK ▼</span>
+                <span className={cn(penaltyQuestRule, 'rotate-180')} />
+              </div>
+              <div className="flex items-center gap-3.5 text-left">
                 <div className={penaltyIconWrap}>
                   <div className={penaltyIconRing} />
                   <div className={penaltyIconGlow} />
                   <div className={penaltyIcon}>{penalty.icon}</div>
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 border-l border-[oklch(0.62_0.24_22_/_0.35)] pl-3.5">
                   <div className={penaltyQuestTitle}>{penalty.title}</div>
                   <div className={penaltyQuestDesc}>{penalty.desc}</div>
                 </div>
@@ -277,9 +280,15 @@ export function PenaltyModal({
                   critical && penaltyTimerDisplayCritical,
                 )}
               >
-                <span className={penaltyTimerSegment}>{mins}</span>
+                <div className={penaltyTimerCell}>
+                  <span className={penaltyTimerSegment}>{mins}</span>
+                  <span className={penaltyTimerUnit}>MIN</span>
+                </div>
                 <span className={penaltyTimerColon}>:</span>
-                <span className={penaltyTimerSegment}>{secs}</span>
+                <div className={penaltyTimerCell}>
+                  <span className={penaltyTimerSegment}>{secs}</span>
+                  <span className={penaltyTimerUnit}>SEC</span>
+                </div>
               </div>
               <div className={penaltyTimerTrack}>
                 <div className={penaltyTimerFill} style={{ width: `${pctTimeLeft * 100}%` }} />
@@ -386,12 +395,12 @@ const TIER_LABELS: [TierLabel, ...TierLabel[]] = [
   { label: 'TIER IV', sublabel: 'Maximum Penalty' },
 ];
 
-const TIME_BY_TIER: Record<number, number> = {
-  1: 60 * 60,
-  2: 30 * 60,
-  3: 15 * 60,
-  4: 5 * 60,
-};
+/**
+ * The time to finish the task, the same at every tier: only what failing costs escalates. A limit
+ * that shrank to 5 minutes would make a mandatory 5 km run or 100 push-ups impossible, which turns
+ * the penalty into a certain failure rather than a hard task.
+ */
+const PENALTY_TIME_LIMIT_SECS = 60 * 60;
 
 const penaltyBackdrop =
   'fixed inset-0 bg-[oklch(0.05_0.04_22_/_0.92)] backdrop-blur-[6px] z-[2000] flex items-center justify-center p-2 sm:p-5 [@media(max-height:700px)]:p-0 animate-[penalty-fade-in_0.3s_ease] overflow-hidden';
@@ -430,12 +439,12 @@ const glitchTitleLayerBottom =
 const penaltySubtitle =
   'font-[var(--font-title)] text-[10px] sm:text-[11px] tracking-[0.2em] sm:tracking-[0.3em] text-[oklch(0.75_0.18_22)] mt-1';
 
-const penaltyIconWrap = 'relative w-12 h-12 shrink-0 flex items-center justify-center';
+const penaltyIconWrap = 'relative w-14 h-14 shrink-0 flex items-center justify-center';
 const penaltyIconRing =
   'absolute inset-0 border-2 border-[var(--danger)] rounded-full border-t-transparent animate-[spin_3s_linear_infinite]';
 const penaltyIconGlow =
   'absolute -inset-[10px] rounded-full bg-[radial-gradient(circle,var(--danger-glow),transparent_60%)] animate-[penalty-pulse_1.5s_ease-in-out_infinite]';
-const penaltyIcon = 'text-[24px] relative [filter:drop-shadow(0_0_12px_var(--danger-glow))]';
+const penaltyIcon = 'text-[28px] relative [filter:drop-shadow(0_0_12px_var(--danger-glow))]';
 
 const penaltySection = 'px-4 py-1.5';
 const penaltySectionLabel =
@@ -445,7 +454,7 @@ const penaltyEvidenceText =
 const penaltyNum =
   'font-[var(--font-title)] text-[16px] font-black text-[var(--danger)] [text-shadow:0_0_8px_var(--danger-glow)]';
 const penaltyEvidenceList =
-  'bg-black/50 border border-[oklch(0.62_0.24_22_/_0.25)] rounded-[4px] px-[10px] py-1 flex flex-col gap-0.5 max-h-[60px] overflow-y-auto';
+  'bg-black/50 border border-[oklch(0.62_0.24_22_/_0.25)] rounded-[4px] px-[10px] py-1 flex flex-col max-h-[116px] overflow-y-auto';
 const penaltyEvidenceItem =
   'flex items-center gap-2 text-[11px] px-1.5 py-1 border-b border-dashed border-[oklch(0.62_0.24_22_/_0.15)] last:border-b-0';
 const penaltyEvidenceCross = 'text-[var(--danger)] font-bold text-[12px]';
@@ -454,12 +463,14 @@ const penaltyEvidenceRank =
   'font-[var(--font-title)] text-[9px] font-bold tracking-[0.1em] text-[var(--danger)] bg-[oklch(0.62_0.24_22_/_0.15)] px-1.5 py-0.5 rounded-[3px] border border-[oklch(0.62_0.24_22_/_0.3)]';
 
 const penaltyQuestCard =
-  "mx-4 my-1 px-3 py-2.5 bg-[linear-gradient(135deg,oklch(0.18_0.1_22),oklch(0.1_0.06_22))] border border-[var(--danger)] rounded-[4px] text-center relative overflow-hidden before:content-[''] before:absolute before:top-0 before:left-0 before:right-0 before:h-0.5 before:bg-[linear-gradient(90deg,transparent,var(--danger),transparent)] before:animate-[scan-line_2s_linear_infinite]";
+  "mx-4 my-1.5 px-4 py-3 bg-[linear-gradient(135deg,oklch(0.18_0.1_22),oklch(0.1_0.06_22))] border border-[var(--danger)] rounded-[4px] text-center relative overflow-hidden before:content-[''] before:absolute before:top-0 before:left-0 before:right-0 before:h-0.5 before:bg-[linear-gradient(90deg,transparent,var(--danger),transparent)] before:animate-[scan-line_2s_linear_infinite]";
 const penaltyQuestLabel =
-  'font-[var(--font-title)] text-[9px] tracking-[0.3em] text-[oklch(0.75_0.18_22)] mb-1.5 text-center';
+  'font-[var(--font-title)] text-[9px] tracking-[0.3em] text-[oklch(0.75_0.18_22)] mb-2.5 flex items-center gap-2.5';
+const penaltyQuestRule =
+  'h-px flex-1 bg-[linear-gradient(90deg,transparent,oklch(0.62_0.24_22_/_0.5))]';
 const penaltyQuestTitle =
   'font-[var(--font-title)] text-[17px] sm:text-[19px] leading-tight font-black text-[oklch(0.95_0.04_22)] tracking-[0.06em] mb-0.5 [text-shadow:0_0_16px_var(--danger-glow)]';
-const penaltyQuestDesc = 'text-[11px] text-[oklch(0.78_0.03_22)] leading-[1.4]';
+const penaltyQuestDesc = 'text-[11px] text-[oklch(0.74_0.04_22)] leading-[1.45]';
 
 const penaltyConsequences =
   'bg-black/50 border border-[oklch(0.62_0.24_22_/_0.25)] rounded-[4px] py-1';
@@ -478,13 +489,17 @@ const penaltyTimerSection =
 const penaltyTimerLabel =
   'font-[var(--font-title)] text-[9px] tracking-[0.3em] text-[oklch(0.7_0.1_22)] mb-1';
 const penaltyTimerDisplay =
-  'font-[var(--font-title)] text-[30px] font-black tracking-[0.1em] text-[oklch(0.95_0.05_22)] [text-shadow:0_0_18px_var(--danger-glow)] flex items-center justify-center gap-1 leading-none';
+  'font-[var(--font-title)] text-[30px] font-black tracking-[0.1em] text-[oklch(0.95_0.05_22)] [text-shadow:0_0_18px_var(--danger-glow)] flex items-start justify-center gap-1 leading-none';
 const penaltyTimerDisplayUrgent = 'text-[oklch(0.85_0.2_22)] animate-[penalty-blink_1s_infinite]';
 const penaltyTimerDisplayCritical =
   'text-[oklch(0.7_0.25_22)] animate-[penalty-blink_0.4s_infinite] text-[34px]';
 const penaltyTimerSegment =
   'bg-black/60 border border-[var(--danger)] rounded-[4px] px-2 py-0.5 min-w-[52px] inline-block';
-const penaltyTimerColon = 'text-[var(--danger)] animate-[penalty-blink_1s_infinite]';
+const penaltyTimerCell = 'flex flex-col items-center gap-1';
+// Minutes and seconds are named: "05 : 00" alone does not say whether it is five minutes or five hours.
+const penaltyTimerUnit =
+  'font-[var(--font-title)] text-[8px] font-bold tracking-[0.3em] text-[oklch(0.65_0.1_22)]';
+const penaltyTimerColon = 'pt-[3px] text-[var(--danger)] animate-[penalty-blink_1s_infinite]';
 const penaltyTimerTrack =
   'h-1 mt-1.5 bg-black/60 border border-[oklch(0.62_0.24_22_/_0.3)] rounded-[2px] overflow-hidden';
 const penaltyTimerFill =
