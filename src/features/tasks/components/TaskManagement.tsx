@@ -29,7 +29,7 @@ import {
   type AllViewSort,
   type AllViewStatus,
 } from './all/TaskAllView';
-import { matchesQuery } from '@/libs/utils';
+import { cn, matchesQuery } from '@/libs/utils';
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -216,7 +216,13 @@ export function TaskManagement({ initialSearch = '' }: { initialSearch?: string 
         />
 
         {/* Active view */}
-        <div className="flex-1 min-h-0 overflow-y-auto">
+        {/* The All view scrolls its own list so the pagination bar stays pinned below it */}
+        <div
+          className={cn(
+            'flex-1 min-h-0',
+            view === 'all' ? 'flex flex-col overflow-hidden' : 'overflow-y-auto',
+          )}
+        >
           {view === 'day' && (
             <TaskDayView
               tasks={visible}
