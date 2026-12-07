@@ -30,6 +30,7 @@ import {
   type AllViewStatus,
 } from './all/TaskAllView';
 import { cn, matchesQuery } from '@/libs/utils';
+import { EMPTY_RANGE, type DateRange } from '../utils/date-range';
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -162,7 +163,15 @@ export function TaskManagement({ initialSearch = '' }: { initialSearch?: string 
   // Filters changed — jump back to page 1 (render-phase reset, no extra effect pass).
   const [allViewSort, setAllViewSort] = useState<AllViewSort>('deadline');
   const [allViewStatus, setAllViewStatus] = useState<AllViewStatus>('all');
-  const allViewFilters = [allViewTagId, allViewSearch, allViewSort, allViewStatus];
+  const [allViewRange, setAllViewRange] = useState<DateRange>(EMPTY_RANGE);
+  const allViewFilters = [
+    allViewTagId,
+    allViewSearch,
+    allViewSort,
+    allViewStatus,
+    allViewRange.from,
+    allViewRange.to,
+  ];
   const [prevAllViewFilters, setPrevAllViewFilters] = useState(allViewFilters);
   if (prevAllViewFilters.some((value, i) => value !== allViewFilters[i])) {
     setPrevAllViewFilters(allViewFilters);
@@ -175,8 +184,24 @@ export function TaskManagement({ initialSearch = '' }: { initialSearch?: string 
     q: allViewSearch,
     tagId: allViewTagId,
     status: allViewStatus === 'all' ? undefined : allViewStatus,
+    startFrom: allViewRange.from ?? undefined,
+    startTo: allViewRange.to ?? undefined,
     sort: ALL_VIEW_SORT_PARAM[allViewSort],
   });
+
+  // Deleting the last rows of the final page leaves it empty: step back to the new last page.
+  const allViewTotal = allViewPage?.meta?.total;
+  if (
+    allViewPage &&
+    !isFetchingAllView &&
+    allViewPage.tasks.length === 0 &&
+    allViewOffset > 0 &&
+    allViewTotal !== undefined
+  ) {
+    const lastOffset =
+      Math.max(0, Math.ceil(allViewTotal / ALL_VIEW_PAGE_SIZE) - 1) * ALL_VIEW_PAGE_SIZE;
+    if (lastOffset !== allViewOffset) setAllViewOffset(lastOffset);
+  }
   const allViewTasks = useMemo(
     () => (allViewPage?.tasks ?? []).map((t) => taskToUITask(t)),
     [allViewPage],
@@ -201,6 +226,8 @@ export function TaskManagement({ initialSearch = '' }: { initialSearch?: string 
           categories={categories}
           filterCat={filterCat}
           onFilterCat={setFilterCat}
+          startRange={allViewRange}
+          onStartRange={setAllViewRange}
           filterDiff={filterDiff}
           onFilterDiff={setFilterDiff}
           splitMode={splitMode}

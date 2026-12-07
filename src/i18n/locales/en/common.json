@@ -737,6 +737,16 @@
       "editSessions": "Sessions"
     },
     "pageHeader": {
+      "startDate": "Start date",
+      "rangeFrom": "From",
+      "rangeTo": "To",
+      "anyDate": "Any date",
+      "thisWeek": "This week",
+      "thisMonth": "This month",
+      "filter": "Filter",
+      "filterTitle": "Filter quests",
+      "realm": "Realm",
+      "resetFilters": "Reset filters",
       "title": "Quest Log",
       "todayProgress": " of {total} cleared today · ",
       "weekProgress": " of {total} this week ",
@@ -808,6 +818,18 @@
         "loading": "Loading…",
         "prev": "Prev",
         "next": "Next"
+      },
+      "bulk": {
+        "selectAll": "Select all",
+        "selected": "{count} selected",
+        "olderThan": "Older than {months} months",
+        "delete": "Delete",
+        "deleteCount": "Delete ({count})",
+        "confirmTitle": "Delete {count} tasks permanently",
+        "confirmDescription": "The selected tasks and their scheduled sessions will be deleted for good. This cannot be undone.",
+        "confirmAction": "Delete permanently",
+        "selectRow": "Select task",
+        "failed": "Could not delete the tasks. Try again."
       }
     },
     "taskForm": {

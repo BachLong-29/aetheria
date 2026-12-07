@@ -737,6 +737,16 @@
       "editSessions": "แก้ช่วงเวลา"
     },
     "pageHeader": {
+      "startDate": "วันที่เริ่ม",
+      "rangeFrom": "จาก",
+      "rangeTo": "ถึง",
+      "anyDate": "ทุกวัน",
+      "thisWeek": "สัปดาห์นี้",
+      "thisMonth": "เดือนนี้",
+      "filter": "ตัวกรอง",
+      "filterTitle": "กรองเควสต์",
+      "realm": "Realm",
+      "resetFilters": "ล้างตัวกรอง",
       "title": "บันทึกภารกิจ",
       "todayProgress": " จาก {total} ที่เคลียร์แล้ววันนี้ · ",
       "weekProgress": " จาก {total} ในสัปดาห์นี้ ",
@@ -808,6 +818,18 @@
         "loading": "กำลังโหลด…",
         "prev": "ก่อนหน้า",
         "next": "ถัดไป"
+      },
+      "bulk": {
+        "selectAll": "เลือกทั้งหมด",
+        "selected": "เลือกแล้ว {count}",
+        "olderThan": "เก่ากว่า {months} เดือน",
+        "delete": "ลบ",
+        "deleteCount": "ลบ ({count})",
+        "confirmTitle": "ลบงาน {count} รายการถาวร",
+        "confirmDescription": "งานที่เลือกและตารางเวลาของงานเหล่านั้นจะถูกลบถาวร ไม่สามารถกู้คืนได้",
+        "confirmAction": "ลบถาวร",
+        "selectRow": "เลือกงาน",
+        "failed": "ลบงานไม่สำเร็จ ลองอีกครั้ง"
       }
     },
     "taskForm": {

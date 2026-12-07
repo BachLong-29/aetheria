@@ -59,6 +59,16 @@ const querySchema = z.object({
    * Omit entirely for the legacy "everything matching the filter" behavior.
    */
   offset: z.coerce.number().int().min(0).optional(),
+  /** Only tasks whose start date is on or after this day (`YYYY-MM-DD`). Paginated mode only. */
+  startFrom: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  /** Only tasks whose start date is on or before this day (`YYYY-MM-DD`). Paginated mode only. */
+  startTo: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   /** Filter to one status. Combinable with pagination. */
   status: z.enum(TASK_STATUSES as [TaskStatus, ...TaskStatus[]]).optional(),
   /** Paginated order: by start date (default), by name, or by creation time, newest or oldest first. */
@@ -156,6 +166,13 @@ export const GET = asyncHandler(async (req: NextRequest) => {
     if (query?.tagId) filter.tagId = query.tagId;
     const dateOr = buildDateOrFilter(query?.start, query?.end);
     if (dateOr) filter.$or = dateOr;
+    if (query?.startFrom || query?.startTo) {
+      // Dates are stored at UTC midnight; the end day is included, so the bound is the next day.
+      const startRange: Record<string, Date> = {};
+      if (query.startFrom) startRange.$gte = new Date(query.startFrom);
+      if (query.startTo) startRange.$lt = new Date(new Date(query.startTo).getTime() + 86_400_000);
+      filter.startDate = startRange;
+    }
 
     const limit = query?.limit ?? 20;
     const offset = query.offset;

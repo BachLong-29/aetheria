@@ -65,6 +65,9 @@ interface TaskAllRowProps {
   onDelete?: (task: UITask) => void;
   visibleCols: Set<ColKey>;
   catLabel?: string;
+  /** Bulk-select checkbox state; omit `onToggleSelect` to hide the checkbox. */
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -77,6 +80,8 @@ export function TaskAllRow({
   onDelete,
   visibleCols,
   catLabel,
+  selected = false,
+  onToggleSelect,
 }: TaskAllRowProps) {
   const t = useTranslations('tasks');
   const c = catOf(task.cat);
@@ -107,6 +112,17 @@ export function TaskAllRow({
         style={{ borderLeftColor: catColor, borderLeftWidth: 2 }}
         onClick={onExpand}
       >
+        {onToggleSelect && (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={onToggleSelect}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={t('taskAllView.bulk.selectRow')}
+            className="accent-[var(--gold)] w-3.5 h-3.5 shrink-0 cursor-pointer"
+          />
+        )}
+
         {/* Diff */}
         <span className={cn(diffBadge, diffColors[task.diff])}>{task.diff}</span>
 

@@ -737,6 +737,16 @@
       "editSessions": "Sửa lịch"
     },
     "pageHeader": {
+      "startDate": "Ngày bắt đầu",
+      "rangeFrom": "Từ",
+      "rangeTo": "Đến",
+      "anyDate": "Bất kỳ",
+      "thisWeek": "Tuần này",
+      "thisMonth": "Tháng này",
+      "filter": "Lọc",
+      "filterTitle": "Lọc quest",
+      "realm": "Realm",
+      "resetFilters": "Xoá bộ lọc",
       "title": "Nhật ký nhiệm vụ",
       "todayProgress": " trên {total} đã hoàn thành hôm nay · ",
       "weekProgress": " trên {total} trong tuần này ",
@@ -808,6 +818,18 @@
         "loading": "Đang tải…",
         "prev": "Trước",
         "next": "Sau"
+      },
+      "bulk": {
+        "selectAll": "Chọn tất cả",
+        "selected": "Đã chọn {count}",
+        "olderThan": "Cũ hơn {months} tháng",
+        "delete": "Xoá",
+        "deleteCount": "Xoá ({count})",
+        "confirmTitle": "Xoá vĩnh viễn {count} task",
+        "confirmDescription": "Các task đã chọn và lịch làm việc của chúng sẽ bị xoá hẳn, không thể khôi phục.",
+        "confirmAction": "Xoá vĩnh viễn",
+        "selectRow": "Chọn task",
+        "failed": "Không xoá được các task. Thử lại."
       }
     },
     "taskForm": {

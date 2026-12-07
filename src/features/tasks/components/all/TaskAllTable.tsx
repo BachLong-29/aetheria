@@ -98,11 +98,22 @@ interface TaskAllTableProps {
   catMap: Record<string, string>;
   onEdit?: (task: UITask) => void;
   onDelete: (task: UITask) => void;
+  /** Task ids ticked for the bulk delete. */
+  selectedIds: ReadonlySet<string>;
+  onToggleSelect: (id: string) => void;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export function TaskAllTable({ sorted, visibleCols, catMap, onEdit, onDelete }: TaskAllTableProps) {
+export function TaskAllTable({
+  sorted,
+  visibleCols,
+  catMap,
+  onEdit,
+  onDelete,
+  selectedIds,
+  onToggleSelect,
+}: TaskAllTableProps) {
   const t = useTranslations('tasks');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const colDefs: ColDef[] = [
@@ -176,6 +187,7 @@ export function TaskAllTable({ sorted, visibleCols, catMap, onEdit, onDelete }: 
     <div className="flex-1 overflow-auto min-w-0">
       {/* ── Header ───────────────────────────────────────────────────────── */}
       <div className={tableHeader}>
+        <span className="w-3.5 shrink-0" />
         <span className="w-[16px] shrink-0" />
         <span className="w-[140px] shrink-0 md:flex-1 md:w-auto md:min-w-0 truncate">
           {t('taskAllView.columns.task')}
@@ -210,6 +222,8 @@ export function TaskAllTable({ sorted, visibleCols, catMap, onEdit, onDelete }: 
             onDelete={onDelete}
             visibleCols={visibleCols}
             catLabel={t.tagId ? catMap[t.tagId] : undefined}
+            selected={!!t.sourceId && selectedIds.has(t.sourceId)}
+            onToggleSelect={t.sourceId ? () => onToggleSelect(t.sourceId as string) : undefined}
           />
         ))
       )}

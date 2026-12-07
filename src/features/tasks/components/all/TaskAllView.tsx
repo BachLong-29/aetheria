@@ -7,6 +7,7 @@ import { Icon } from '@/components/common/Icon';
 import { cn } from '@/libs/utils';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { useCategories } from '@/features/dashboard/hooks/useCategories';
+import { useBulkDeleteTasks } from '@/features/dashboard/hooks/useBulkDeleteTasks';
 import { useDeleteTask } from '@/features/dashboard/hooks/useDeleteTask';
 import type { TaskPageMeta, TaskStatus } from '@/types';
 
@@ -14,6 +15,7 @@ import { UI_TASK_XP } from '../../data/adapters';
 import { type UITask } from '../../data/mock';
 import { TaskAllTable, COL_DEFS, DEFAULT_VISIBLE_COLS, type ColDef } from './TaskAllTable';
 import type { ColKey } from './TaskAllRow';
+import { allSelected, pruneSelection, toggleAll, toggleId } from '../../utils/task-selection';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -72,6 +74,10 @@ export function TaskAllView({
   const pickerRef = useRef<HTMLDivElement>(null);
 
   const { mutate: deleteTask } = useDeleteTask();
+  const { mutate: bulkDelete, isPending: isBulkDeleting } = useBulkDeleteTasks();
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [confirmBulk, setConfirmBulk] = useState(false);
+  const [bulkFailed, setBulkFailed] = useState(false);
   const { data: categories = [] } = useCategories();
   const sortByOptions: { id: AllViewSort; label: string }[] = [
     { id: 'deadline', label: t('taskAllView.sort.deadline') },
@@ -126,6 +132,27 @@ export function TaskAllView({
   }
 
   const taskOnly = useMemo(() => tasks.filter((t) => t.source === 'task'), [tasks]);
+
+  // Ticks only ever refer to rows on screen: another page, filter or search forgets them.
+  const pageIds = useMemo(
+    () => taskOnly.flatMap((t) => (t.sourceId ? [t.sourceId] : [])),
+    [taskOnly],
+  );
+  const pruned = pruneSelection(selected, pageIds);
+  if (pruned.size !== selected.size) setSelected(pruned);
+  const selectedCount = pruned.size;
+  const everythingSelected = allSelected(pruned, pageIds);
+
+  function runBulkDelete() {
+    bulkDelete([...pruned], {
+      onSuccess: () => {
+        setSelected(new Set());
+        setConfirmBulk(false);
+        setBulkFailed(false);
+      },
+      onError: () => setBulkFailed(true),
+    });
+  }
 
   // The server already filtered and ordered the page; the counts cover the whole list.
   const counts = pagination?.meta?.statusCounts;
@@ -258,8 +285,43 @@ export function TaskAllView({
         })}
       </div>
 
+      {/* ── Bulk bar: select all, old-task filter, delete ─────────────────── */}
+      <div className={bulkBar}>
+        <label className="flex items-center gap-2 cursor-pointer min-w-0">
+          <input
+            type="checkbox"
+            checked={everythingSelected}
+            disabled={pageIds.length === 0}
+            onChange={() => setSelected(toggleAll(pruned, pageIds))}
+            aria-label={t('taskAllView.bulk.selectAll')}
+            className="accent-[var(--gold)] w-3.5 h-3.5 shrink-0 cursor-pointer"
+          />
+          <span className="text-[9px] text-[var(--text-mid)] truncate">
+            {selectedCount > 0
+              ? t('taskAllView.bulk.selected', { count: selectedCount })
+              : t('taskAllView.bulk.selectAll')}
+          </span>
+        </label>
+
+        <div className="flex-1" />
+
+        <button
+          type="button"
+          className={bulkDeleteBtn}
+          disabled={selectedCount === 0 || isBulkDeleting}
+          onClick={() => setConfirmBulk(true)}
+        >
+          ✕{' '}
+          {selectedCount > 0
+            ? t('taskAllView.bulk.deleteCount', { count: selectedCount })
+            : t('taskAllView.bulk.delete')}
+        </button>
+      </div>
+
       {/* ── Table ────────────────────────────────────────────────────────── */}
       <TaskAllTable
+        selectedIds={pruned}
+        onToggleSelect={(id) => setSelected(toggleId(pruned, id))}
         sorted={taskOnly}
         visibleCols={visibleCols}
         catMap={catMap}
@@ -303,6 +365,63 @@ export function TaskAllView({
           </div>
         </div>
       )}
+
+      {/* ── Bulk delete confirm modal ────────────────────────────────────── */}
+      <Modal
+        open={confirmBulk}
+        onClose={() => {
+          if (isBulkDeleting) return;
+          setConfirmBulk(false);
+          setBulkFailed(false);
+        }}
+        maxWidth="380px"
+      >
+        <ModalHead
+          title={
+            <>
+              <span style={{ color: 'var(--rose)' }}>⚠</span>{' '}
+              {t('taskAllView.bulk.confirmTitle', { count: selectedCount })}
+            </>
+          }
+        />
+        <ModalBody>
+          <p style={{ fontSize: 12, color: 'var(--text-mid)', margin: 0, lineHeight: 1.6 }}>
+            {t('taskAllView.bulk.confirmDescription')}
+          </p>
+          {bulkFailed && (
+            <p style={{ fontSize: 11, color: 'var(--rose)', margin: '10px 0 0' }} role="alert">
+              {t('taskAllView.bulk.failed')}
+            </p>
+          )}
+        </ModalBody>
+        <ModalFoot>
+          <button
+            type="button"
+            className="modal-btn cancel"
+            disabled={isBulkDeleting}
+            onClick={() => {
+              setConfirmBulk(false);
+              setBulkFailed(false);
+            }}
+          >
+            {tCommon('cancel')}
+          </button>
+          <button
+            type="button"
+            className="modal-btn"
+            disabled={isBulkDeleting || selectedCount === 0}
+            onClick={runBulkDelete}
+            style={{
+              flex: 1,
+              background: 'linear-gradient(135deg, oklch(0.45 0.18 5), var(--rose))',
+              borderColor: 'var(--rose)',
+              color: '#fff',
+            }}
+          >
+            {t('taskAllView.bulk.confirmAction')}
+          </button>
+        </ModalFoot>
+      </Modal>
 
       {/* ── Delete confirm modal ─────────────────────────────────────────── */}
       <Modal open={!!deletingTask} onClose={() => setDeletingTask(null)} maxWidth="380px">
@@ -402,6 +521,12 @@ const paginationBar =
 // overflow-x-auto so chips scroll horizontally on mobile instead of wrapping
 const statusBar =
   'flex items-center gap-1.5 px-3 sm:px-4 py-2 border-b border-[var(--border)] shrink-0 bg-[var(--panel)] overflow-x-auto overscroll-x-contain';
+
+const bulkBar =
+  'flex items-center gap-2 px-3 sm:px-4 py-1.5 border-b border-[var(--border)] shrink-0 bg-[var(--panel)]';
+
+const bulkDeleteBtn =
+  'flex items-center gap-1 px-2.5 py-1 rounded-[var(--r-sm)] border border-[oklch(0.58_0.2_15_/_0.4)] text-[9px] font-bold font-[var(--font-title)] tracking-[0.06em] text-[var(--rose)] bg-[oklch(0.58_0.2_15_/_0.08)] transition-all cursor-pointer shrink-0 whitespace-nowrap disabled:opacity-35 disabled:cursor-not-allowed';
 
 const statusChip =
   'flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] text-[9px] font-bold font-[var(--font-title)] tracking-[0.06em] text-[var(--text-lo)] transition-all cursor-pointer hover:border-[var(--border-hi)] hover:text-[var(--text-mid)] shrink-0 whitespace-nowrap';
