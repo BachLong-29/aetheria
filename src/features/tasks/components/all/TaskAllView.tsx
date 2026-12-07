@@ -285,16 +285,20 @@ export function TaskAllView({
               className={segBtn}
               disabled={pagination.offset === 0 || pagination.isFetching}
               onClick={pagination.onPrev}
+              aria-label={t('taskAllView.pagination.prev')}
             >
-              <Icon icon="ArrowLeft" className="text-[14px]" /> {t('taskAllView.pagination.prev')}
+              <Icon icon="ArrowLeft" className="text-[14px]" />
+              <span className="hidden md:inline">{t('taskAllView.pagination.prev')}</span>
             </button>
             <button
               type="button"
               className={segBtn}
               disabled={!pagination.meta?.hasNextPage || pagination.isFetching}
               onClick={pagination.onNext}
+              aria-label={t('taskAllView.pagination.next')}
             >
-              {t('taskAllView.pagination.next')} <Icon icon="ArrowRight" className="text-[14px]" />
+              <span className="hidden md:inline">{t('taskAllView.pagination.next')}</span>
+              <Icon icon="ArrowRight" className="text-[14px]" />
             </button>
           </div>
         </div>
