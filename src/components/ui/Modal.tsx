@@ -136,13 +136,14 @@ export function Modal({
           'relative w-full overflow-hidden',
           'border border-[var(--gold)] shadow-[var(--sh-4),var(--sh-glow-gold)]',
           bottomSheet
-            ? 'rounded-t-[20px] sm:rounded-[var(--r-lg)] animate-sheet-in sm:animate-[modal-in_0.3s_cubic-bezier(0.34,1.56,0.64,1)]'
+            ? 'max-w-none sm:max-w-[var(--modal-max-w)] rounded-t-[20px] sm:rounded-[var(--r-lg)] animate-sheet-in sm:animate-[modal-in_0.3s_cubic-bezier(0.34,1.56,0.64,1)]'
             : 'rounded-[20px] sm:rounded-[var(--r-lg)] animate-[modal-in_0.3s_cubic-bezier(0.34,1.56,0.64,1)]',
           scrollable && 'flex flex-col max-h-[90dvh] sm:max-h-[85vh]',
           className,
         )}
         style={{
-          maxWidth,
+          // A bottom sheet spans the screen; only the centred dialog from `sm` up is capped.
+          ...(bottomSheet ? ({ '--modal-max-w': maxWidth } as React.CSSProperties) : { maxWidth }),
           background: 'linear-gradient(180deg, var(--bg-2), var(--bg-1))',
           ...containerStyle,
         }}
