@@ -2,16 +2,17 @@ import { useCallback, useRef, useState, type UIEvent } from 'react';
 
 /** Scroll distance, accumulated in one direction, that counts as reading down. */
 const DOWN_DISTANCE = 6;
-/** Scroll distance, accumulated upward, that brings the header back. A wobble is smaller. */
-const UP_DISTANCE = 12;
+/** The header returns only at the very top; this much from it still counts as being there (px). */
+const TOP_EDGE = 2;
 /** The list must still be able to scroll this far once the header is gone, or it could never return. */
 const MIN_OVERFLOW = 96;
 /** Folding the header moves the scroll offset; that echo is not read as a gesture for this long (ms). */
 const SETTLE_MS = 400;
 
 /**
- * Folds a header away while a list is read downward and brings it back on the way up. Give
- * `onScroll` to the scrolling element and read `collapsed` to size the header. A change of
+ * Folds a header away while a list is read downward and brings it back only once the list is
+ * scrolled all the way up: scrolling up a little to re-read a row must not push the header back
+ * over the list. Give `onScroll` to the scrolling element and read `collapsed` to size the header. A change of
  * `resetKey` (another day, a different list) unfolds it: the new list may be too short to scroll,
  * and a folded header could then never be reached again.
  */
@@ -50,7 +51,7 @@ export function useCollapseOnScroll(resetKey: string) {
           settle();
           setCollapsed(true);
         }
-      } else if (state.anchor - top > UP_DISTANCE || top <= 0) {
+      } else if (top <= TOP_EDGE) {
         settle();
         setCollapsed(false);
       }
