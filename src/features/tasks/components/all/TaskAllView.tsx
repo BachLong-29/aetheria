@@ -394,10 +394,26 @@ export function TaskAllView({
             </p>
           )}
         </ModalBody>
-        <ModalFoot>
+        {/* Stacked: the destructive action first, Cancel as the last, easiest-to-reach row */}
+        <ModalFoot className="flex-col">
+          <button
+            type="button"
+            className="modal-btn"
+            disabled={isBulkDeleting || selectedCount === 0}
+            onClick={runBulkDelete}
+            style={{
+              flex: 'none',
+              background: 'linear-gradient(135deg, oklch(0.45 0.18 5), var(--rose))',
+              borderColor: 'var(--rose)',
+              color: '#fff',
+            }}
+          >
+            {t('taskAllView.bulk.confirmAction')}
+          </button>
           <button
             type="button"
             className="modal-btn cancel"
+            style={{ flex: 'none' }}
             disabled={isBulkDeleting}
             onClick={() => {
               setConfirmBulk(false);
@@ -405,20 +421,6 @@ export function TaskAllView({
             }}
           >
             {tCommon('cancel')}
-          </button>
-          <button
-            type="button"
-            className="modal-btn"
-            disabled={isBulkDeleting || selectedCount === 0}
-            onClick={runBulkDelete}
-            style={{
-              flex: 1,
-              background: 'linear-gradient(135deg, oklch(0.45 0.18 5), var(--rose))',
-              borderColor: 'var(--rose)',
-              color: '#fff',
-            }}
-          >
-            {t('taskAllView.bulk.confirmAction')}
           </button>
         </ModalFoot>
       </Modal>
