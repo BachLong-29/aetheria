@@ -13,6 +13,8 @@ export interface CheckboxProps {
   name?: string;
   value?: string;
   className?: string;
+  /** Accessible name when there is no visible `children` label. */
+  ariaLabel?: string;
 }
 
 export function Checkbox({
@@ -25,6 +27,7 @@ export function Checkbox({
   name,
   value,
   className,
+  ariaLabel,
 }: CheckboxProps) {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange?.(e.target.checked);
@@ -47,6 +50,7 @@ export function Checkbox({
         disabled={disabled}
         name={name}
         value={value}
+        aria-label={ariaLabel}
         onChange={handleChange}
       />
       <span

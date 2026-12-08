@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { Icon } from '@/components/common/Icon';
 import { cn } from '@/libs/utils';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { useCategories } from '@/features/dashboard/hooks/useCategories';
 import { useBulkDeleteTasks } from '@/features/dashboard/hooks/useBulkDeleteTasks';
@@ -287,21 +288,18 @@ export function TaskAllView({
 
       {/* ── Bulk bar: select all, old-task filter, delete ─────────────────── */}
       <div className={bulkBar}>
-        <label className="flex items-center gap-2 cursor-pointer min-w-0">
-          <input
-            type="checkbox"
-            checked={everythingSelected}
-            disabled={pageIds.length === 0}
-            onChange={() => setSelected(toggleAll(pruned, pageIds))}
-            aria-label={t('taskAllView.bulk.selectAll')}
-            className="accent-[var(--gold)] w-3.5 h-3.5 shrink-0 cursor-pointer"
-          />
-          <span className="text-[9px] text-[var(--text-mid)] truncate">
+        <Checkbox
+          checked={everythingSelected}
+          disabled={pageIds.length === 0}
+          onChange={() => setSelected(toggleAll(pruned, pageIds))}
+          className="min-w-0 text-[11px] text-[var(--text-mid)]"
+        >
+          <span className="truncate">
             {selectedCount > 0
               ? t('taskAllView.bulk.selected', { count: selectedCount })
               : t('taskAllView.bulk.selectAll')}
           </span>
-        </label>
+        </Checkbox>
 
         <div className="flex-1" />
 

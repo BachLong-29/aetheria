@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/libs/utils';
 
 import { ProjectBadge } from '@/components/common/ProjectBadge';
+import { Checkbox } from '@/components/ui/Checkbox';
 
 import { catOf, fmtEst, priOf, COLOR_VAR, type UITask } from '../../data/mock';
 import { diffColors, urgencyColors } from '../shared/styles';
@@ -113,14 +114,14 @@ export function TaskAllRow({
         onClick={onExpand}
       >
         {onToggleSelect && (
-          <input
-            type="checkbox"
-            checked={selected}
-            onChange={onToggleSelect}
-            onClick={(e) => e.stopPropagation()}
-            aria-label={t('taskAllView.bulk.selectRow')}
-            className="accent-[var(--gold)] w-3.5 h-3.5 shrink-0 cursor-pointer"
-          />
+          // The row expands on click; ticking must not.
+          <span className="flex shrink-0" onClick={(e) => e.stopPropagation()}>
+            <Checkbox
+              checked={selected}
+              onChange={() => onToggleSelect()}
+              ariaLabel={t('taskAllView.bulk.selectRow')}
+            />
+          </span>
         )}
 
         {/* Diff */}
