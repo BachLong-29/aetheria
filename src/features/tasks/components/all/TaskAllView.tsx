@@ -289,6 +289,7 @@ export function TaskAllView({
       {/* ── Bulk bar: select all, old-task filter, delete ─────────────────── */}
       <div className={bulkBar}>
         <Checkbox
+          round
           checked={everythingSelected}
           disabled={pageIds.length === 0}
           onChange={() => setSelected(toggleAll(pruned, pageIds))}

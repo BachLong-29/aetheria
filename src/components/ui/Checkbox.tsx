@@ -15,6 +15,8 @@ export interface CheckboxProps {
   className?: string;
   /** Accessible name when there is no visible `children` label. */
   ariaLabel?: string;
+  /** Circular box instead of the default rounded square. */
+  round?: boolean;
 }
 
 export function Checkbox({
@@ -28,6 +30,7 @@ export function Checkbox({
   value,
   className,
   ariaLabel,
+  round,
 }: CheckboxProps) {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange?.(e.target.checked);
@@ -55,7 +58,8 @@ export function Checkbox({
       />
       <span
         className={cn(
-          'w-[18px] h-[18px] shrink-0 rounded-[3px] flex items-center justify-center text-[11px]',
+          'w-[18px] h-[18px] shrink-0 flex items-center justify-center text-[11px]',
+          round ? 'rounded-full' : 'rounded-[3px]',
           'border-[1.5px] bg-[var(--bg-2)] transition-all duration-[180ms] [transition-timing-function:var(--ease-spring)]',
           'peer-focus-visible:shadow-[0_0_0_3px_oklch(0.78_0.16_82_/_0.25)]',
           indeterminate

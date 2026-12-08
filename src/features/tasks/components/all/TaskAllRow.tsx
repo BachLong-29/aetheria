@@ -117,6 +117,7 @@ export function TaskAllRow({
           // The row expands on click; ticking must not.
           <span className="flex shrink-0" onClick={(e) => e.stopPropagation()}>
             <Checkbox
+              round
               checked={selected}
               onChange={() => onToggleSelect()}
               ariaLabel={t('taskAllView.bulk.selectRow')}
