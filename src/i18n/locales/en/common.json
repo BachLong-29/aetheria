@@ -717,6 +717,12 @@
       }
     },
     "activeBlock": {
+      "active": "Active",
+      "timeLeftMin": "{minutes}m left",
+      "timeLeftHourMin": "{hours}h {minutes}m left",
+      "timeLeftHour": "{hours}h left",
+      "endingSoon": "Ending soon",
+      "markDone": "Mark as done"
     },
     "slotColumn": {
       "empty": "Drag a quest here, or forge a new one.",

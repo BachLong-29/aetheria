@@ -1,170 +1,50 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { cn } from '@/libs/utils';
 
-import { SLOTS, type SlotMeta, type TaskSlot, type UITask } from '../../data/mock';
+import { SLOTS, type SlotMeta, type UITask } from '../../data/mock';
+import {
+  LOW_TIME_MINUTES,
+  remainingFraction,
+  remainingMinutes,
+  resolveActive,
+  type ActiveItem,
+} from './active-block';
 
 const EVENING_SLOT = SLOTS.find((s) => s.id === 'evening') as SlotMeta;
 
-// ─── Types / helpers ──────────────────────────────────────────────────────────
+/** The clock moves every 30 s; a sixty-minute window then shifts the ring by under 1% a tick. */
+const TICK_MS = 30_000;
 
 interface ActiveBlockProps {
   tasks: UITask[];
+  /** Ticks the running item done; it then leaves the block. */
+  onToggleDone: (id: string) => void;
 }
 
-const PRIORITY_ORDER: Record<string, number> = {
-  critical: 0,
-  high: 1,
-  medium: 2,
-  low: 3,
-};
-
-function getCurrentSlot(now: Date): TaskSlot | null {
-  const h = now.getHours();
-  if (h >= 6 && h < 10) return 'morning';
-  if (h >= 10 && h < 13) return 'deep';
-  if (h >= 13 && h < 17) return 'afternoon';
-  if (h >= 17 && h < 22) return 'evening';
-  return null;
-}
-
-function minsUntilSlotEnd(slot: TaskSlot, now: Date): number {
-  const endHour: Record<TaskSlot, number> = {
-    morning: 10,
-    deep: 13,
-    afternoon: 17,
-    evening: 22,
-  };
-  const end = new Date(now);
-  end.setHours(endHour[slot], 0, 0, 0);
-  return Math.max(0, Math.round((end.getTime() - now.getTime()) / 60_000));
-}
-
-function fmtMins(mins: number): string {
-  if (mins <= 0) return 'ending soon';
-  if (mins < 60) return `${mins}m remaining`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m ? `${h}h ${m}m remaining` : `${h}h remaining`;
-}
-
-function fmtClock(date: Date): string {
-  return date.toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-}
-
-// ─── Task time-window helpers ─────────────────────────────────────────────────
-
-/**
- * Returns the absolute { startMs, endMs } for a task's scheduled window.
- * endMs = startMs + duration (or 60 min default if no est).
- * Returns null when task has no startTime.
- */
-function getTaskWindow(task: UITask, now: Date): { startMs: number; endMs: number } | null {
-  if (!task.startTime) return null;
-  const [hStr, mStr] = task.startTime.split(':');
-  const h = parseInt(hStr ?? '0', 10);
-  const m = parseInt(mStr ?? '0', 10);
-  const start = new Date(now);
-  start.setHours(h, m, 0, 0);
-  const durationMs = (task.est > 0 ? task.est : 60) * 60_000;
-  return { startMs: start.getTime(), endMs: start.getTime() + durationMs };
-}
-
-// ─── Active task resolution ───────────────────────────────────────────────────
-
-interface ActiveResult {
-  task: UITask | null;
-  /** Milliseconds until this task's window ends (used for countdown + timeout) */
-  windowEndsMs: number;
-  /** true = timed via startTime; false = slot-based fallback */
-  isTimed: boolean;
-}
-
-/**
- * Resolves which task is "active" right now.
- *
- * Priority:
- *   1. Task with startTime where now ∈ [startTime, startTime + duration)
- *   2. Highest-priority task without startTime in the current slot (fallback)
- */
-function resolveActiveTask(tasks: UITask[], now: Date): ActiveResult {
-  const nowMs = now.getTime();
-  const todayUndone = tasks.filter((t) => t.day === 0 && !t.done);
-
-  // ── 1. Timed tasks currently in their window ─────────────────────────────────
-  const inWindow = todayUndone
-    .flatMap((t) => {
-      const win = getTaskWindow(t, now);
-      if (!win || nowMs < win.startMs || nowMs >= win.endMs) return [];
-      return [{ task: t, windowEndsMs: win.endMs - nowMs }];
-    })
-    .sort(
-      (a, b) => (PRIORITY_ORDER[a.task.priority] ?? 9) - (PRIORITY_ORDER[b.task.priority] ?? 9),
-    );
-
-  if (inWindow.length > 0) {
-    const first = inWindow[0];
-    if (first) return { task: first.task, windowEndsMs: first.windowEndsMs, isTimed: true };
-  }
-
-  // ── 2. Slot-based fallback (tasks without explicit startTime) ─────────────────
-  const currentSlot = getCurrentSlot(now);
-  if (!currentSlot) return { task: null, windowEndsMs: 0, isTimed: false };
-
-  const slotTask =
-    todayUndone
-      .filter((t) => !t.startTime && t.slot === currentSlot)
-      .sort((a, b) => (PRIORITY_ORDER[a.priority] ?? 9) - (PRIORITY_ORDER[b.priority] ?? 9))[0] ??
-    null;
-
-  const minsLeft = slotTask
-    ? slotTask.est > 0
-      ? Math.max(0, Math.round(slotTask.est * (1 - (slotTask.progress || 0))))
-      : minsUntilSlotEnd(currentSlot, now)
-    : 0;
-
-  return { task: slotTask, windowEndsMs: minsLeft * 60_000, isTimed: false };
-}
-
-// ─── Component ────────────────────────────────────────────────────────────────
-
-export function ActiveBlock({ tasks }: ActiveBlockProps) {
+export function ActiveBlock({ tasks, onToggleDone }: ActiveBlockProps) {
   const [now, setNow] = useState(() => new Date());
 
-  // Tick every 30s to keep clock + remaining time display fresh
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
+    const id = setInterval(() => setNow(new Date()), TICK_MS);
     return () => clearInterval(id);
   }, []);
 
-  const { task: activeTask, windowEndsMs, isTimed } = resolveActiveTask(tasks, now);
+  const active = resolveActive(tasks, now);
 
-  // When the current task's window ends, immediately re-resolve to find the next task.
-  // The timeout is reset whenever the active task or its remaining time changes.
+  // When the window ends, look again at once so the next item (or nothing) replaces it.
+  const endMs = active?.window.endMs;
   useEffect(() => {
-    if (!activeTask || windowEndsMs <= 0) return;
-    const id = setTimeout(() => setNow(new Date()), windowEndsMs + 500);
+    if (!endMs) return;
+    const id = setTimeout(() => setNow(new Date()), Math.max(0, endMs - Date.now()) + 500);
     return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTask?.id, windowEndsMs]);
+  }, [endMs]);
 
-  const currentSlot = getCurrentSlot(now);
-
-  // Slot meta for display — prefer task's own slot so timed tasks outside
-  // named-slot hours (e.g. 23:30) still get the correct color palette.
-  const displaySlotId = activeTask?.slot ?? currentSlot ?? 'evening';
-  const displaySlot = SLOTS.find((s) => s.id === displaySlotId) ?? EVENING_SLOT;
-
-  // Nothing running needs no announcement — the day's list underneath already
-  // shows there is nothing to run, and the banner was taking a block of screen
-  // to repeat it.
-  if (!activeTask) return null;
+  // Nothing running needs no announcement — the day's list underneath already shows it.
+  if (!active) return null;
 
   return (
     <>
@@ -174,46 +54,37 @@ export function ActiveBlock({ tasks }: ActiveBlockProps) {
           to   { left: 130%; }
         }
       `}</style>
-
-      <ActiveState
-        task={activeTask}
-        slotMeta={displaySlot}
-        remainingMs={windowEndsMs}
-        isTimed={isTimed}
-        now={now}
-      />
+      <ActiveState item={active} nowMs={now.getTime()} onToggleDone={onToggleDone} />
     </>
   );
 }
 
 // ─── Active state ─────────────────────────────────────────────────────────────
 
-interface ActiveStateProps {
-  task: UITask;
-  slotMeta: (typeof SLOTS)[number];
-  /** Milliseconds until task window ends */
-  remainingMs: number;
-  isTimed: boolean;
-  now: Date;
-}
+function ActiveState({
+  item,
+  nowMs,
+  onToggleDone,
+}: {
+  item: ActiveItem;
+  nowMs: number;
+  onToggleDone: (id: string) => void;
+}) {
+  const t = useTranslations('tasks');
+  // Each block needs its own gradient id: when two are mounted (one hidden), `url(#id)` finds the
+  // hidden one first and a gradient inside a `display: none` tree paints nothing.
+  const gradId = `ab-grad-${useId().replace(/:/g, '')}`;
+  const { task, window: win } = item;
+  // The task's own slot colours it, so a timed item outside the named slots (23:30) still fits.
+  const slotMeta = SLOTS.find((s) => s.id === task.slot) ?? EVENING_SLOT;
 
-function ActiveState({ task, slotMeta, remainingMs, isTimed, now }: ActiveStateProps) {
-  const progress = task.progress || 0;
-
-  /**
-   * Minutes to display in the countdown:
-   *  - Timed task → real wall-clock remaining (endTime − now)
-   *  - Slot task  → estimated remaining (est × (1 – progress)) or slot end
-   */
-  const minsRemaining = isTimed
-    ? Math.ceil(remainingMs / 60_000)
-    : task.est > 0
-      ? Math.max(0, Math.round(task.est * (1 - progress)))
-      : Math.ceil(remainingMs / 60_000);
+  const fraction = remainingFraction(win, nowMs);
+  const minutes = remainingMinutes(win, nowMs);
+  const low = minutes <= LOW_TIME_MINUTES;
 
   const r = 26;
   const circumference = 2 * Math.PI * r;
-  const dashOffset = circumference * (1 - progress);
+  const dashOffset = circumference * (1 - fraction);
 
   return (
     <div
@@ -233,73 +104,42 @@ function ActiveState({ task, slotMeta, remainingMs, isTimed, now }: ActiveStateP
         }}
       />
 
-      {/* Pulse dot */}
-      <div className={pulse} />
-
-      {/* Left: time info */}
-      <div className="flex flex-col gap-[3px] shrink-0">
+      {/* Text: what is running, its name, how long is left */}
+      <div className="relative flex min-w-0 flex-1 flex-col gap-[3px]">
         <div
-          className="text-[9px] font-black tracking-[0.12em] font-[var(--font-title)]"
+          className="truncate text-[8px] font-black uppercase tracking-[0.12em] font-[var(--font-title)]"
           style={{ color: slotMeta.color }}
         >
-          {slotMeta.glyph} {slotMeta.label.toUpperCase()} · {fmtClock(now)}
+          ▶ {slotMeta.glyph} {slotMeta.label} · {t('activeBlock.active')}
         </div>
-
-        {/* Started/slot-ends time — hidden on mobile, the countdown below already says how
-            long is left, which is the part worth the space on a narrow screen. */}
-        {isTimed && task.startTime ? (
-          <div className="hidden text-[9px] text-[var(--text-lo)] sm:block">
-            started&nbsp;
-            <span className="font-semibold text-[var(--text-mid)]">{task.startTime}</span>
-          </div>
-        ) : (
-          <div className="hidden text-[9px] text-[var(--text-lo)] sm:block">
-            slot ends&nbsp;
-            <span className="font-semibold text-[var(--text-mid)]">
-              {slotMeta.time.split('–')[1]}:00
-            </span>
-          </div>
-        )}
-
-        <div
-          className={cn(
-            'text-[9px] font-semibold',
-            minsRemaining <= 15 ? 'text-[var(--rose)]' : 'text-[var(--text-mid)]',
-          )}
-        >
-          {fmtMins(minsRemaining)}
-        </div>
-      </div>
-
-      {/* Center: quest info */}
-      <div className="flex-1 min-w-0">
-        <div
-          className="text-[8px] font-black tracking-[0.12em] font-[var(--font-title)] mb-[3px] uppercase"
-          style={{ color: slotMeta.color }}
-        >
-          ▶ ACTIVE QUEST
-        </div>
-        <div className="text-[12px] font-semibold text-[var(--text-hi)] truncate leading-[1.2]">
+        <div className="truncate text-[13px] font-semibold leading-[1.2] text-[var(--text-hi)] sm:text-[14px]">
           {task.title}
         </div>
-        <div className="text-[9px] text-[var(--text-mid)] mt-[3px]">
-          {task.streak > 0 && (
-            <span className="hidden text-[var(--gold)] sm:inline">
-              ✦ Streak {task.streak}d &nbsp;
-            </span>
+        <div
+          className={cn(
+            'text-[10px] font-semibold',
+            low ? 'text-[var(--rose)]' : 'text-[var(--text-mid)]',
           )}
-          {task.combo > 0 && (
-            <span className="hidden text-[var(--violet)] sm:inline">
-              ×{task.combo} combo &nbsp;
-            </span>
-          )}
-          <span>+{task.xp} XP on completion</span>
+        >
+          {timeLeftLabel(t, minutes)}
         </div>
       </div>
 
-      {/* Right: progress ring */}
-      <div className="relative w-[44px] h-[44px] shrink-0 sm:w-[56px] sm:h-[56px]">
-        <svg viewBox="0 0 64 64" className="w-full h-full rotate-[-90deg]">
+      {/* Quick tick */}
+      <button
+        type="button"
+        className={tickBtn}
+        style={{ borderColor: `color-mix(in oklab, ${slotMeta.color} 60%, transparent)` }}
+        aria-label={t('activeBlock.markDone')}
+        title={t('activeBlock.markDone')}
+        onClick={() => onToggleDone(task.id)}
+      >
+        ✓
+      </button>
+
+      {/* Ring: the share of the window still left */}
+      <div className="relative h-[44px] w-[44px] shrink-0 sm:h-[56px] sm:w-[56px]">
+        <svg viewBox="0 0 64 64" className="h-full w-full rotate-[-90deg]">
           <circle
             cx="32"
             cy="32"
@@ -312,7 +152,7 @@ function ActiveState({ task, slotMeta, remainingMs, isTimed, now }: ActiveStateP
             cx="32"
             cy="32"
             r={r}
-            stroke="url(#abGrad)"
+            stroke={low ? 'var(--rose)' : `url(#${gradId})`}
             strokeWidth="4"
             fill="none"
             strokeDasharray={circumference}
@@ -320,18 +160,33 @@ function ActiveState({ task, slotMeta, remainingMs, isTimed, now }: ActiveStateP
             strokeLinecap="round"
           />
           <defs>
-            <linearGradient id="abGrad" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor={slotMeta.color} />
               <stop offset="100%" stopColor="oklch(0.78 0.16 82)" />
             </linearGradient>
           </defs>
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-[var(--text-hi)] sm:text-[10px]">
-          {Math.round(progress * 100)}%
+        <div
+          className={cn(
+            'absolute inset-0 flex items-center justify-center text-[9px] font-bold sm:text-[10px]',
+            low ? 'text-[var(--rose)]' : 'text-[var(--text-hi)]',
+          )}
+        >
+          {Math.round(fraction * 100)}%
         </div>
       </div>
     </div>
   );
+}
+
+function timeLeftLabel(t: ReturnType<typeof useTranslations>, minutes: number): string {
+  if (minutes <= 0) return t('activeBlock.endingSoon');
+  if (minutes < 60) return t('activeBlock.timeLeftMin', { minutes });
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest
+    ? t('activeBlock.timeLeftHourMin', { hours, minutes: rest })
+    : t('activeBlock.timeLeftHour', { hours });
 }
 
 // ─── Style constants ──────────────────────────────────────────────────────────
@@ -339,5 +194,10 @@ function ActiveState({ task, slotMeta, remainingMs, isTimed, now }: ActiveStateP
 const activeWrap =
   'relative flex items-center gap-2 overflow-hidden mx-2 my-1.5 px-3 py-2 sm:gap-3 sm:mx-3 sm:my-2 sm:px-4 sm:py-3 shrink-0 rounded-[var(--r-sm)]';
 
-const pulse =
-  'w-2 h-2 rounded-full bg-[var(--violet)] shadow-[0_0_8px_var(--violet-glow)] animate-pulse shrink-0';
+// Same check as the day list's rows: an empty ring in the item's colour that fills mint on hover.
+const tickBtn = cn(
+  'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px]',
+  'text-[14px] font-extrabold text-transparent cursor-pointer transition-all',
+  'hover:border-[var(--mint)] hover:bg-[var(--mint)] hover:text-[var(--on-mint)]',
+  'focus-visible:border-[var(--mint)] focus-visible:bg-[var(--mint)] focus-visible:text-[var(--on-mint)]',
+);

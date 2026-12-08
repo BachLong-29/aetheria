@@ -215,7 +215,7 @@ export function TaskDayView({
           </div>
 
           {/* Active session indicator */}
-          <ActiveBlock tasks={selectedTasks} />
+          <ActiveBlock tasks={selectedTasks} onToggleDone={onToggleDone} />
 
           {/* Loading bar — visible while day-specific query is in flight */}
           {isLoadingDay && (

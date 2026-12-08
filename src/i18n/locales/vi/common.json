@@ -717,6 +717,12 @@
       }
     },
     "activeBlock": {
+      "active": "Đang diễn ra",
+      "timeLeftMin": "Còn {minutes} phút",
+      "timeLeftHourMin": "Còn {hours} giờ {minutes} phút",
+      "timeLeftHour": "Còn {hours} giờ",
+      "endingSoon": "Sắp hết giờ",
+      "markDone": "Đánh dấu hoàn thành"
     },
     "slotColumn": {
       "empty": "Kéo một quest vào đây, hoặc rèn một quest mới.",

@@ -717,6 +717,12 @@
       }
     },
     "activeBlock": {
+      "active": "กำลังดำเนินการ",
+      "timeLeftMin": "เหลือ {minutes} นาที",
+      "timeLeftHourMin": "เหลือ {hours} ชม. {minutes} นาที",
+      "timeLeftHour": "เหลือ {hours} ชม.",
+      "endingSoon": "ใกล้หมดเวลา",
+      "markDone": "ทำเครื่องหมายว่าเสร็จ"
     },
     "slotColumn": {
       "empty": "ลากเควสต์มาที่นี่ หรือสร้างเควสต์ใหม่",
