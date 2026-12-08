@@ -279,11 +279,34 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
               </div>
             </div>
 
-            {/* Streak + date row */}
-            <div className="flex items-center gap-3 px-5 py-3 border-b border-[var(--border)]">
-              <div className={streakPill}>{tDash('streakDays', { count: char.streak })}</div>
-              <div className="flex-1" />
+            {/* Date, then diamonds / gold / streak as one stat strip. The topbar bar that shows
+                the balances is hidden on phones. */}
+            <div className="flex flex-col gap-1.5 px-5 py-2.5 border-b border-[var(--border)]">
               <span className={dateLabel}>{dateStr}</span>
+              <div className="grid grid-cols-3 divide-x divide-[var(--border)] rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--panel2)]">
+                <StatCell
+                  label={tDash('currencyDiamond')}
+                  icon={<Icon icon="diamond" className={cn(currencyIcon, 'text-[var(--cyan)]')} />}
+                  value={char.gems.toLocaleString()}
+                  color="text-[var(--cyan)]"
+                />
+                <StatCell
+                  label={tDash('currencyGold')}
+                  icon={<CoinIcon className={currencyIcon} />}
+                  value={char.coins.toLocaleString()}
+                  color="text-[var(--gold)]"
+                />
+                <StatCell
+                  label={tDash('streakLabel')}
+                  icon={
+                    <span className="text-[18px] leading-[20px]" aria-hidden>
+                      🔥
+                    </span>
+                  }
+                  value={char.streak}
+                  color="text-[var(--gold)]"
+                />
+              </div>
             </div>
 
             {/* Nav links */}
@@ -419,6 +442,8 @@ const avatarBadge =
 
 const currencyIcon = 'w-[20px] h-[20px] shrink-0';
 
+const statValue = 'text-[15px] font-bold font-[var(--font-title)] leading-none truncate max-w-full';
+
 // ── Bottom sheet items ────────────────────────────────────────────────────────
 
 const sheetItem =
@@ -431,3 +456,28 @@ const sheetSecondaryBtn =
 
 const tabletMenuBtn =
   'w-8 h-8 flex items-center justify-center rounded-[var(--r-sm)] border border-[var(--border)] text-[var(--text-mid)] hover:text-[var(--text-hi)] hover:bg-[var(--panel2)] transition-colors shrink-0 cursor-pointer';
+
+/** One cell of the profile sheet's stat strip: icon and value on a line; the label is for assistive tech and the hover title. */
+function StatCell({
+  label,
+  icon,
+  value,
+  color,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  value: string | number;
+  color: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      title={label}
+      className="flex min-w-0 items-center justify-center gap-1.5 px-2 py-2.5"
+    >
+      {icon}
+      <span className={cn(statValue, color)}>{value}</span>
+    </div>
+  );
+}

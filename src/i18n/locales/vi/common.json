@@ -231,6 +231,9 @@
       "endDayTitle": "Kích hoạt hình phạt cho nhiệm vụ chưa hoàn thành",
       "toggleLanguage": "Chuyển ngôn ngữ"
     },
+    "currencyGold": "Vàng",
+    "currencyDiamond": "Kim cương",
+    "streakLabel": "Ngày liên tiếp",
     "streakDays": "🔥 {count} ngày liên tiếp",
     "achievements": "Thành tích",
     "questLog": "Nhật ký nhiệm vụ",

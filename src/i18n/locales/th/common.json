@@ -231,6 +231,9 @@
       "endDayTitle": "เรียกบทลงโทษสำหรับภารกิจที่ยังไม่เสร็จ",
       "toggleLanguage": "เปลี่ยนภาษา"
     },
+    "currencyGold": "ทอง",
+    "currencyDiamond": "เพชร",
+    "streakLabel": "วันติดต่อกัน",
     "streakDays": "🔥 {count} วันติดต่อกัน",
     "achievements": "ความสำเร็จ",
     "questLog": "บันทึกภารกิจ",

@@ -231,6 +231,9 @@
       "endDayTitle": "Trigger penalty for unfinished quests",
       "toggleLanguage": "Toggle language"
     },
+    "currencyGold": "Gold",
+    "currencyDiamond": "Diamonds",
+    "streakLabel": "Day streak",
     "streakDays": "🔥 {count} Day Streak",
     "achievements": "Achievements",
     "questLog": "Quest Log",
