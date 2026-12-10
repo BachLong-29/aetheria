@@ -26,7 +26,7 @@ export function QuickNotes() {
   const open = useUIStore((s) => s.notesOpen);
   const closeNotes = useUIStore((s) => s.closeNotes);
 
-  const { data: notes = [], isLoading } = useNotes();
+  const { data: notes = [], isLoading } = useNotes({ enabled: open });
 
   // Dealt-with notes are hidden until asked for: they are history, not work.
   // They stay one tap away behind the "Show done" toggle. Filtered and sorted

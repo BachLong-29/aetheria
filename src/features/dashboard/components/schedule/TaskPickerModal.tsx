@@ -28,7 +28,9 @@ export function TaskPickerModal({
   onPick,
 }: TaskPickerModalProps) {
   const [query, setQuery] = useState('');
-  const { data: results = [], isFetching } = useTaskSearch(query, 20);
+  const { data: results = [], isFetching } = useTaskSearch(query, 20, undefined, {
+    enabled: open,
+  });
 
   // Suggestions answer "what should go here?" — only useful before searching.
   const isBrowsing = query.trim().length === 0;

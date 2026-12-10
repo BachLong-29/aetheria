@@ -27,6 +27,7 @@ import type { ScheduleSubTabRequest } from '../schedule/ScheduleView';
 import DashboardTopbar from './DashboardTopbar';
 import { DashboardOverlays } from './DashboardOverlays';
 import { LeftColumn } from './LeftColumn';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { MobileNav } from './MobileNav';
 import { RightColumn } from './RightColumn';
 
@@ -75,6 +76,10 @@ export default function MainDashboard() {
     (level: number, rank?: string) => setLevelUp({ level, rank }),
     [],
   );
+
+  // One layout tree is mounted, not both: the hidden one would still run every query of its
+  // panels. The first render (and the server) is the mobile tree, then it settles on the real one.
+  const isDesktop = useMediaQuery('(min-width: 1025px)');
 
   const { applyGamePatch } = useCharacterProgress(char, setChar);
 
@@ -220,51 +225,55 @@ export default function MainDashboard() {
 
         {/* Desktop / Tablet layout (1025px+) */}
         {/* 1025–1279px: 2 columns [240px + 1fr]. 1280px+: 3 columns [220px + 1fr + 260px] */}
-        <div className="hidden min-[1025px]:grid min-[1025px]:grid-cols-[240px_1fr] xl:grid-cols-[220px_1fr_260px] gap-3 p-3 flex-1 overflow-hidden min-h-0">
-          <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden">
-            <LeftColumn char={char} settings={settings} />
-            {/* Below 1280px there is no third column, and the bottom nav that
+        {isDesktop && (
+          <div className="hidden min-[1025px]:grid min-[1025px]:grid-cols-[240px_1fr] xl:grid-cols-[220px_1fr_260px] gap-3 p-3 flex-1 overflow-hidden min-h-0">
+            <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden">
+              <LeftColumn char={char} settings={settings} />
+              {/* Below 1280px there is no third column, and the bottom nav that
                 would otherwise reach these is already hidden from 1025px — so
                 they ride along here rather than being unreachable. */}
-            <div className="flex flex-col gap-2.5 xl:hidden">
+              <div className="flex flex-col gap-2.5 xl:hidden">
+                <RightColumn settings={settings} quote={quote} onOpenWeek={handleOpenWeekView} />
+              </div>
+            </div>
+            <CenterColumn
+              tab={centerTab}
+              onTabChange={handleTabChange}
+              todayDateStr={todayDateStr}
+              scheduleSubTabRequest={scheduleSubTabRequest}
+            />
+            {/* Right column — wide desktop only (xl+) */}
+            <div className="hidden xl:flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden">
               <RightColumn settings={settings} quote={quote} onOpenWeek={handleOpenWeekView} />
             </div>
           </div>
-          <CenterColumn
-            tab={centerTab}
-            onTabChange={handleTabChange}
-            todayDateStr={todayDateStr}
-            scheduleSubTabRequest={scheduleSubTabRequest}
-          />
-          {/* Right column — wide desktop only (xl+) */}
-          <div className="hidden xl:flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden">
-            <RightColumn settings={settings} quote={quote} onOpenWeek={handleOpenWeekView} />
-          </div>
-        </div>
+        )}
 
         {/* Mobile layout (≤ 1024px) — pb-14 reserves space for fixed bottom nav */}
-        <div className="flex flex-col min-[1025px]:hidden flex-1 overflow-hidden min-h-0 pb-14">
-          {mobilePanel === 'character' && (
-            <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3 flex-1">
-              <LeftColumn char={char} settings={settings} />
-            </div>
-          )}
-          {mobilePanel === 'timer' && (
-            <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3 flex-1">
-              <RightColumn settings={settings} quote={quote} onOpenWeek={handleOpenWeekView} />
-            </div>
-          )}
-          {mobilePanel === 'center' && (
-            <div className="flex flex-col gap-2.5 flex-1 overflow-hidden min-h-0 p-3">
-              <CenterColumn
-                tab={centerTab}
-                onTabChange={handleTabChange}
-                todayDateStr={todayDateStr}
-                scheduleSubTabRequest={scheduleSubTabRequest}
-              />
-            </div>
-          )}
-        </div>
+        {!isDesktop && (
+          <div className="flex flex-col min-[1025px]:hidden flex-1 overflow-hidden min-h-0 pb-14">
+            {mobilePanel === 'character' && (
+              <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3 flex-1">
+                <LeftColumn char={char} settings={settings} />
+              </div>
+            )}
+            {mobilePanel === 'timer' && (
+              <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3 flex-1">
+                <RightColumn settings={settings} quote={quote} onOpenWeek={handleOpenWeekView} />
+              </div>
+            )}
+            {mobilePanel === 'center' && (
+              <div className="flex flex-col gap-2.5 flex-1 overflow-hidden min-h-0 p-3">
+                <CenterColumn
+                  tab={centerTab}
+                  onTabChange={handleTabChange}
+                  todayDateStr={todayDateStr}
+                  scheduleSubTabRequest={scheduleSubTabRequest}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Mobile bottom nav — fixed to viewport, outside the h-screen wrapper */}

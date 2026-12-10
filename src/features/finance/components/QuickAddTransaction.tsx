@@ -23,11 +23,13 @@ export function QuickAddTransaction() {
   const closeQuickAddTransaction = useUIStore((s) => s.closeQuickAddTransaction);
   const t = useTranslations('finance');
 
-  const { data: wallets = [] } = useWallets();
-  const { data: categories = [] } = useFinanceCategories();
-
   const [text, setText] = useState('');
   const [pendingDraft, setPendingDraft] = useState<QuickEntryDraft | null>(null);
+
+  // Only the palette and its confirm step read these, so they load when it is first opened.
+  const needed = open || !!pendingDraft;
+  const { data: wallets = [] } = useWallets({ enabled: needed });
+  const { data: categories = [] } = useFinanceCategories(undefined, { enabled: needed });
 
   const draft = useMemo(
     () => parseQuickEntry(text, wallets, categories),

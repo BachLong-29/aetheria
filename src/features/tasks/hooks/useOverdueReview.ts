@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Task } from '@/types';
 import { useCreateNotification } from '@/features/dashboard/hooks/useNotificationActions';
 import { useUpdateTask } from '@/features/dashboard/hooks/useUpdateTask';
+import { useDayReady } from '@/features/dashboard/hooks/useDayReady';
 import { useTasks } from '@/features/dashboard/hooks/useTasks';
 import { computeOverdueLevel, dayOffset } from '../data/adapters';
 
@@ -23,6 +24,8 @@ const CRITICAL_SESSION_PREFIX = 'overdue_critical_notified_';
 
 export function useOverdueReview() {
   const { data: tasks = [], isSuccess } = useTasks();
+  // The review changes data and opens modals; it runs once the first screen has its content.
+  const dayReady = useDayReady();
   const queryClient = useQueryClient();
   const { mutateAsync: updateTask } = useUpdateTask();
   const { mutate: notify } = useCreateNotification();
@@ -38,7 +41,7 @@ export function useOverdueReview() {
   }, [notify]);
 
   useEffect(() => {
-    if (!isSuccess || ranRef.current) return;
+    if (!isSuccess || !dayReady || ranRef.current) return;
     ranRef.current = true;
 
     const failed: Task[] = [];
@@ -90,7 +93,7 @@ export function useOverdueReview() {
         setShowModal(true);
       }
     });
-  }, [isSuccess]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isSuccess, dayReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dismissModal = useCallback(() => {
     setShowModal(false);

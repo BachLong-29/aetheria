@@ -27,9 +27,10 @@ export interface Notification {
   createdAt: string;
 }
 
-export function useNotifications() {
+export function useNotifications(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: queryKeys.notifications.list(),
+    enabled: options?.enabled ?? true,
     queryFn: async () => {
       const { data } = await apiClient.get<ApiResponse<Notification[]>>('/notifications');
       return data.data;

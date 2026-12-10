@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
+import { useDayReady } from '@/features/dashboard/hooks/useDayReady';
 import { useNotifications } from '@/features/dashboard/hooks/useNotifications';
 import { cn } from '@/libs/utils';
 import { useUIStore } from '@/stores/ui.store';
@@ -38,7 +39,9 @@ function writeSeen(id: string) {
  * red slam, and offers to open the form rather than demanding anything.
  */
 export function CashLogReminderModal({ suppressed }: { suppressed?: boolean }) {
-  const { data: notifications = [] } = useNotifications();
+  // Only the reminder is wanted here, and nobody is waiting on it: let the first screen load first.
+  const dayReady = useDayReady();
+  const { data: notifications = [] } = useNotifications({ enabled: dayReady });
   const openQuickAddTransaction = useUIStore((s) => s.openQuickAddTransaction);
 
   const reminder = notifications.find((n) => n.type === 'cash-log');

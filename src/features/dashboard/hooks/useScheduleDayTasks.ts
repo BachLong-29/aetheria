@@ -18,7 +18,9 @@ import { type UITask } from '@/features/tasks/data/mock';
 import { offsetToISO, toLocalDate } from '@/features/tasks/utils/date.utils';
 import type { ScheduleBlock, TaskColor, UpdateTaskPayload } from '@/types';
 
+import { isInWeek, pickDay } from '../utils/week-window';
 import { useCreateTask } from './useCreateTask';
+import { useDayReady } from './useDayReady';
 import { useHabitLogs } from './useHabitLogs';
 import { useHabitLogsRange } from './useHabitLogsRange';
 import { useHabits } from './useHabits';
@@ -162,8 +164,11 @@ export function useScheduleDayTasks({
   // Quests are due-dated, so fetch the selected day's — the default (no args) only ever
   // returns today's, which left other days quest-less.
   const { data: apiQuestsRaw = EMPTY_ARRAY } = useQuests(selectedDateStr, selectedDateStr);
+  // Project names only label rows, so they load after the day itself.
+  const dayReady = useDayReady();
   const { data: apiProjects = EMPTY_ARRAY } = useProjects(
     projectScope === 'all' ? undefined : projectScope,
+    { enabled: dayReady },
   );
   const { data: apiHabits = EMPTY_ARRAY } = useHabits();
   const { data: apiTaskLogs = EMPTY_ARRAY } = useTaskLogs(todayStr);
@@ -190,19 +195,37 @@ export function useScheduleDayTasks({
   const apiTasksForDay = useApiDay ? apiDayTasks : clientDayTasks;
   const isFetchingDayTasks = useApiDay ? isFetching : false;
 
+  // A day inside the week already loaded below is read out of that week's data instead of being
+  // fetched again; only a day outside it needs its own request.
+  const dayInLoadedWeek = isInWeek(selectedDateStr, logRangeFrom);
+
   const { data: apiTaskLogsForDay = EMPTY_ARRAY } = useTaskLogs(selectedDateStr);
-  const { data: apiHabitLogsForDay = EMPTY_ARRAY } = useHabitLogs(selectedDateStr);
+  const { data: habitLogsOfDay = EMPTY_ARRAY } = useHabitLogs(selectedDateStr, {
+    enabled: !dayInLoadedWeek,
+  });
+  const apiHabitLogsForDay = useMemo(
+    () =>
+      dayInLoadedWeek
+        ? // The server filters by the date part of its ISO string, so read the same part here;
+          // converting to local time could move a log to the neighbouring day.
+          pickDay(weekHabitLogs, selectedDateStr, (l) => l.date.slice(0, 10))
+        : habitLogsOfDay,
+    [dayInLoadedWeek, weekHabitLogs, habitLogsOfDay, selectedDateStr],
+  );
 
   const { data: weekTaskBlocks = EMPTY_ARRAY } = useScheduleBlocks({
     from: logRangeFrom,
     to: logRangeTo,
     sourceType: 'task',
   });
-  const { data: dayTaskBlocks = EMPTY_ARRAY } = useScheduleBlocks({
-    from: selectedDateStr,
-    to: selectedDateStr,
-    sourceType: 'task',
-  });
+  const { data: blocksOfDay = EMPTY_ARRAY } = useScheduleBlocks(
+    { from: selectedDateStr, to: selectedDateStr, sourceType: 'task' },
+    { enabled: !dayInLoadedWeek },
+  );
+  const dayTaskBlocks = useMemo(
+    () => (dayInLoadedWeek ? pickDay(weekTaskBlocks, selectedDateStr, (b) => b.date) : blocksOfDay),
+    [dayInLoadedWeek, weekTaskBlocks, blocksOfDay, selectedDateStr],
+  );
 
   const blockMap = useMemo(() => {
     const m = new Map<string, ScheduleBlock>();

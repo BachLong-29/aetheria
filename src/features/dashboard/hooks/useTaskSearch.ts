@@ -10,11 +10,17 @@ import type { ApiResponse, Task } from '@/types';
  * Search tasks by name via API (debounced).
  * With empty query returns the `limit` most recently created tasks.
  */
-export function useTaskSearch(q: string, limit = 10, excludeId?: string) {
+export function useTaskSearch(
+  q: string,
+  limit = 10,
+  excludeId?: string,
+  options?: { enabled?: boolean },
+) {
   const debouncedQ = useDebounce(q, 300);
 
   return useQuery({
     queryKey: ['tasks', 'search', debouncedQ, limit],
+    enabled: options?.enabled ?? true,
     queryFn: async () => {
       const params = new URLSearchParams({ limit: String(limit) });
       if (debouncedQ) params.set('q', debouncedQ);

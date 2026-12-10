@@ -20,9 +20,13 @@ export interface ScheduleBlockQuery {
 }
 
 /** List schedule blocks, filtered by date range and/or source. */
-export function useScheduleBlocks(params: ScheduleBlockQuery = {}) {
+export function useScheduleBlocks(
+  params: ScheduleBlockQuery = {},
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: queryKeys.scheduleBlocks.list(params as Record<string, unknown>),
+    enabled: options?.enabled ?? true,
     queryFn: async () => {
       const qs = new URLSearchParams();
       if (params.from) qs.set('from', params.from);

@@ -7,9 +7,10 @@ import type { Note } from '@/types';
 
 const NOTES_KEY = ['notes'] as const;
 
-export function useNotes() {
+export function useNotes(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: NOTES_KEY,
+    enabled: options?.enabled ?? true,
     queryFn: async () => {
       const { data } = await noteEndpoints.list();
       return data.data ?? [];
