@@ -1,0 +1,22 @@
+# Settles streaks for users whose day has just ended. Vercel Hobby only allows daily crons, so
+# the hourly schedule lives here and calls the route, which checks the shared secret.
+name: Settle streaks
+
+on:
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call the streak cron route
+        env:
+          STREAK_CRON_URL: ${{ secrets.STREAK_CRON_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${STREAK_CRON_URL}"
