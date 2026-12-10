@@ -5,7 +5,6 @@ import { ProgressAwardModel } from '@/server/models/progress-award.model';
 import type { ProgressAwardKind } from '@/server/models/progress-award.model';
 import { UserSettingModel } from '@/server/models/user-setting.model';
 import { UserProfileModel } from '@/server/models/user-profile.model';
-import { syncStreak } from '@/server/services/streak';
 import type { IUserProfile } from '@/server/models/user-profile.model';
 import type { ProgressReward } from '@/types/progress';
 
@@ -13,9 +12,6 @@ type Rank = (typeof RANKS)[number];
 
 /** Kinds counted against the daily cap — ordinary work, not one-off payouts. */
 const CAPPED_KINDS: ProgressAwardKind[] = ['task', 'task-log', 'habit', 'quest'];
-
-/** Kinds that can finish a day's list; goals and penalties are one-off and do not count. */
-const STREAK_KINDS: ProgressAwardKind[] = CAPPED_KINDS;
 
 /** Safety stop: no real award crosses this many levels at once. */
 const MAX_LEVELS_PER_AWARD = 50;
@@ -34,11 +30,11 @@ interface AwardInput {
 export const todayKey = () => new Date().toISOString().slice(0, 10);
 
 /** `YYYY-MM-DD` of now in `timeZone`; a stored zone can be anything, so a bad one reads as UTC. */
-export function dayKeyIn(timeZone: string): string {
+export function dayKeyIn(timeZone: string, at: Date = new Date()): string {
   try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
+    return new Intl.DateTimeFormat('en-CA', { timeZone }).format(at);
   } catch {
-    return new Date().toISOString().slice(0, 10);
+    return at.toISOString().slice(0, 10);
   }
 }
 
@@ -85,8 +81,7 @@ export async function awardProgress(
     await ProgressAwardModel.create({ userId, kind, refId, date, day, ...paid });
   } catch (err) {
     if ((err as { code?: number }).code === 11000) {
-      // Paid before, but this tick may be the one that finishes the day (tick, untick, tick).
-      if (STREAK_KINDS.includes(kind)) await syncStreak(userId, day, true);
+      // Paid before (tick, untick, tick): nothing more to pay.
       return null;
     }
     throw err;
@@ -105,10 +100,8 @@ export async function awardProgress(
     throw err;
   }
 
-  // After the payout, so a first-ever award has a profile to count the day on.
-  const streak = STREAK_KINDS.includes(kind)
-    ? await syncStreak(userId, day, true)
-    : (profile?.streak ?? 0);
+  // The streak only moves when a day has ended (see `settleDueStreaks`), never on a tick.
+  const streak = profile?.streak ?? 0;
 
   let levelsGained = 0;
   while (profile && profile.xp >= profile.xpNext && levelsGained < MAX_LEVELS_PER_AWARD) {

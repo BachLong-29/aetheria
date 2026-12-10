@@ -32,7 +32,7 @@ export interface IUserProfile extends Document {
   xp: number;
   xpNext: number;
   streak: number;
-  /** `YYYY-MM-DD` (user's timezone) of the last day something was finished; drives `streak`. */
+  /** `YYYY-MM-DD` (user's timezone) of the last day settled into `streak`, set by the hourly cron. */
   lastActiveDay?: string;
   coins: number;
   gems: number;
