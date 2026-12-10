@@ -247,8 +247,9 @@
       "note": "Quick note"
     },
     "tabs": {
+      "home": "Home",
       "quests": "Quests",
-      "habits": "Habits",
+      "habits": "Routine",
       "schedule": "Schedule",
       "stats": "Stats",
       "hero": "Hero",

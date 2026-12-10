@@ -26,18 +26,18 @@ export const MobileNav = memo(function MobileNav({
 
   const items = [
     {
+      id: 'schedule',
+      icon: '◉',
+      label: t('tabs.home'),
+      isActive: mobilePanel === 'center' && centerTab === 'schedule',
+      onClick: () => onTabChange('schedule'),
+    },
+    {
       id: 'habits',
       icon: 'fire',
       label: t('tabs.habits'),
       isActive: mobilePanel === 'center' && centerTab === 'habits',
       onClick: () => onTabChange('habits'),
-    },
-    {
-      id: 'schedule',
-      icon: 'calendar',
-      label: t('tabs.schedule'),
-      isActive: mobilePanel === 'center' && centerTab === 'schedule',
-      onClick: () => onTabChange('schedule'),
     },
     {
       id: 'stats',
