@@ -58,8 +58,12 @@ export default function MainDashboard() {
 
   // Character — follows the profile API. Awards show locally at once, then the reload after the
   // server pays replaces them with the stored numbers, so the server stays the source of truth.
-  const [char, setChar] = useState<Character>(buildEmptyChar);
   const { data: profileData } = useProfile();
+  // Start from the cached profile when there is one: coming back to Home the profile is already
+  // loaded, so it never changes again and the check below would leave the panel empty.
+  const [char, setChar] = useState<Character>(() =>
+    profileData?.profile ? profileToCharacter(profileData.profile) : buildEmptyChar(),
+  );
   const [seenProfile, setSeenProfile] = useState(profileData);
   if (profileData !== seenProfile) {
     setSeenProfile(profileData);
