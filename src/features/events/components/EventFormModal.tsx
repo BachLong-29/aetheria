@@ -177,7 +177,7 @@ export function EventFormModal({ open, onClose, event }: Props) {
   const categoryOptions = categories.map((c) => ({ value: c.id, label: c.name }));
 
   return (
-    <Modal open={open} onClose={onClose} maxWidth="480px" scrollable>
+    <Modal open={open} onClose={onClose} maxWidth="480px" scrollable bottomSheet>
       <ModalHead
         tag={t('page.eyebrow')}
         title={`📅 ${isEdit ? t('form.titleEdit') : t('form.titleNew')}`}
