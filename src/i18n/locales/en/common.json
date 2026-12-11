@@ -1464,6 +1464,7 @@
   },
   "planWeek": {
     "title": "Plan your week",
+    "planThisWeek": "Plan this week",
     "planned": "Planned",
     "prevWeek": "Prev week",
     "nextWeek": "Next week",
@@ -1502,6 +1503,9 @@
       "cancel": "Cancel",
       "multiWarn": "This habit has several sessions that day; moving one moves the whole day to this time.",
       "failed": "Could not move it. Try again.",
+      "findOther": "Find another habit...",
+      "inactive": "Inactive",
+      "editHabit": "Edit habit schedule",
       "time": "Time"
     },
     "tasks": {

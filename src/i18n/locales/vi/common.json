@@ -1464,6 +1464,7 @@
   },
   "planWeek": {
     "title": "Lên kế hoạch tuần",
+    "planThisWeek": "Lên kế hoạch tuần này",
     "planned": "Đã lên kế hoạch",
     "prevWeek": "Tuần trước",
     "nextWeek": "Tuần sau",
@@ -1502,6 +1503,9 @@
       "cancel": "Huỷ",
       "multiWarn": "Habit này có nhiều buổi trong ngày; dời một buổi sẽ dời cả ngày sang giờ này.",
       "failed": "Không dời được. Thử lại.",
+      "findOther": "Tìm habit khác...",
+      "inactive": "Đang tắt",
+      "editHabit": "Sửa lịch habit",
       "time": "Giờ"
     },
     "tasks": {

@@ -187,7 +187,7 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <Modal open onClose={onClose} maxWidth="540px" scrollable>
+    <Modal open onClose={onClose} maxWidth="540px" scrollable bottomSheet>
       <ModalHead
         tag="✦"
         title={editing ? tDash('addHabitModal.titleEdit') : tDash('addHabitModal.titleCreate')}

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Icon } from '@/components/common/Icon';
+import { AddHabitModal } from '@/features/dashboard/components/habits/AddHabitModal';
 import { useHabits } from '@/features/dashboard/hooks/useHabits';
 import { useTasks } from '@/features/dashboard/hooks/useTasks';
 import { weekDaysOf } from '@/features/dashboard/components/schedule/week-strip';
@@ -12,9 +13,10 @@ import { cn } from '@/libs/utils';
 import type { Habit } from '@/types/habit';
 
 import { useRescheduleHabitOccurrence } from '../hooks/useRescheduleHabitOccurrence';
-import { collectMovedHabits, habitGrid } from '../utils/week-plan';
+import { collectMovedHabits, habitGrid, habitsOutsideWeek } from '../utils/week-plan';
 import { rowBtn, StepShell } from './StepShell';
 import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { TimePicker } from '@/components/ui/TimePicker';
 
@@ -41,11 +43,14 @@ export function HabitsStep({ weekStart }: { weekStart: string }) {
     time: string;
     sessions: number;
   } | null>(null);
+  const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
 
   // A habit moved for one day shows its new time(s) there: the move takes the whole day over.
   const moved = useMemo(() => collectMovedHabits(tasks, blocks), [tasks, blocks]);
 
   const rows = habitGrid(habits, weekStart);
+  // Habits not in the grid (inactive, or nothing this week), so one can still be found and edited.
+  const others = habitsOutsideWeek(habits, weekStart);
 
   /** The times of one habit on one day, each a button that opens the move dialog. */
   function renderTimes(habit: Habit, cell: { date: string; times: string[] }, compact: boolean) {
@@ -79,6 +84,35 @@ export function HabitsStep({ weekStart }: { weekStart: string }) {
 
   return (
     <StepShell title={t('habits.title')} hint={t('habits.hint')}>
+      {others.length > 0 && (
+        <Select
+          value=""
+          searchable
+          placeholder={t('habits.findOther')}
+          containerClassName="w-full sm:w-[240px]"
+          triggerClassName="h-[34px] px-3 py-1.5 text-[12px]"
+          options={others.map((h) => ({
+            value: h.id,
+            label: (
+              <span className="flex min-w-0 items-center gap-2">
+                <Icon icon={h.icon} className="shrink-0 text-[16px]" />
+                <span className="truncate">{h.name}</span>
+                {!h.active && (
+                  <span className="shrink-0 text-[10px] uppercase text-[var(--text-lo)]">
+                    ⏸ {t('habits.inactive')}
+                  </span>
+                )}
+              </span>
+            ),
+            searchText: h.name,
+          }))}
+          onValueChange={(id) => {
+            const found = others.find((h) => h.id === id);
+            if (found) setEditingHabit(found);
+          }}
+        />
+      )}
+
       {isLoading ? (
         <p className="text-[12px] text-[var(--text-lo)]">…</p>
       ) : rows.length === 0 ? (
@@ -169,6 +203,16 @@ export function HabitsStep({ weekStart }: { weekStart: string }) {
               )}
             </ModalBody>
             <ModalFoot>
+              <Button
+                variant="ghost"
+                className="mr-auto"
+                onClick={() => {
+                  setEditingHabit(editing.habit);
+                  setEditing(null);
+                }}
+              >
+                {t('habits.editHabit')}
+              </Button>
               <Button variant="ghost" onClick={() => setEditing(null)}>
                 {t('habits.cancel')}
               </Button>
@@ -185,6 +229,14 @@ export function HabitsStep({ weekStart }: { weekStart: string }) {
           </>
         )}
       </Modal>
+
+      {editingHabit && (
+        <AddHabitModal
+          editing={editingHabit}
+          onClose={() => setEditingHabit(null)}
+          onSaved={() => setEditingHabit(null)}
+        />
+      )}
     </StepShell>
   );
 }

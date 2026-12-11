@@ -45,6 +45,8 @@ export interface IUserSetting extends Document {
   cashLog: ICashLogSettings;
   /** Uploaded icon images kept for reuse in the icon picker, newest first. */
   iconLibrary: string[];
+  /** Mondays (`YYYY-MM-DD`) of the weeks the user finished the planning tour for, newest first. */
+  plannedWeeks: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -96,6 +98,7 @@ const userSettingSchema = new Schema<IUserSetting>(
     },
     language: { type: String, enum: ['en', 'vi', 'th'] },
     iconLibrary: { type: [String], default: [] },
+    plannedWeeks: { type: [String], default: [] },
     schedule: {
       dailyCapacityMinutes: { type: Number, default: 600, min: 60, max: 1440 },
       minBreakMinutes: { type: Number, default: 15, min: 0, max: 240 },

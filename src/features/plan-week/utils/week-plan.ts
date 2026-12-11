@@ -60,6 +60,19 @@ export function habitGrid(habits: readonly Habit[], weekStart: string): HabitGri
     }));
 }
 
+/**
+ * Habits the grid does not show: inactive ones, and active ones with no session this week. Listed
+ * by name so one can still be found and edited.
+ */
+export function habitsOutsideWeek(habits: readonly Habit[], weekStart: string): Habit[] {
+  const shown = new Set(
+    habitGrid(habits, weekStart)
+      .filter((row) => row.cells.some((cell) => cell.times.length > 0))
+      .map((row) => row.habit.id),
+  );
+  return habits.filter((h) => !shown.has(h.id)).sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export interface BudgetPace {
   /** `limit - spent`; negative once the budget is overspent. */
   remaining: number;
@@ -92,8 +105,6 @@ export function sortBudgets(budgets: readonly Budget[]): Budget[] {
     return b.percentage - a.percentage;
   });
 }
-
-export const weekDoneKey = (weekStart: string): string => `aetheria_week_planned:${weekStart}`;
 
 /** A task that began before the week is listed on the week's first day, not on a day outside it. */
 export const clampToWeek = (day: string, weekFrom: string): string =>

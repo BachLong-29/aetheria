@@ -49,6 +49,8 @@ export interface UserSettingData {
   cashLogTime: string;
   /** Finance category ids; the server fills the defaults until first saved. */
   cashLogCategoryIds: string[];
+  /** Mondays (`YYYY-MM-DD`) of the weeks marked as planned, newest first. */
+  plannedWeeks: string[];
   updatedAt: string;
 }
 

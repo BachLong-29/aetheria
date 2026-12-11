@@ -10,8 +10,8 @@ import {
   stepAfterKey,
   defaultPlanWeek,
   habitGrid,
+  habitsOutsideWeek,
   sortBudgets,
-  weekDoneKey,
   weekMonths,
   weekStartOf,
 } from './week-plan';
@@ -151,12 +151,6 @@ describe('sortBudgets', () => {
   });
 });
 
-describe('weekDoneKey', () => {
-  it('keys the done flag by the week start', () => {
-    expect(weekDoneKey('2026-12-07')).toBe('aetheria_week_planned:2026-12-07');
-  });
-});
-
 describe('clampToWeek', () => {
   it('moves a day before the week to the first day of the week', () => {
     expect(clampToWeek('2026-12-03', '2026-12-07')).toBe('2026-12-07');
@@ -221,5 +215,24 @@ describe('eventsOutsideWeek', () => {
   it('leaves out the rows that only replace one occurrence of a series', () => {
     const result = eventsOutsideWeek([rule('a', 'Raw'), rule('o', 'Raw', 'a')], []);
     expect(result.map((e) => e.id)).toEqual(['a']);
+  });
+});
+
+describe('habitsOutsideWeek', () => {
+  it('lists inactive habits and habits with no session this week, by name', () => {
+    const list = habitsOutsideWeek(
+      [
+        habit({ id: 'on', name: 'On', schedule: [{ days: ['mon'], time: '07:00' }] }),
+        habit({
+          id: 'off',
+          name: 'Zed',
+          active: false,
+          schedule: [{ days: ['mon'], time: '07:00' }],
+        }),
+        habit({ id: 'none', name: 'Abe', schedule: [] }),
+      ],
+      '2026-12-07',
+    );
+    expect(list.map((h) => h.id)).toEqual(['none', 'off']);
   });
 });

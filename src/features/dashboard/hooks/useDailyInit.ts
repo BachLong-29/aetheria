@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react';
 
+import { usePlannedWeeks } from '@/features/plan-week/hooks/useWeekPlanned';
+import { defaultPlanWeek } from '@/features/plan-week/utils/week-plan';
+import { todayISO } from '@/features/tasks/utils/date.utils';
+
 import { MONTHLY_REMINDER_KEY, QUEST_ROLLOVER_KEY, SUNDAY_REMINDER_KEY } from '../constants';
 import type { PenaltyUnfinishedItem } from '../types';
 import { useCreateNotification } from './useNotificationActions';
@@ -39,8 +43,16 @@ export function useDailyInit({ onQuestsRolledOver }: Params) {
     });
   }, []);
 
+  // The Sunday nudge waits for the profile, so a week already planned (maybe on another device)
+  // is not nagged about.
+  const { weeks: plannedWeeks, isLoaded: plannedLoaded } = usePlannedWeeks();
+  const nextWeekPlanned = plannedWeeks.includes(defaultPlanWeek(todayISO()));
+  const sundayFired = useRef(false);
   useEffect(() => {
+    if (!plannedLoaded) return;
     if (new Date().getDay() !== 0) return;
+    if (nextWeekPlanned || sundayFired.current) return;
+    sundayFired.current = true;
     const today = new Date().toDateString();
     if (localStorage.getItem(SUNDAY_REMINDER_KEY) === today) return;
     const endOfDay = new Date();
@@ -55,7 +67,7 @@ export function useDailyInit({ onQuestsRolledOver }: Params) {
       },
       { onSuccess: () => localStorage.setItem(SUNDAY_REMINDER_KEY, today) },
     );
-  }, []);
+  }, [plannedLoaded, nextWeekPlanned]);
 
   useEffect(() => {
     const now = new Date();

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Icon } from '@/components/common/Icon';
+import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { dayLabel } from '@/features/dashboard/components/schedule/week-strip';
 import { EventFormModal } from '@/features/events/components/EventFormModal';
@@ -34,9 +35,6 @@ export function EventsStep({ from, to }: { from: string; to: string }) {
   return (
     <StepShell title={t('events.title')} hint={t('events.hint')}>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={rowBtn} onClick={() => setForm({ event: null })}>
-          + {t('events.add')}
-        </button>
         {others.length > 0 && (
           <Select
             value=""
@@ -67,6 +65,14 @@ export function EventsStep({ from, to }: { from: string; to: string }) {
             }}
           />
         )}
+        <Button
+          variant="primary"
+          size="sm"
+          className="ml-auto"
+          onClick={() => setForm({ event: null })}
+        >
+          + {t('events.add')}
+        </Button>
       </div>
 
       {isLoading ? (

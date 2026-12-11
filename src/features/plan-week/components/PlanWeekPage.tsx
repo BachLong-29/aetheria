@@ -8,7 +8,7 @@ import { toLocalDate } from '@/features/tasks/utils/date.utils';
 import { cn } from '@/libs/utils';
 
 import { useWeekPlanned } from '../hooks/useWeekPlanned';
-import { defaultPlanWeek, stepAfterKey } from '../utils/week-plan';
+import { defaultPlanWeek, stepAfterKey, weekStartOf } from '../utils/week-plan';
 import { BudgetStep } from './BudgetStep';
 import { EventsStep } from './EventsStep';
 import { HabitsStep } from './HabitsStep';
@@ -19,10 +19,12 @@ import { TasksStep } from './TasksStep';
 
 const STEPS = ['events', 'habits', 'tasks', 'quests', 'budget', 'overview'] as const;
 
-export function PlanWeekPage() {
+export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
   const t = useTranslations('planWeek');
   const today = toLocalDate(new Date());
-  const [weekStart, setWeekStart] = useState(() => defaultPlanWeek(today));
+  const [weekStart, setWeekStart] = useState(() =>
+    initialWeek ? weekStartOf(initialWeek) : defaultPlanWeek(today),
+  );
   const [step, setStep] = useState(0);
   const [planned, setPlanned] = useWeekPlanned(weekStart);
 

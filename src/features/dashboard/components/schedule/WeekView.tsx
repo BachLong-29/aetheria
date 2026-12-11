@@ -17,6 +17,8 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 import { Icon } from '@/components/common/Icon';
+import { usePlannedWeeks } from '@/features/plan-week/hooks/useWeekPlanned';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
 
 import { HABIT_COLORS } from '../../constants';
@@ -158,6 +160,8 @@ export function WeekView({
   const [plannerTask, setPlannerTask] = useState<PlannerTask | null>(null);
   const tDash = useTranslations('dashboard');
   const tCommon = useTranslations('common');
+  const tPlan = useTranslations('planWeek');
+  const { weeks: plannedWeeks, isLoaded: plannedLoaded } = usePlannedWeeks();
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
@@ -385,6 +389,14 @@ export function WeekView({
         >
           <Icon icon="ArrowRight" className="text-[14px]" />
         </button>
+        {plannedLoaded &&
+          (plannedWeeks.includes(weekStart) ? (
+            <span className={planBadge}>✓ {tPlan('planned')}</span>
+          ) : (
+            <Link href={`/plan-week?week=${weekStart}`} className={planBadge}>
+              {tPlan('planThisWeek')}
+            </Link>
+          ))}
       </div>
 
       {/* 7-column grid */}
@@ -889,6 +901,7 @@ const navRow =
   'flex items-center gap-2 px-3 py-2 shrink-0 border-b border-[var(--border)] justify-between';
 const navBtn =
   'w-7 h-7 flex items-center justify-center rounded border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-mid)] text-[16px] cursor-pointer hover:border-[var(--gold)] hover:text-[var(--gold)] transition-all shrink-0';
+const planBadge = 'ml-2 text-[11px] text-[var(--gold)] hover:underline';
 const navLabel = 'text-[11px] font-semibold text-[var(--text-hi)]';
 const loadingMsg = 'text-[11px] text-[var(--text-lo)] col-span-7 text-center py-8';
 

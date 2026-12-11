@@ -102,6 +102,7 @@ async function serializeSetting(s: IUserSetting): Promise<UserSettingData> {
     dailyCapacityMinutes: s.schedule?.dailyCapacityMinutes ?? 600,
     cashLogEnabled: s.cashLog?.enabled ?? true,
     cashLogTime: s.cashLog?.time ?? '22:00',
+    plannedWeeks: s.plannedWeeks ?? [],
     cashLogCategoryIds: (
       await (async () => {
         const categories = await FinanceCategoryModel.find({ userId: s.userId, type: 'expense' })
