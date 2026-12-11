@@ -11,6 +11,7 @@ import { QUEST_ICONS, XP_MAP } from '../../constants';
 import { useCreateQuest } from '../../hooks/useCreateQuest';
 import type { Difficulty, Quest, QuestType } from '../../types';
 import { parseLocalDate, todayISO, toLocalDate } from '@/features/tasks/utils/date.utils';
+import { TimePicker } from '@/components/ui/TimePicker';
 
 interface AddQuestModalProps {
   onAdd: (quest: Quest) => void;
@@ -99,13 +100,7 @@ export function AddQuestModal({ onAdd, onClose }: AddQuestModalProps) {
         </div>
         <div className="modal-field">
           <div className="modal-label">{t('addQuest.fields.dueTime')}</div>
-          <Input
-            className="modal-input"
-            type="time"
-            value={dueTime}
-            onChange={(e) => setDueTime(e.target.value)}
-            disabled={isPending}
-          />
+          <TimePicker value={dueTime} onChange={setDueTime} disabled={isPending} clearable />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <Select

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/Button';
 import { Modal, ModalHead, ModalBody, ModalFoot } from '@/components/ui/Modal';
+import { Select } from '@/components/ui/Select';
 import { cn } from '@/libs/utils';
 import { MAX_TRANSACTION_PRESETS } from '@/types/finance';
 import type { TransactionPreset, TransactionType } from '@/types';
@@ -183,30 +184,19 @@ function PresetFormModal({ open, onClose, preset }: FormProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('presets.wallet')}>
-            <select
-              className={input}
+            <Select
               value={wallet?.id ?? ''}
-              onChange={(e) => setWalletId(e.target.value)}
-            >
-              {wallets.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={setWalletId}
+              options={wallets.map((w) => ({ value: w.id, label: w.name }))}
+            />
           </Field>
           <Field label={t('presets.category')}>
-            <select
-              className={input}
+            <Select
               value={category?.id ?? ''}
-              onChange={(e) => setCategoryId(e.target.value)}
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={setCategoryId}
+              searchable
+              options={categories.map((c) => ({ value: c.id, label: c.name }))}
+            />
           </Field>
         </div>
 

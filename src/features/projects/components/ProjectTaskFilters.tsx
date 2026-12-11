@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from '@/components/ui/Select';
 import type { Category } from '@/types';
 
 interface Props {
@@ -25,18 +26,17 @@ export function ProjectTaskFilters({ search, onSearch, tag, onTag, categories }:
       </div>
 
       {categories.length > 0 && (
-        <select
+        <Select
           value={tag}
-          onChange={(e) => onTag(e.target.value)}
-          className="bg-[var(--panel2)] border border-[var(--border)] rounded-[var(--r-sm)] px-2 py-1.5 text-[11px] text-[var(--text-mid)] outline-none w-full sm:w-auto"
-        >
-          <option value="all">All tags</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+          onValueChange={onTag}
+          searchable
+          containerClassName="w-full sm:w-[180px]"
+          triggerClassName="h-[34px] px-2 py-1.5 text-[11px]"
+          options={[
+            { value: 'all', label: 'All tags' },
+            ...categories.map((c) => ({ value: c.id, label: c.name })),
+          ]}
+        />
       )}
     </div>
   );

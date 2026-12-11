@@ -20,6 +20,7 @@ import type { HabitDay } from '@/types/habit';
 
 import { DAY_ORDER, DEFAULT_EVENT_ICON } from '../constants';
 import { useCreateEvent, useUpdateEvent } from '../hooks/useEvents';
+import { TimePicker } from '@/components/ui/TimePicker';
 
 /** `startDate` travels as a plain "YYYY-MM-DD" string, so convert at the edges. */
 function toDateString(d: Date): string {
@@ -70,6 +71,7 @@ export function EventFormModal({ open, onClose, event }: Props) {
   const [dayOfMonth, setDayOfMonth] = useState('1');
   const [interval, setIntervalValue] = useState('1');
   const [busy, setBusy] = useState(true);
+  const [paused, setPaused] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -96,6 +98,7 @@ export function EventFormModal({ open, onClose, event }: Props) {
       setDayOfMonth(String(event?.recurrence?.dayOfMonth ?? 1));
       setIntervalValue(String(event?.recurrence?.interval ?? 1));
       setBusy(event?.busy ?? true);
+      setPaused(event?.paused ?? false);
       setErrors({});
       setSaveFailed(false);
     }
@@ -158,6 +161,7 @@ export function EventFormModal({ open, onClose, event }: Props) {
           duration: allDay ? null : Number(duration),
           endDate: recurrence && endDate ? endDate : null,
           recurrence: recurrence ?? null,
+          paused,
         });
       } else {
         await createEvent.mutateAsync({
@@ -293,11 +297,10 @@ export function EventFormModal({ open, onClose, event }: Props) {
         {!allDay && (
           <Field label={t('form.time')} error={errors.time}>
             <div className="grid grid-cols-2 gap-3">
-              <Input
-                type="time"
+              <TimePicker
                 value={startTime}
-                onChange={(e) => {
-                  setStartTime(e.target.value);
+                onChange={(v) => {
+                  setStartTime(v);
                   clearError('time');
                 }}
                 disabled={saving}
@@ -401,6 +404,15 @@ export function EventFormModal({ open, onClose, event }: Props) {
           {t('form.busy')}
         </Switch>
         <p className="-mt-2 text-[10px] text-[var(--text-lo)]">{t('form.busyHint')}</p>
+
+        {isEdit && (
+          <>
+            <Switch checked={!paused} onChange={(on) => setPaused(!on)} disabled={saving}>
+              {t('form.onCalendar')}
+            </Switch>
+            <p className="-mt-2 text-[10px] text-[var(--text-lo)]">{t('form.onCalendarHint')}</p>
+          </>
+        )}
 
         {saveFailed && (
           <p role="alert" className="text-[11px] text-[var(--rose)]">

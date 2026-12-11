@@ -7,6 +7,7 @@ import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 
 import type { UITask } from '../../data/mock';
 import { Icon } from '@/components/common/Icon';
+import { TimePicker } from '@/components/ui/TimePicker';
 
 // ─── Slot presets ──────────────────────────────────────────────────────────────
 
@@ -145,19 +146,14 @@ export function RescheduleHabitModal({
             <div className="text-[8px] tracking-[0.12em] text-[var(--text-lo)] font-bold font-[var(--font-title)] uppercase mb-1.5">
               Custom time (optional)
             </div>
-            <input
-              type="time"
+            <TimePicker
               value={customTime}
-              onChange={(e) => {
-                setCustomTime(e.target.value);
-                setUseCustom(!!e.target.value);
+              clearable
+              onChange={(v) => {
+                setCustomTime(v);
+                setUseCustom(!!v);
               }}
-              className={cn(
-                'w-full px-3 py-2 bg-[var(--panel2)] border rounded-[var(--r-sm)] text-[11px] text-[var(--text-hi)] transition-colors outline-none',
-                useCustom
-                  ? 'border-[var(--gold)] ring-1 ring-[oklch(0.74_0.17_85_/_0.2)]'
-                  : 'border-[var(--border)] focus:border-[oklch(0.74_0.17_85_/_0.5)]',
-              )}
+              className={cn(useCustom && '[&>button]:border-[var(--gold)]')}
             />
           </div>
 

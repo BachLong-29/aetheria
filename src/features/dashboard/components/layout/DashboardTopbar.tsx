@@ -191,6 +191,14 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
         {/* ── Desktop nav (1025px+): Streak | Bell | Logout ──────────────── */}
         <div className="hidden min-[1025px]:flex items-center gap-2">
           <div className={streakPill}>{tDash('streakDays', { count: char.streak })}</div>
+          <Link
+            href="/plan-week"
+            className={tabletMenuBtn}
+            aria-label={tNav('planWeek')}
+            title={tNav('planWeek')}
+          >
+            <span className="text-[15px] leading-none text-[var(--gold)]">🗓</span>
+          </Link>
           {/* Creating lives in the floating button now, at every width. A menu
               opened from here hung off the right edge of the window and got
               clipped. */}
@@ -316,6 +324,12 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
                 <span>
                   {tCommon('edit')} {tNav('profile')}
                 </span>
+              </Link>
+              <Link href="/plan-week" className={sheetItem} onClick={closeSheet}>
+                <span className={sheetItemIcon}>
+                  <Icon icon="🗓" />
+                </span>
+                <span>{tNav('planWeek')}</span>
               </Link>
               <Link href="/marketplace" className={sheetItem} onClick={closeSheet}>
                 <span className={sheetItemIcon}>

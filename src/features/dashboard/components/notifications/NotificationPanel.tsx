@@ -15,15 +15,6 @@ import {
   useMarkNotificationRead,
 } from '../../hooks/useNotificationActions';
 
-function getNextMondayStr(): string {
-  const d = new Date();
-  const day = d.getDay();
-  // Sunday → +1 day; any other day → next week's Monday
-  const toMonday = day === 0 ? 1 : 7 - day + 1;
-  d.setDate(d.getDate() + toMonday);
-  return toLocalDate(d);
-}
-
 const CLICKABLE_TYPES = new Set<Notification['type']>([
   'planning',
   'monthly-plan',
@@ -107,10 +98,9 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
     }
 
     if (n.type === 'planning') {
-      const weekStart = getNextMondayStr();
-      setPendingScheduleNav({ tab: 'week', weekStart, year: new Date(weekStart).getFullYear() });
+      // The Sunday reminder opens the planning tour, which picks the week itself.
       onClose();
-      router.push('/dashboard?tab=schedule');
+      router.push('/plan-week');
       return;
     }
 

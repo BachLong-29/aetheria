@@ -50,6 +50,7 @@
     }
   },
   "nav": {
+    "planWeek": "Plan week",
     "home": "Home",
     "dashboard": "Dashboard",
     "profile": "Profile",
@@ -180,6 +181,11 @@
     "modal": {
       "close": "Close"
     },
+    "timePicker": {
+      "title": "Pick a time",
+      "done": "Done",
+      "clear": "Clear"
+    },
     "select": {
       "placeholder": "Select an option",
       "search": "Search…",
@@ -191,6 +197,7 @@
       "noResults": "No results for \"{query}\""
     },
     "datePicker": {
+      "title": "Pick a date",
       "placeholder": "Select date",
       "days": {
         "mon": "M",
@@ -1012,6 +1019,8 @@
       "never": "Never",
       "busy": "Takes up my time",
       "busyHint": "Off keeps it on the calendar without spending the day's capacity.",
+      "onCalendar": "On the calendar",
+      "onCalendarHint": "Off keeps the event in the list but hides it from the calendar.",
       "saveFailed": "Could not save the event. Try again.",
       "create": "Create Event",
       "saveChanges": "Save Changes",
@@ -1451,6 +1460,77 @@
       "notConfigured": "Not set up yet",
       "setUp": "Set up",
       "hint": "Paste this into your SePay webhook settings, with the API key from the wallet."
+    }
+  },
+  "planWeek": {
+    "title": "Plan your week",
+    "planned": "Planned",
+    "prevWeek": "Prev week",
+    "nextWeek": "Next week",
+    "back": "Back",
+    "next": "Next",
+    "markDone": "Mark week planned",
+    "markUndone": "Mark as not planned",
+    "steps": {
+      "events": "Events",
+      "habits": "Habits",
+      "tasks": "Tasks",
+      "quests": "Quests",
+      "budget": "Budget",
+      "overview": "Overview"
+    },
+    "events": {
+      "title": "Events this week",
+      "hint": "Is anything missing, or on the wrong day? Move, skip or edit it here.",
+      "add": "Add event",
+      "empty": "No events this week.",
+      "allDay": "All day",
+      "moveSkip": "Move / skip",
+      "edit": "Edit",
+      "findOther": "Find another event…",
+      "paused": "paused"
+    },
+    "habits": {
+      "title": "Habits by weekday",
+      "hint": "Some habits change with the weekday. Check each day; tap a time to move that one session.",
+      "empty": "No active habits.",
+      "habit": "Habit",
+      "moveHint": "Move this session",
+      "movedHint": "Already moved for this day",
+      "moveTitle": "Move {name} on {date} to",
+      "save": "Save",
+      "cancel": "Cancel",
+      "multiWarn": "This habit has several sessions that day; moving one moves the whole day to this time.",
+      "failed": "Could not move it. Try again.",
+      "time": "Time"
+    },
+    "tasks": {
+      "title": "Tasks this week",
+      "hint": "Give every task a day, and fix the ones that slipped.",
+      "empty": "No tasks scheduled this week.",
+      "edit": "Edit"
+    },
+    "quests": {
+      "title": "Quests due this week",
+      "hint": "Change the due date of a quest if it belongs on another day.",
+      "empty": "No quests due this week.",
+      "dueDate": "Due date"
+    },
+    "budget": {
+      "title": "Budget status",
+      "hint": "Where this month's budget stands before the week starts.",
+      "empty": "No budget set for this month.",
+      "overall": "Overall",
+      "over": "Over budget by {amount}",
+      "left": "{amount} left · {days} days · about {perDay} a day",
+      "leftOnly": "{amount} left",
+      "uncategorized": "{count, plural, =1 {# transaction} other {# transactions}} without a category",
+      "categorize": "Set category"
+    },
+    "overview": {
+      "title": "Your week at a glance",
+      "hint": "Everything planned for each day. Look for empty or overloaded days.",
+      "free": "Nothing planned"
     }
   }
 }

@@ -50,6 +50,7 @@
     }
   },
   "nav": {
+    "planWeek": "Lên kế hoạch tuần",
     "home": "Trang chủ",
     "dashboard": "Bảng điều khiển",
     "profile": "Hồ sơ",
@@ -180,6 +181,11 @@
     "modal": {
       "close": "Đóng"
     },
+    "timePicker": {
+      "title": "Chọn giờ",
+      "done": "Xong",
+      "clear": "Xoá"
+    },
     "select": {
       "placeholder": "Chọn một tùy chọn",
       "search": "Tìm kiếm…",
@@ -191,6 +197,7 @@
       "noResults": "Không có kết quả cho \"{query}\""
     },
     "datePicker": {
+      "title": "Chọn ngày",
       "placeholder": "Chọn ngày",
       "days": {
         "mon": "T2",
@@ -1012,6 +1019,8 @@
       "never": "Không bao giờ",
       "busy": "Chiếm thời gian của tôi",
       "busyHint": "Tắt để giữ trên lịch mà không tốn công suất của ngày.",
+      "onCalendar": "Hiện trên lịch",
+      "onCalendarHint": "Tắt thì event vẫn nằm trong danh sách nhưng không hiện trên lịch.",
       "saveFailed": "Không lưu được sự kiện. Thử lại nhé.",
       "create": "Tạo sự kiện",
       "saveChanges": "Lưu thay đổi",
@@ -1451,6 +1460,77 @@
       "notConfigured": "Chưa thiết lập",
       "setUp": "Thiết lập",
       "hint": "Dán URL này vào phần webhook của SePay, kèm API key lấy từ ví."
+    }
+  },
+  "planWeek": {
+    "title": "Lên kế hoạch tuần",
+    "planned": "Đã lên kế hoạch",
+    "prevWeek": "Tuần trước",
+    "nextWeek": "Tuần sau",
+    "back": "Quay lại",
+    "next": "Tiếp",
+    "markDone": "Đánh dấu đã lên kế hoạch",
+    "markUndone": "Bỏ đánh dấu",
+    "steps": {
+      "events": "Event",
+      "habits": "Habit",
+      "tasks": "Task",
+      "quests": "Quest",
+      "budget": "Ngân sách",
+      "overview": "Tổng quan"
+    },
+    "events": {
+      "title": "Event trong tuần",
+      "hint": "Có event nào bị thiếu hoặc sai ngày không? Dời, bỏ hoặc sửa ngay tại đây.",
+      "add": "Thêm event",
+      "empty": "Tuần này chưa có event.",
+      "allDay": "Cả ngày",
+      "moveSkip": "Dời / bỏ",
+      "edit": "Sửa",
+      "findOther": "Tìm event khác…",
+      "paused": "tạm dừng"
+    },
+    "habits": {
+      "title": "Habit theo thứ",
+      "hint": "Một số habit đổi theo thứ trong tuần. Xem từng ngày; bấm vào giờ để dời riêng buổi đó.",
+      "empty": "Chưa có habit đang bật.",
+      "habit": "Habit",
+      "moveHint": "Dời buổi này",
+      "movedHint": "Ngày này đã dời",
+      "moveTitle": "Dời {name} ngày {date} sang",
+      "save": "Lưu",
+      "cancel": "Huỷ",
+      "multiWarn": "Habit này có nhiều buổi trong ngày; dời một buổi sẽ dời cả ngày sang giờ này.",
+      "failed": "Không dời được. Thử lại.",
+      "time": "Giờ"
+    },
+    "tasks": {
+      "title": "Task trong tuần",
+      "hint": "Cho mỗi task một ngày, và sửa những task bị trượt.",
+      "empty": "Tuần này chưa có task được xếp lịch.",
+      "edit": "Sửa"
+    },
+    "quests": {
+      "title": "Quest đến hạn trong tuần",
+      "hint": "Đổi hạn của quest nếu nó thuộc về ngày khác.",
+      "empty": "Tuần này không có quest đến hạn.",
+      "dueDate": "Hạn"
+    },
+    "budget": {
+      "title": "Tình trạng ngân sách",
+      "hint": "Ngân sách tháng đang ở đâu trước khi tuần bắt đầu.",
+      "empty": "Tháng này chưa đặt ngân sách.",
+      "overall": "Tổng",
+      "over": "Vượt ngân sách {amount}",
+      "left": "Còn {amount} · {days} ngày · khoảng {perDay} mỗi ngày",
+      "leftOnly": "Còn {amount}",
+      "uncategorized": "{count} giao dịch chưa phân loại",
+      "categorize": "Chọn danh mục"
+    },
+    "overview": {
+      "title": "Cả tuần trong một màn hình",
+      "hint": "Mọi thứ đã xếp cho từng ngày. Tìm ngày trống hoặc quá tải.",
+      "free": "Chưa có gì"
     }
   }
 }

@@ -15,6 +15,13 @@ import { useTranslations } from 'next-intl';
 
 import { cn, matchesQuery } from '@/libs/utils';
 
+import {
+  PICKER_SHEET_PANEL,
+  PickerBackdrop,
+  PickerSheetHeader,
+  usePickerSheet,
+} from './picker-sheet';
+
 export interface SelectOption {
   value: string;
   label: ReactNode;
@@ -86,6 +93,7 @@ export function Select({
   renderOption,
 }: SelectProps) {
   const t = useTranslations('common');
+  const asSheet = usePickerSheet();
   const reactId = useId();
   const selectId = id ?? reactId;
   const listboxId = `${selectId}-listbox`;
@@ -351,88 +359,109 @@ export function Select({
         {open &&
           menuRect &&
           createPortal(
-            <div
-              ref={menuRef}
-              style={{ top: menuRect.top, left: menuRect.left, width: menuRect.width }}
-              className={cn(
-                'fixed z-[1050] flex max-h-60 flex-col rounded-[var(--r-md)]',
-                'border border-[var(--gold)] bg-[var(--bg-2)] p-1 shadow-[var(--sh-3),var(--sh-glow-gold)]',
-                menuClassName,
-              )}
-            >
-              {searchable && (
-                <input
-                  autoFocus
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  onKeyDown={handleSearchKeyDown}
-                  placeholder={searchPlaceholder ?? t('select.search')}
-                  aria-label={searchPlaceholder ?? t('select.search')}
-                  aria-controls={listboxId}
-                  className={cn(
-                    'mb-1 w-full shrink-0 rounded-[var(--r-sm)] border border-[var(--border)]',
-                    'bg-[var(--bg-3)] px-3 py-2 text-[var(--t-3)] text-[var(--text-hi)]',
-                    'placeholder:text-[var(--text-dim)] focus:border-[var(--gold)] focus:outline-none',
-                  )}
-                />
-              )}
-
+            <>
+              {asSheet && <PickerBackdrop onClose={() => setOpen(false)} />}
               <div
-                id={listboxId}
-                role="listbox"
-                aria-labelledby={selectId}
-                className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto"
-              >
-                {visibleOptions.map((option, index) => {
-                  const selected = option.value === currentValue;
-                  const focused = option.value === effectiveFocus;
-
-                  return (
-                    <button
-                      key={option.value}
-                      ref={(node) => {
-                        optionRefs.current[index] = node;
-                      }}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      disabled={option.disabled}
-                      onMouseEnter={() => !option.disabled && setFocusedValue(option.value)}
-                      onClick={() => !option.disabled && setValue(option.value)}
-                      className={cn(
-                        'flex w-full items-center gap-2 rounded-[var(--r-sm)] px-3 py-2 text-left text-[var(--t-3)]',
-                        'transition-colors duration-[150ms] text-[var(--text-md)]',
-                        (focused || selected) && 'bg-[var(--surface-3)]',
-                        focused && 'text-[var(--text-hi)]',
-                        selected && 'text-[var(--gold)]',
-                        option.disabled && 'cursor-not-allowed opacity-40',
-                        optionClassName,
-                      )}
-                    >
-                      <span className="min-w-0 flex-1 truncate">
-                        {renderOption ? renderOption(option, { selected, focused }) : option.label}
-                      </span>
-
-                      {selected && (
-                        <svg
-                          viewBox="0 0 16 16"
-                          className="h-3.5 w-3.5 shrink-0 fill-none stroke-current stroke-[1.8]"
-                          aria-hidden="true"
-                        >
-                          <path d="m3 8 3 3 7-7" />
-                        </svg>
-                      )}
-                    </button>
-                  );
-                })}
-
-                {visibleOptions.length === 0 && (
-                  <p className="px-3 py-2 text-[var(--t-3)] text-[var(--text-dim)]">
-                    {t('select.noResults')}
-                  </p>
+                ref={menuRef}
+                style={
+                  asSheet
+                    ? undefined
+                    : { top: menuRect.top, left: menuRect.left, width: menuRect.width }
+                }
+                className={cn(
+                  asSheet
+                    ? cn(PICKER_SHEET_PANEL, searchable && 'h-[70dvh]')
+                    : cn(
+                        'fixed z-[1050] flex max-h-60 flex-col rounded-[var(--r-md)] p-1',
+                        'border border-[var(--gold)] bg-[var(--bg-2)] shadow-[var(--sh-3),var(--sh-glow-gold)]',
+                      ),
+                  menuClassName,
                 )}
+              >
+                {asSheet && (
+                  <PickerSheetHeader
+                    title={label ?? placeholder ?? t('select.placeholder')}
+                    onClose={() => setOpen(false)}
+                  />
+                )}
+
+                {searchable && (
+                  <input
+                    autoFocus={!asSheet}
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    onKeyDown={handleSearchKeyDown}
+                    placeholder={searchPlaceholder ?? t('select.search')}
+                    aria-label={searchPlaceholder ?? t('select.search')}
+                    aria-controls={listboxId}
+                    className={cn(
+                      'mb-1 w-full shrink-0 rounded-[var(--r-sm)] border border-[var(--border)]',
+                      'bg-[var(--bg-3)] px-3 py-2 text-[var(--t-3)] text-[var(--text-hi)]',
+                      'placeholder:text-[var(--text-dim)] focus:border-[var(--gold)] focus:outline-none',
+                    )}
+                  />
+                )}
+
+                <div
+                  id={listboxId}
+                  role="listbox"
+                  aria-labelledby={selectId}
+                  className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto"
+                >
+                  {visibleOptions.map((option, index) => {
+                    const selected = option.value === currentValue;
+                    const focused = option.value === effectiveFocus;
+
+                    return (
+                      <button
+                        key={option.value}
+                        ref={(node) => {
+                          optionRefs.current[index] = node;
+                        }}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        disabled={option.disabled}
+                        onMouseEnter={() => !option.disabled && setFocusedValue(option.value)}
+                        onClick={() => !option.disabled && setValue(option.value)}
+                        className={cn(
+                          'flex w-full items-center gap-2 rounded-[var(--r-sm)] px-3 text-left text-[var(--t-3)]',
+                          asSheet ? 'py-3' : 'py-2',
+                          'transition-colors duration-[150ms] text-[var(--text-md)]',
+                          (focused || selected) && 'bg-[var(--surface-3)]',
+                          focused && 'text-[var(--text-hi)]',
+                          selected && 'text-[var(--gold)]',
+                          option.disabled && 'cursor-not-allowed opacity-40',
+                          optionClassName,
+                        )}
+                      >
+                        <span className="min-w-0 flex-1 truncate">
+                          {renderOption
+                            ? renderOption(option, { selected, focused })
+                            : option.label}
+                        </span>
+
+                        {selected && (
+                          <svg
+                            viewBox="0 0 16 16"
+                            className="h-3.5 w-3.5 shrink-0 fill-none stroke-current stroke-[1.8]"
+                            aria-hidden="true"
+                          >
+                            <path d="m3 8 3 3 7-7" />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+
+                  {visibleOptions.length === 0 && (
+                    <p className="px-3 py-2 text-[var(--t-3)] text-[var(--text-dim)]">
+                      {t('select.noResults')}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>,
+            </>,
             document.body,
           )}
       </div>

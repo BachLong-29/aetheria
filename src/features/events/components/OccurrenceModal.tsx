@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/Button';
 import { DatePicker } from '@/components/ui/DatePicker';
-import { Input } from '@/components/ui/Input';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import type { EventOccurrence } from '@/types';
+import { TimePicker } from '@/components/ui/TimePicker';
 
 /** Occurrence dates travel as plain "YYYY-MM-DD" strings, so convert at the edges. */
 function toDateString(d: Date): string {
@@ -79,12 +79,7 @@ function OccurrenceForm({
           {timed && (
             <div className="flex flex-col gap-1.5">
               <span className={fieldLabel}>{t('time')}</span>
-              <Input
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                disabled={saving}
-              />
+              <TimePicker value={time} onChange={setTime} disabled={saving} />
             </div>
           )}
         </div>

@@ -18,6 +18,7 @@ import { useCreateCategory } from '../../hooks/useCreateCategory';
 import { useCreateHabit } from '../../hooks/useCreateHabit';
 import { useUpdateHabit } from '../../hooks/useUpdateHabit';
 import type { Habit, HabitColor, HabitDay } from '../../types';
+import { TimePicker } from '@/components/ui/TimePicker';
 
 // ─── Local schedule state (adds `id` key for React) ──────────────────────────
 
@@ -249,13 +250,11 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
                 {/* Time input */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span className={timeLabel}>{tDash('addHabitModal.fields.time')}</span>
-                  <input
-                    type="time"
-                    className={cn('modal-input', timeInput)}
+                  <TimePicker
+                    className="w-[140px]"
                     value={entry.time}
-                    onChange={(e) => setEntryTime(entry.id, e.target.value)}
+                    onChange={(v) => setEntryTime(entry.id, v)}
                     disabled={isPending}
-                    required
                   />
                   {!entry.time && (
                     <span style={{ fontSize: 10, color: 'var(--rose)', opacity: 0.85 }}>
@@ -518,7 +517,6 @@ const removeRowBtn =
 
 const timeLabel =
   'text-[9px] tracking-[0.08em] text-[var(--text-lo)] uppercase font-bold font-[var(--font-title)] min-w-[30px]';
-const timeInput = '!w-[120px]';
 
 const addSlotBtn =
   'flex items-center px-3 h-[34px] rounded-[var(--r-sm)] text-[11px] font-[var(--font-body)] border border-dashed border-[var(--border)] text-[var(--text-lo)] cursor-pointer transition-all hover:border-[oklch(0.74_0.17_85_/_0.4)] hover:text-[var(--gold)] w-full';

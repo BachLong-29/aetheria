@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { GoldPanel } from '@/components/common/GoldPanel';
+import { Select } from '@/components/ui/Select';
 import DashboardTopbar from '@/features/dashboard/components/layout/DashboardTopbar';
 import type { Character } from '@/features/dashboard/types';
 import { buildEmptyChar, profileToCharacter } from '@/features/dashboard/utils/character.utils';
@@ -256,13 +257,13 @@ export function RewardManagement() {
 
             <div className="flex items-center gap-1.5 ml-auto">
               {/* Sort */}
-              <select className={select} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={sortBy}
+                onValueChange={setSortBy}
+                containerClassName="w-[150px]"
+                triggerClassName="h-[28px] px-2 py-1 text-[10px]"
+                options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+              />
               <button
                 type="button"
                 className={tbBtn}
@@ -494,8 +495,6 @@ const toolbar =
 const filtersToggleBtn =
   'flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--panel2)] px-2.5 py-1 text-[10px] font-bold text-[var(--text-lo)] transition-all hover:border-[var(--border-hi)] hover:text-[var(--text-hi)] lg:hidden';
 
-const select =
-  'bg-[var(--panel2)] border border-[var(--border)] rounded-[var(--r-sm)] px-2 py-1 text-[10px] text-[var(--text-mid)] outline-none cursor-pointer font-[var(--font-title)] tracking-[0.06em]';
 const tbBtn =
   'w-6 h-6 flex items-center justify-center rounded border border-[var(--border)] text-[10px] text-[var(--text-lo)] hover:text-[var(--text-hi)] hover:border-[var(--border-hi)] transition-all cursor-pointer bg-[var(--panel2)]';
 const tbDivider = 'w-px h-4 bg-[var(--border)] mx-0.5';

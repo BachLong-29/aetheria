@@ -6,6 +6,7 @@ import { cn } from '@/libs/utils';
 import type { ProfileFormData } from '@/types/profile';
 
 import { PrefRow } from './PrefRow';
+import { TimePicker } from '@/components/ui/TimePicker';
 
 interface Props {
   form: ProfileFormData;
@@ -46,11 +47,10 @@ export function CashLogSection({ form, onChange }: Props) {
         </PrefRow>
 
         <PrefRow label="Remind at" hint="Your local time, from the zone below.">
-          <input
-            type="time"
+          <TimePicker
             value={form.cashLogTime}
-            onChange={(e) => onChange('cashLogTime', e.target.value)}
-            className={timeInput}
+            onChange={(v) => onChange('cashLogTime', v)}
+            className="w-[140px]"
             aria-label="Reminder time"
           />
         </PrefRow>

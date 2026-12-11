@@ -21,6 +21,7 @@ import {
 } from '../hooks/useScheduleBlocks';
 import { DayTimeline, type TimelineSegment } from './DayTimeline';
 import { Icon } from '@/components/common/Icon';
+import { TimePicker } from '@/components/ui/TimePicker';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -381,12 +382,7 @@ export function SessionPlanner({ open, task, onClose }: SessionPlannerProps) {
                     />
                   </Field>
                   <Field label={t('sessionPlanner.fields.time')}>
-                    <input
-                      type="time"
-                      value={eTime}
-                      onChange={(e) => setETime(e.target.value)}
-                      className={inputCls}
-                    />
+                    <TimePicker value={eTime} onChange={setETime} />
                   </Field>
                   <Field label={t('sessionPlanner.fields.minutes')}>
                     <input
@@ -498,12 +494,7 @@ export function SessionPlanner({ open, task, onClose }: SessionPlannerProps) {
               />
             </Field>
             <Field label={t('sessionPlanner.fields.time')}>
-              <input
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className={inputCls}
-              />
+              <TimePicker value={time} onChange={setTime} />
             </Field>
             <Field label={t('sessionPlanner.fields.minutes')}>
               <input

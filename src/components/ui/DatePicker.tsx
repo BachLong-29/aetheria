@@ -2,6 +2,13 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+
+import {
+  PICKER_SHEET_PANEL,
+  PickerBackdrop,
+  PickerSheetHeader,
+  usePickerSheet,
+} from './picker-sheet';
 import { useTranslations } from 'next-intl';
 
 import { Icon } from '@/components/common/Icon';
@@ -62,6 +69,7 @@ export function DatePicker({
   maxDate,
 }: DatePickerProps) {
   const t = useTranslations('common');
+  const asSheet = usePickerSheet();
   const today = new Date();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -240,91 +248,106 @@ export function DatePicker({
       {open &&
         panelPos &&
         createPortal(
-          <div
-            ref={panelRef}
-            className="fixed z-[1050] w-[280px] p-4 rounded-[var(--r-md)]"
-            style={{
-              top: panelPos.top,
-              left: panelPos.left,
-              background: 'var(--bg-2)',
-              border: '1px solid var(--gold)',
-              boxShadow: 'var(--sh-3), var(--sh-glow-gold)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <button
-                type="button"
-                onClick={prevMonth}
-                className="w-6 h-6 flex items-center justify-center rounded-[var(--r-sm)] bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-md)] text-[10px] hover:text-[var(--gold)] hover:border-[var(--gold)]"
-              >
-                <Icon icon="ArrowLeft" className="text-[14px]" />
-              </button>
-              <span className="[font-family:var(--f-title)] text-[15px] tracking-[0.08em] text-[var(--text-hi)]">
-                {months[viewMonth]} {viewYear}
-              </span>
-              <button
-                type="button"
-                onClick={nextMonth}
-                className="w-6 h-6 flex items-center justify-center rounded-[var(--r-sm)] bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-md)] text-[10px] hover:text-[var(--gold)] hover:border-[var(--gold)]"
-              >
-                <Icon icon="ArrowRight" className="text-[14px]" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-7 gap-0.5">
-              {days.map((d, i) => (
-                <span
-                  key={`dow-${i}`}
-                  className="aspect-square flex items-center justify-center [font-family:var(--f-title)] text-[9px] tracking-[0.1em] text-[var(--text-dim)]"
-                >
-                  {d}
-                </span>
-              ))}
-
-              {cells.map((cell, i) => {
-                if (!cell.date) return <span key={i} />;
-                const isToday = isSameDay(cell.date, today);
-                const isSelected = value ? isSameDay(cell.date, value) : false;
-                const outOfRange = isOutOfRange(cell.date);
-                const d = cell.date;
-
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    disabled={outOfRange}
-                    onClick={() => !cell.muted && selectDate(d)}
-                    className={cn(
-                      'aspect-square flex items-center justify-center rounded-[var(--r-sm)] text-[13px]',
-                      'transition-all duration-150 relative',
-                      (cell.muted || outOfRange) && 'text-[var(--text-dim)] opacity-50',
-                      outOfRange && 'cursor-not-allowed',
-                      !cell.muted &&
-                        !outOfRange &&
-                        !isSelected &&
-                        'text-[var(--text-md)] hover:bg-[var(--surface-3)] hover:text-[var(--text-hi)]',
-                      isToday && !isSelected && 'text-[var(--gold)] font-bold',
-                      isSelected &&
-                        'font-bold text-[var(--on-gold-fill)] shadow-[var(--sh-glow-gold)]',
-                    )}
-                    style={
-                      isSelected
-                        ? {
-                            background:
-                              'linear-gradient(135deg, var(--gold-fill-2), var(--gold-fill))',
-                          }
-                        : undefined
+          <>
+            {asSheet && <PickerBackdrop onClose={() => setOpen(false)} />}
+            <div
+              ref={panelRef}
+              className={
+                asSheet ? PICKER_SHEET_PANEL : 'fixed z-[1050] w-[280px] p-4 rounded-[var(--r-md)]'
+              }
+              style={
+                asSheet
+                  ? undefined
+                  : {
+                      top: panelPos.top,
+                      left: panelPos.left,
+                      background: 'var(--bg-2)',
+                      border: '1px solid var(--gold)',
+                      boxShadow: 'var(--sh-3), var(--sh-glow-gold)',
                     }
+              }
+            >
+              {asSheet && (
+                <PickerSheetHeader
+                  title={label ?? placeholder ?? t('datePicker.title')}
+                  onClose={() => setOpen(false)}
+                />
+              )}
+              <div className="flex items-center justify-between mb-3">
+                <button
+                  type="button"
+                  onClick={prevMonth}
+                  className="w-6 h-6 flex items-center justify-center rounded-[var(--r-sm)] bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-md)] text-[10px] hover:text-[var(--gold)] hover:border-[var(--gold)]"
+                >
+                  <Icon icon="ArrowLeft" className="text-[14px]" />
+                </button>
+                <span className="[font-family:var(--f-title)] text-[15px] tracking-[0.08em] text-[var(--text-hi)]">
+                  {months[viewMonth]} {viewYear}
+                </span>
+                <button
+                  type="button"
+                  onClick={nextMonth}
+                  className="w-6 h-6 flex items-center justify-center rounded-[var(--r-sm)] bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-md)] text-[10px] hover:text-[var(--gold)] hover:border-[var(--gold)]"
+                >
+                  <Icon icon="ArrowRight" className="text-[14px]" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-7 gap-0.5">
+                {days.map((d, i) => (
+                  <span
+                    key={`dow-${i}`}
+                    className="aspect-square flex items-center justify-center [font-family:var(--f-title)] text-[9px] tracking-[0.1em] text-[var(--text-dim)]"
                   >
-                    {d.getDate()}
-                    {isToday && !isSelected && (
-                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[var(--gold)] shadow-[0_0_6px_var(--gold-glow)]" />
-                    )}
-                  </button>
-                );
-              })}
+                    {d}
+                  </span>
+                ))}
+
+                {cells.map((cell, i) => {
+                  if (!cell.date) return <span key={i} />;
+                  const isToday = isSameDay(cell.date, today);
+                  const isSelected = value ? isSameDay(cell.date, value) : false;
+                  const outOfRange = isOutOfRange(cell.date);
+                  const d = cell.date;
+
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      disabled={outOfRange}
+                      onClick={() => !cell.muted && selectDate(d)}
+                      className={cn(
+                        'aspect-square flex items-center justify-center rounded-[var(--r-sm)] text-[13px]',
+                        'transition-all duration-150 relative',
+                        (cell.muted || outOfRange) && 'text-[var(--text-dim)] opacity-50',
+                        outOfRange && 'cursor-not-allowed',
+                        !cell.muted &&
+                          !outOfRange &&
+                          !isSelected &&
+                          'text-[var(--text-md)] hover:bg-[var(--surface-3)] hover:text-[var(--text-hi)]',
+                        isToday && !isSelected && 'text-[var(--gold)] font-bold',
+                        isSelected &&
+                          'font-bold text-[var(--on-gold-fill)] shadow-[var(--sh-glow-gold)]',
+                      )}
+                      style={
+                        isSelected
+                          ? {
+                              background:
+                                'linear-gradient(135deg, var(--gold-fill-2), var(--gold-fill))',
+                            }
+                          : undefined
+                      }
+                    >
+                      {d.getDate()}
+                      {isToday && !isSelected && (
+                        <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[var(--gold)] shadow-[0_0_6px_var(--gold-glow)]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>,
+          </>,
           document.body,
         )}
     </div>
