@@ -122,8 +122,10 @@ export function collectMovedHabits(
   const moved = new Map<string, string[]>();
   for (const task of tasks) {
     if (!task.habitRef || !task.startDate) continue;
-    const key = `${task.habitRef}|${task.startDate}`;
-    const block = blocks.find((b) => b.sourceId === task.id && b.date === task.startDate);
+    // The API may send a full timestamp; a day is its first ten characters.
+    const day = task.startDate.slice(0, 10);
+    const key = `${task.habitRef}|${day}`;
+    const block = blocks.find((b) => b.sourceId === task.id && b.date.slice(0, 10) === day);
     moved.set(key, [...(moved.get(key) ?? []), block?.startTime ?? '•']);
   }
   for (const [key, times] of moved) moved.set(key, [...times].sort());

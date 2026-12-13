@@ -162,6 +162,14 @@ describe('clampToWeek', () => {
 });
 
 describe('collectMovedHabits', () => {
+  it('reads a start date the API sends as a full ISO timestamp', () => {
+    const moved = collectMovedHabits(
+      [{ id: 't1', habitRef: 'h1', startDate: '2026-12-08T00:00:00.000Z' }],
+      [{ sourceId: 't1', date: '2026-12-08', startTime: '08:00' }],
+    );
+    expect(moved.get('h1|2026-12-08')).toEqual(['08:00']);
+  });
+
   it('lists the block times of the tasks standing in for a habit, per habit and day', () => {
     const moved = collectMovedHabits(
       [
