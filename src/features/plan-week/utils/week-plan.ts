@@ -111,6 +111,27 @@ export const clampToWeek = (day: string, weekFrom: string): string =>
   day < weekFrom ? weekFrom : day;
 
 /**
+ * The days of `from..to` a task is listed on: each day it has a session on, so a task worked on
+ * over two days shows up on both. A task with no session in the week is listed once, on its
+ * start day (the week's first day if it began earlier).
+ */
+export function taskDaysInWeek(
+  task: { id: string; startDate?: string },
+  blocks: readonly { sourceId: string; date: string }[],
+  from: string,
+  to: string,
+): string[] {
+  const days = new Set(
+    blocks
+      .filter((b) => b.sourceId === task.id)
+      .map((b) => b.date.slice(0, 10))
+      .filter((day) => day >= from && day <= to),
+  );
+  if (days.size === 0 && task.startDate) days.add(clampToWeek(task.startDate.slice(0, 10), from));
+  return [...days].sort();
+}
+
+/**
  * The times a habit was moved to, by `habitId|date`. A task that points back at a habit takes
  * that whole day over, so these replace the habit's own times for the day. A moved day whose
  * block is missing still shows up, as `•`.

@@ -5,6 +5,7 @@ import type { Habit } from '@/types/habit';
 import {
   budgetPace,
   clampToWeek,
+  taskDaysInWeek,
   collectMovedHabits,
   eventsOutsideWeek,
   stepAfterKey,
@@ -242,5 +243,49 @@ describe('habitsOutsideWeek', () => {
       '2026-12-07',
     );
     expect(list.map((h) => h.id)).toEqual(['none', 'off']);
+  });
+});
+
+describe('taskDaysInWeek', () => {
+  const week = { from: '2026-12-14', to: '2026-12-20' };
+
+  it('lists every day of the week the task has a session on', () => {
+    const days = taskDaysInWeek(
+      { id: 't1', startDate: '2026-12-19' },
+      [
+        { sourceId: 't1', date: '2026-12-19' },
+        { sourceId: 't1', date: '2026-12-20' },
+        { sourceId: 't2', date: '2026-12-16' },
+      ],
+      week.from,
+      week.to,
+    );
+    expect(days).toEqual(['2026-12-19', '2026-12-20']);
+  });
+
+  it('ignores sessions outside the week', () => {
+    const days = taskDaysInWeek(
+      { id: 't1', startDate: '2026-12-19' },
+      [{ sourceId: 't1', date: '2026-12-22' }],
+      week.from,
+      week.to,
+    );
+    expect(days).toEqual(['2026-12-19']);
+  });
+
+  it('falls back to the start day when the task has no session', () => {
+    expect(
+      taskDaysInWeek({ id: 't1', startDate: '2026-12-16T00:00:00.000Z' }, [], week.from, week.to),
+    ).toEqual(['2026-12-16']);
+  });
+
+  it('puts a task that began before the week on the first day when it has no session', () => {
+    expect(taskDaysInWeek({ id: 't1', startDate: '2026-12-10' }, [], week.from, week.to)).toEqual([
+      '2026-12-14',
+    ]);
+  });
+
+  it('gives no day to a task with neither a session nor a start date', () => {
+    expect(taskDaysInWeek({ id: 't1' }, [], week.from, week.to)).toEqual([]);
   });
 });

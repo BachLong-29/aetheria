@@ -6,24 +6,30 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/common/Icon';
 import { dayLabel } from '@/features/dashboard/components/schedule/week-strip';
 import { useTasks } from '@/features/dashboard/hooks/useTasks';
+import { useScheduleBlocks } from '@/features/schedule/hooks/useScheduleBlocks';
 import { useUpdateTask } from '@/features/dashboard/hooks/useUpdateTask';
 import { EditTaskModal } from '@/features/tasks/components/shared/EditTaskModal';
 import { taskToUITask } from '@/features/tasks/data/adapters';
 import type { Task } from '@/types';
 
-import { clampToWeek } from '../utils/week-plan';
+import { taskDaysInWeek } from '../utils/week-plan';
 import { DayGroup, groupByDay, rowBtn, StepShell } from './StepShell';
 
 export function TasksStep({ from, to }: { from: string; to: string }) {
   const t = useTranslations('planWeek');
   const { data: tasks = [], isLoading } = useTasks(from, to);
+  const { data: blocks = [] } = useScheduleBlocks({ from, to, sourceType: 'task' });
   const { mutate: updateTask, isPending } = useUpdateTask();
   const [editing, setEditing] = useState<Task | null>(null);
 
   // A task that stands in for one habit occurrence belongs to the habit step.
   const own = tasks.filter((task) => !task.habitRef);
-  // A task that began before the week sits on the week's first day, not on a day outside it.
-  const groups = groupByDay(own, (task) => task.startDate && clampToWeek(task.startDate, from));
+  // A task shows on every day it has a session, so one worked on over two days is on both; with
+  // no session it sits on its start day (the week's first day if it began earlier).
+  const groups = groupByDay(
+    own.flatMap((task) => taskDaysInWeek(task, blocks, from, to).map((day) => ({ day, task }))),
+    (entry) => entry.day,
+  );
 
   return (
     <StepShell title={t('tasks.title')} hint={t('tasks.hint')}>
@@ -32,9 +38,9 @@ export function TasksStep({ from, to }: { from: string; to: string }) {
       ) : groups.length === 0 ? (
         <p className="text-[12px] text-[var(--text-lo)]">{t('tasks.empty')}</p>
       ) : (
-        groups.map(([day, list]) => (
+        groups.map(([day, entries]) => (
           <DayGroup key={day} label={dayLabel(day)}>
-            {list.map((task) => (
+            {entries.map(({ task }) => (
               <div
                 key={task.id}
                 className="flex items-center gap-2 text-[13px] text-[var(--text-hi)]"
