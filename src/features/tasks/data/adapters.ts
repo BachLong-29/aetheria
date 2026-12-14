@@ -125,7 +125,12 @@ const COLOR_TO_CAT: Record<string, TaskCat> = {
 /** What the UI shows a task as worth; the API pays its own amount on completion. */
 export const UI_TASK_XP = 100;
 
-export function taskToUITask(t: Task, taskLog?: TaskLog, blockTime?: string): UITask {
+export function taskToUITask(
+  t: Task,
+  taskLog?: TaskLog,
+  blockTime?: string,
+  blockMinutes?: number,
+): UITask {
   const startOffset = dayOffset(t.startDate);
   const endOffset = t.endDate ? dayOffset(t.endDate) : startOffset;
   const totalDays = Math.max(endOffset - startOffset + 1, 1);
@@ -175,6 +180,7 @@ export function taskToUITask(t: Task, taskLog?: TaskLog, blockTime?: string): UI
     xp: UI_TASK_XP,
     coins: 25,
     est: t.duration ?? 60,
+    slotMinutes: blockMinutes ?? t.duration ?? 0,
     deadline,
     deadlineUrgency: computeUrgency(deadlineStr, t.status === 'done'),
     progress,
@@ -225,6 +231,7 @@ export function questToUITask(q: QuestLike): UITask {
     xp: q.xp,
     coins: q.coins,
     est: 60,
+    slotMinutes: 0,
     deadline: formatDeadline(q.dueDate),
     deadlineUrgency: computeUrgency(q.dueDate, q.done),
     progress: q.done ? 1 : 0,
@@ -313,6 +320,7 @@ export function habitToUITask(h: Habit, log?: HabitLog, cancelled = false, forDa
     xp: 50,
     coins: 12,
     est: h.duration ?? 15,
+    slotMinutes: h.duration ?? 0,
     deadline,
     deadlineUrgency,
     progress: done ? 1 : 0,

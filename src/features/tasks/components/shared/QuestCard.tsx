@@ -5,6 +5,9 @@ import Image from 'next/image';
 
 import { useTranslations } from 'next-intl';
 
+import { useMinuteClock } from '@/hooks/useMinuteClock';
+import { isLateTask } from '../../utils/late';
+
 import { cn } from '@/libs/utils';
 
 import { ProjectBadge } from '@/components/common/ProjectBadge';
@@ -74,6 +77,7 @@ export function QuestCard({
   compact,
 }: QuestCardProps) {
   const t = useTranslations('tasks');
+  const late = isLateTask(task, useMinuteClock());
   const c = catOf(task.cat);
   // An event is not a task: no tick, no detail panel, and it wears its own colour.
   const isEvent = task.source === 'event';
@@ -111,10 +115,11 @@ export function QuestCard({
         task.done && cardDone,
         task.saga && cardSaga,
         task.cancelled && cardCancelled,
+        late && 'late-card',
         isOverlay && 'shadow-[0_8px_32px_oklch(0_0_0_/_0.5)] scale-[1.02] cursor-grabbing',
         'group',
       )}
-      style={plainCard ? tint(catColor) : undefined}
+      style={plainCard ? (late ? lateTint : tint(catColor)) : undefined}
     >
       {/* ── Collapsed main row ────────────────────────────────────────────────── */}
       <div
@@ -139,6 +144,7 @@ export function QuestCard({
               className={cn(
                 'mb-1 truncate text-[11px] leading-none tabular-nums text-[var(--text-mid)]',
                 task.done && 'text-[var(--mint)]',
+                late && 'font-bold text-[var(--rose)]',
               )}
             >
               {timeLine}
@@ -174,6 +180,15 @@ export function QuestCard({
                 )}
               >
                 {task.loggedToday ? '✓' : `${task.totalDays}D`}
+              </span>
+            ) : late ? (
+              <span
+                className={cn(
+                  inlineBadge,
+                  'border-[var(--rose)] bg-[var(--rose)] text-[var(--bg)] !text-[9px] !px-1.5',
+                )}
+              >
+                ⚠ {t('late')}
               </span>
             ) : null}
 
@@ -691,6 +706,12 @@ const tint = (color: string) => ({
   backgroundColor: `color-mix(in oklab, ${color} 12%, transparent)`,
   borderColor: `color-mix(in oklab, ${color} 28%, transparent)`,
 });
+/** A late card drops its quest colour for a danger look: rose fill and edge. The moving gradient
+ *  and the glow are the `late-card` class in globals.css. */
+const lateTint = {
+  backgroundColor: 'color-mix(in oklab, var(--rose) 12%, transparent)',
+  borderColor: 'color-mix(in oklab, var(--rose) 65%, transparent)',
+};
 const cardDone = 'opacity-50';
 const cardSaga = 'border-[oklch(0.74_0.17_85_/_0.35)] bg-[oklch(0.74_0.17_85_/_0.04)]';
 const cardCancelled =

@@ -56,6 +56,11 @@ export interface UITask {
   deferReason?: string;
   /** tagId from the API entity — needed to create replacement tasks */
   tagId?: string;
+  /**
+   * How long the scheduled slot really lasts, 0 when none was set: a session's length, a task's or
+   * habit's duration, 0 for a quest. Unlike `est` it is never padded with a default.
+   */
+  slotMinutes?: number;
   /** HH:MM scheduled time (task with startTime, or habit schedule time) */
   startTime?: string;
   /** Event only — the occurrence belongs to a repeating series */

@@ -285,8 +285,8 @@ export function useScheduleDayTasks({
   const apiMerged = useMemo<UITask[]>(() => {
     const tasks = apiTasks.map((t) => {
       const log = apiTaskLogs.find((l) => l.taskId === t.id);
-      const blockTime = blockMap.get(`${t.id}|${t.startDate}`)?.startTime;
-      return withProject(taskToUITask(t, log, blockTime));
+      const block = blockMap.get(`${t.id}|${t.startDate}`);
+      return withProject(taskToUITask(t, log, block?.startTime, block?.duration));
     });
     const quests = apiQuestsRaw.map((q) => questToUITask(q));
     const habits = apiHabits
@@ -366,8 +366,8 @@ export function useScheduleDayTasks({
             .filter((t) => !taskIdsWithBlock.has(t.id))
             .map((t) => {
               const log = apiTaskLogsForDay.find((l) => l.taskId === t.id);
-              const blockTime = blockMap.get(`${t.id}|${selectedDateStr}`)?.startTime;
-              const ui = taskToUITask(t, log, blockTime);
+              const block = blockMap.get(`${t.id}|${selectedDateStr}`);
+              const ui = taskToUITask(t, log, block?.startTime, block?.duration);
               const done = ui.isMultiDay ? !!log || t.status === 'done' : t.status === 'done';
               return withProject({ ...ui, day: selectedOffset, done });
             });
@@ -380,7 +380,7 @@ export function useScheduleDayTasks({
       const t = apiTasks.find((x) => x.id === b.sourceId);
       if (!t) return [];
       const log = apiTaskLogsForDay.find((l) => l.taskId === t.id);
-      const ui = taskToUITask(t, log, b.startTime);
+      const ui = taskToUITask(t, log, b.startTime, b.duration);
       const done = ui.isMultiDay ? !!log || t.status === 'done' : t.status === 'done';
       return [withProject({ ...ui, day: selectedOffset, startTime: b.startTime, done })];
     });

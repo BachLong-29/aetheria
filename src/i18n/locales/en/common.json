@@ -690,6 +690,7 @@
     }
   },
   "tasks": {
+    "late": "LATE",
     "editModal": {
       "tag": "EDIT QUEST",
       "cancel": "Cancel",

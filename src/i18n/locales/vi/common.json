@@ -690,6 +690,7 @@
     }
   },
   "tasks": {
+    "late": "LỠ",
     "editModal": {
       "tag": "CHỈNH SỬA NHIỆM VỤ",
       "cancel": "Hủy",

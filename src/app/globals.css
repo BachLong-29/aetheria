@@ -906,6 +906,50 @@ body {
   animation: sheet-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+/* A late item: a rose-to-gold gradient sweeps across the card and its glow breathes. The sweep
+   moves the background by whole tile widths, so the loop has no seam. */
+@keyframes late-sweep {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes late-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 8px color-mix(in oklab, var(--rose) 14%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 20px color-mix(in oklab, var(--rose) 34%, transparent);
+  }
+}
+
+.late-card {
+  background-image: linear-gradient(
+    110deg,
+    color-mix(in oklab, var(--rose) 26%, transparent) 0%,
+    color-mix(in oklab, var(--gold) 14%, transparent) 25%,
+    color-mix(in oklab, var(--rose) 26%, transparent) 50%,
+    color-mix(in oklab, var(--gold) 14%, transparent) 75%,
+    color-mix(in oklab, var(--rose) 26%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation:
+    late-sweep 5s linear infinite,
+    late-glow 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .late-card {
+    animation: none;
+  }
+}
+
 /* Side drawer docked to the left edge — slides in from off-screen left. */
 @keyframes drawer-in-left {
   from {
