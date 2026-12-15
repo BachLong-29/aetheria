@@ -15,6 +15,7 @@ import { HabitsStep } from './HabitsStep';
 import { OverviewStep } from './OverviewStep';
 import { QuestsStep } from './QuestsStep';
 import { rowBtn } from './StepShell';
+import { PlanDoneModal } from './PlanDoneModal';
 import { TasksStep } from './TasksStep';
 
 const STEPS = ['events', 'habits', 'tasks', 'quests', 'budget', 'overview'] as const;
@@ -27,6 +28,7 @@ export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
   );
   const [step, setStep] = useState(0);
   const [planned, setPlanned] = useWeekPlanned(weekStart);
+  const [celebrate, setCelebrate] = useState(false);
 
   const days = weekDaysOf(weekStart);
   const from = days[0] ?? weekStart;
@@ -118,7 +120,11 @@ export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
           <button
             type="button"
             className={cn(rowBtn, 'border-[var(--gold)] text-[var(--gold)]')}
-            onClick={() => setPlanned(!planned)}
+            onClick={() => {
+              setPlanned(!planned);
+              // Only marking it planned is worth a fanfare, not undoing it.
+              if (!planned) setCelebrate(true);
+            }}
           >
             {planned ? t('markUndone') : t('markDone')}
           </button>
@@ -132,6 +138,11 @@ export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
           </button>
         )}
       </footer>
+      <PlanDoneModal
+        open={celebrate}
+        range={`${from} → ${to}`}
+        onClose={() => setCelebrate(false)}
+      />
     </div>
   );
 }

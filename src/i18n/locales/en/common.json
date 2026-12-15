@@ -1473,6 +1473,12 @@
     "next": "Next",
     "markDone": "Mark week planned",
     "markUndone": "Mark as not planned",
+    "done": {
+      "title": "Week planned!",
+      "body": "Your week is set. Events, habits and tasks are lined up, so go make it count.",
+      "stay": "Stay here",
+      "home": "Back to home"
+    },
     "steps": {
       "events": "Events",
       "habits": "Habits",

@@ -1473,6 +1473,12 @@
     "next": "Tiếp",
     "markDone": "Đánh dấu đã lên kế hoạch",
     "markUndone": "Bỏ đánh dấu",
+    "done": {
+      "title": "Đã chốt kế hoạch tuần!",
+      "body": "Tuần của bạn đã sẵn sàng. Sự kiện, thói quen và task đã xếp xong, giờ cứ thế mà chiến.",
+      "stay": "Ở lại đây",
+      "home": "Về trang chủ"
+    },
     "steps": {
       "events": "Event",
       "habits": "Habit",
