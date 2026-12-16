@@ -3,6 +3,7 @@ import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestCo
 import { clientEnv } from '@/configs/env';
 import { TOKEN_KEYS, TOKEN_MAX_AGE } from '@/constants/auth';
 import { deleteCookie, getCookie, setCookie } from '@/libs/cookies';
+import { useFocusStore } from '@/stores/focus.store';
 import { useRewardStore } from '@/stores/reward.store';
 import type { ProgressReward } from '@/types';
 
@@ -77,6 +78,7 @@ export function createApiClient(baseURL?: string): AxiosInstance {
         const refreshToken = getRefreshToken();
         if (!refreshToken) {
           clearTokens();
+          useFocusStore.getState().clear();
           window.location.href = '/login';
           return Promise.reject(error);
         }
@@ -95,6 +97,7 @@ export function createApiClient(baseURL?: string): AxiosInstance {
         } catch (refreshError) {
           processQueue(refreshError, null);
           clearTokens();
+          useFocusStore.getState().clear();
           window.location.href = '/login';
           return Promise.reject(refreshError);
         } finally {

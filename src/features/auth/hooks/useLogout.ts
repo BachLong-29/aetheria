@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { AUTH_ROUTES } from '@/constants/auth';
 import { clearTokens } from '@/libs/axios/instance';
+import { useFocusStore } from '@/stores/focus.store';
 
 import { useAuthStore } from '../stores/auth.store';
 
@@ -21,6 +22,7 @@ export function useLogout() {
     clearAuth();
     // Invalidate all cached queries
     queryClient.clear();
+    useFocusStore.getState().clear();
     router.push(AUTH_ROUTES.LOGIN);
   };
 }
