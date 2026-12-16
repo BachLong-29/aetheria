@@ -4,6 +4,10 @@ import type { NextConfig } from 'next';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
+  // Next's floating dev badge covers the bottom navigation on a phone-sized window. Build and
+  // runtime errors still show.
+  devIndicators: false,
+
   images: {
     remotePatterns: [
       {

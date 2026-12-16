@@ -370,7 +370,9 @@ export function Select({
                 }
                 className={cn(
                   asSheet
-                    ? cn(PICKER_SHEET_PANEL, searchable && 'h-[70dvh]')
+                    ? // A searchable sheet is taller: the keyboard it opens with covers its lower
+                      // part, and the filter box and first matches have to stay above it.
+                      cn(PICKER_SHEET_PANEL, searchable && 'h-[90dvh] max-h-[90dvh]')
                     : cn(
                         'fixed z-[1050] flex max-h-60 flex-col rounded-[var(--r-md)] p-1',
                         'border border-[var(--gold)] bg-[var(--bg-2)] shadow-[var(--sh-3),var(--sh-glow-gold)]',
@@ -387,7 +389,7 @@ export function Select({
 
                 {searchable && (
                   <input
-                    autoFocus={!asSheet}
+                    autoFocus
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={handleSearchKeyDown}
