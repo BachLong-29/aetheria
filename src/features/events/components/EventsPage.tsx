@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Icon } from '@/components/common/Icon';
@@ -79,7 +80,14 @@ export function EventsPage() {
   const [editing, setEditing] = useState<EventDTO | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [deleting, setDeleting] = useState<EventDTO | null>(null);
-  const [query, setQuery] = useState('');
+  // `?q=` arrives from a tapped event card: the page opens already searched for it.
+  const linked = useSearchParams().get('q');
+  const [query, setQuery] = useState(linked ?? '');
+  const [seenLinked, setSeenLinked] = useState(linked);
+  if (linked !== seenLinked) {
+    setSeenLinked(linked);
+    if (linked !== null) setQuery(linked);
+  }
 
   const categoryName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
 

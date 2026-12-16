@@ -6,15 +6,18 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { useMinuteClock } from '@/hooks/useMinuteClock';
+import { useRouter } from '@/i18n/navigation';
 import { isLateTask } from '../../utils/late';
 
 import { cn } from '@/libs/utils';
 
 import { ProjectBadge } from '@/components/common/ProjectBadge';
 import { SessionPlanner, type PlannerTask } from '@/features/schedule/components/SessionPlanner';
-import { useTaskBlocks } from '@/features/schedule/hooks/useScheduleBlocks';
+import { useTaskBlocks, useUpdateScheduleBlock } from '@/features/schedule/hooks/useScheduleBlocks';
 
 import { catOf, fmtEst, COLOR_VAR, type UITask } from '../../data/mock';
+import { toLocalDate } from '../../utils/date.utils';
+import { useFocusStore } from '@/stores/focus.store';
 import { qcxBtnGhost, qcxBtnPrimary } from './styles';
 import { Icon } from '@/components/common/Icon';
 import { ImageLightbox } from '@/components/common/ImageLightbox';
@@ -32,7 +35,8 @@ function fmtSessionDate(d: string): string {
 
 function sessionEndTime(start: string, dur: number): string {
   const [h, m] = start.split(':').map(Number);
-  const total = Math.min(23 * 60 + 59, (h ?? 0) * 60 + (m ?? 0) + dur);
+  // A session may run past midnight ("23:03 – 00:03"), so the clock wraps.
+  const total = ((h ?? 0) * 60 + (m ?? 0) + dur) % (24 * 60);
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
@@ -77,6 +81,7 @@ export function QuestCard({
   compact,
 }: QuestCardProps) {
   const t = useTranslations('tasks');
+  const router = useRouter();
   const late = isLateTask(task, useMinuteClock());
   const c = catOf(task.cat);
   // An event is not a task: no tick, no detail panel, and it wears its own colour.
@@ -125,7 +130,12 @@ export function QuestCard({
       <div
         className="flex w-full cursor-pointer items-center gap-3 max-sm:gap-2"
         onClick={
-          isOverlay ? undefined : isEvent ? () => task.recurring && onEdit?.(task) : onExpand
+          isOverlay
+            ? undefined
+            : isEvent
+              ? // An event is managed on its own page: go there, already searched for it.
+                () => router.push(`/manage/events?q=${encodeURIComponent(task.title)}`)
+              : onExpand
         }
       >
         {/* The icon leads the row: it is what the eye scans for. */}
@@ -361,6 +371,44 @@ function ExpandedPanel({
     a.date === b.date ? a.startTime.localeCompare(b.startTime) : a.date.localeCompare(b.date),
   );
 
+  // "Force now" moves today's session to this minute, keeping its length: the one the card shows,
+  // else the first still planned today.
+  const updateBlock = useUpdateScheduleBlock();
+  const todayKey = toLocalDate(new Date());
+  const plannedToday =
+    (task.date ? task.date === todayKey : task.day === 0) && !task.done
+      ? sortedSessions.filter((s) => s.date === todayKey && s.status === 'planned')
+      : [];
+  const todaySession = plannedToday.find((s) => s.startTime === task.startTime) ?? plannedToday[0];
+
+  function forceNow() {
+    if (!todaySession) return;
+    const now = new Date();
+    const startTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    updateBlock.mutate({ id: todaySession.id, startTime });
+  }
+
+  // The app's focus screen: the card hands over what it shows.
+  function openFocus() {
+    const minutes = task.slotMinutes || task.est;
+    useFocusStore.getState().show({
+      id: task.id,
+      sourceId: task.sourceId,
+      source: task.source ?? 'task',
+      title: task.title,
+      icon: task.icon,
+      color: task.color,
+      taskStatus: task.source === 'task' ? task.status : undefined,
+      note: task.desc || undefined,
+      date: task.date ?? toLocalDate(new Date()),
+      startTime: task.startTime,
+      endTime: task.startTime ? sessionEndTime(task.startTime, minutes) : undefined,
+      minutes,
+      isMultiDay: !!task.isMultiDay,
+      done: task.isMultiDay ? !!task.loggedToday : !!task.done,
+    });
+  }
+
   const attachments = task.attachments ?? [];
 
   return (
@@ -566,6 +614,29 @@ function ExpandedPanel({
       {/* Actions */}
       {!task.cancelled && (
         <div className="flex gap-2 flex-wrap">
+          {todaySession && (
+            <button
+              type="button"
+              className={qcxBtnPrimary}
+              disabled={updateBlock.isPending}
+              onClick={(e) => {
+                e.stopPropagation();
+                forceNow();
+              }}
+            >
+              ⚡ {t('questCard.forceNow')}
+            </button>
+          )}
+          <button
+            type="button"
+            className={qcxBtnGhost}
+            onClick={(e) => {
+              e.stopPropagation();
+              openFocus();
+            }}
+          >
+            ◎ {t('questCard.focus')}
+          </button>
           {task.isMultiDay ? (
             <>
               <button

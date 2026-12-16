@@ -8,10 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { cn } from '@/libs/utils';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { TaskDayView } from '@/features/tasks/components/day/TaskDayView';
-import { OccurrenceModal } from '@/features/events/components/OccurrenceModal';
-import { useEventOccurrences, useOverrideEvent } from '@/features/events/hooks/useEvents';
+import { useEventOccurrences } from '@/features/events/hooks/useEvents';
 import { eventToUITask } from '@/features/tasks/data/adapters';
-import type { EventOccurrence } from '@/types';
 import { EditTaskModal } from '@/features/tasks/components/shared/EditTaskModal';
 import { toLocalDate } from '@/features/tasks/utils/date.utils';
 
@@ -81,8 +79,6 @@ export function ScheduleDayViewPanel({
   // ── Events (phone) ─────────────────────────────────────────────────────────
   // They share the slots with tasks, but are not tickable and never count in the day's progress.
   const { data: dayEvents = [] } = useEventOccurrences(date, date, showEvents);
-  const { mutate: overrideEvent } = useOverrideEvent();
-  const [editingEvent, setEditingEvent] = useState<EventOccurrence | null>(null);
   const listTasks = useMemo(
     () => (showEvents ? [...visibleTasks, ...dayEvents.map(eventToUITask)] : visibleTasks),
     [showEvents, visibleTasks, dayEvents],
@@ -94,10 +90,6 @@ export function ScheduleDayViewPanel({
     onFoldChange?.(progressHidden);
     return () => onFoldChange?.(false);
   }, [progressHidden, onFoldChange]);
-  const editFromList = (task: UITask) => {
-    if (task.source !== 'event') return onEdit(task);
-    setEditingEvent(dayEvents.find((e) => e.id === task.id) ?? null);
-  };
 
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
@@ -194,7 +186,7 @@ export function ScheduleDayViewPanel({
           onMoveToSlot={onMoveToSlot}
           onRescheduleHabit={onRescheduleHabit}
           onCompleteTask={onCompleteTask}
-          onEdit={editFromList}
+          onEdit={onEdit}
           onDeleteQuest={setDeletingQuest}
           rescheduleLoading={isRescheduling}
           splitMode="week"
@@ -205,20 +197,6 @@ export function ScheduleDayViewPanel({
           onListScroll={onListScroll}
         />
       </div>
-
-      {/* Move or skip one occurrence of a repeating event without touching the series */}
-      <OccurrenceModal
-        occurrence={editingEvent}
-        onClose={() => setEditingEvent(null)}
-        onMove={(occ, change) => {
-          overrideEvent({ id: occ.eventId, date: occ.date, ...change });
-          setEditingEvent(null);
-        }}
-        onSkip={(occ) => {
-          overrideEvent({ id: occ.eventId, date: occ.date, cancelled: true });
-          setEditingEvent(null);
-        }}
-      />
 
       {/* Quests have no edit path, so removing a mistaken one is the only repair */}
       <Modal open={deletingQuest !== null} onClose={() => setDeletingQuest(null)} maxWidth="360px">
