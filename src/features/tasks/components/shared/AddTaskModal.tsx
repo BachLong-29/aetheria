@@ -107,14 +107,20 @@ export function AddTaskModal({
           />
         </ModalBody>
         <ModalFoot>
-          <div className="flex items-center justify-end gap-3 w-full">
-            <Button variant="ghost" onClick={onClose} disabled={isPending}>
+          <div className="grid w-full grid-cols-2 gap-3">
+            <Button
+              variant="ghost"
+              onClick={onClose}
+              disabled={isPending}
+              className="w-full justify-center"
+            >
               {tCommon('cancel')}
             </Button>
             <Button
               variant="primary"
               onClick={() => formRef.current?.submit()}
               disabled={isPending || !canSave}
+              className="w-full justify-center"
             >
               {isPending ? t('addTaskModal.buttons.saving') : t('addTaskModal.buttons.create')}
             </Button>

@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { ShowMoreButton } from '@/components/ui/ShowMoreButton';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -101,6 +102,19 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
   const [showAddCat, setShowAddCat] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [depQuery, setDepQuery] = useState('');
+  // Create opens with only what a task needs to be saved. A clone arrives with optional fields
+  // filled in, so it starts expanded: nothing is copied out of sight.
+  const [expanded, setExpanded] = useState(
+    () =>
+      !!(
+        defaultValues?.note ||
+        defaultValues?.duration ||
+        defaultValues?.endDate ||
+        defaultValues?.projectId ||
+        defaultValues?.dependencies?.length ||
+        defaultValues?.attachments?.length
+      ),
+  );
 
   // ── Data hooks ───────────────────────────────────────────────────────────────
   const { data: categories = [] } = useCategories();
@@ -149,6 +163,9 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
     startDate && endDate && endDate.getTime() < startDate.getTime()
       ? 'End date must be on or after start date.'
       : '';
+
+  // A date error keeps the section open: it is why the button is off.
+  const showOptional = expanded || !!dateError;
 
   const durationNum = duration ? parseInt(duration, 10) : NaN;
   const durationHint =
@@ -211,35 +228,48 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
   }, [canSave]);
 
   // ─── Render ──────────────────────────────────────────────────────────────────
-  return (
-    <div className="flex flex-col gap-4">
-      {/* ── Icon ──────────────────────────────────────────────────────── */}
+  const identityField = (
+    <>
+      {/* ── Icon + name ───────────────────────────────────────────────── */}
       <div className="flex flex-col gap-1.5">
-        <label className={fieldLabel}>
-          {t('taskForm.labels.icon')} <span className={requiredMark}>*</span>
-        </label>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setShowPicker(true)}
-            aria-haspopup="dialog"
-            className={cn(
-              iconBtn,
-              showPicker && 'border-[var(--gold)] shadow-[0_0_10px_oklch(0.74_0.17_85_/_0.3)]',
-              icon && 'border-[oklch(0.74_0.17_85_/_0.5)]',
-            )}
-            title={t('taskForm.iconPicker.pickEmoji')}
-          >
-            {icon ? (
-              <span className="text-[22px] leading-none">
-                <Icon icon={icon} />
-              </span>
-            ) : (
-              <span className="text-[10px] text-[var(--text-lo)]">
-                {t('taskForm.iconPicker.pick')}
-              </span>
-            )}
-          </button>
+        {/* Bottom-aligned, so the icon sits level with the name box whatever their labels do. */}
+        <div className="flex items-end gap-3">
+          <div className="flex shrink-0 flex-col gap-1.5">
+            <label className={fieldLabel}>
+              {t('taskForm.labels.icon')} <span className={requiredMark}>*</span>
+            </label>
+            <button
+              type="button"
+              onClick={() => setShowPicker(true)}
+              aria-haspopup="dialog"
+              className={cn(
+                iconBtn,
+                showPicker && 'border-[var(--gold)] shadow-[0_0_10px_oklch(0.74_0.17_85_/_0.3)]',
+                icon && 'border-[oklch(0.74_0.17_85_/_0.5)]',
+              )}
+              title={t('taskForm.iconPicker.pickEmoji')}
+            >
+              {icon ? (
+                <span className="text-[22px] leading-none">
+                  <Icon icon={icon} />
+                </span>
+              ) : (
+                <span className="text-[10px] text-[var(--text-lo)]">
+                  {t('taskForm.iconPicker.pick')}
+                </span>
+              )}
+            </button>
+          </div>
+          <Input
+            containerClassName="flex-1"
+            labelClassName="text-[10px] font-bold tracking-[0.12em]"
+            label={t('taskForm.labels.name')}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            placeholder={t('taskForm.placeholders.name')}
+            onKeyDown={(e) => e.key === 'Enter' && canSave && handleSubmit()}
+          />
         </div>
         {isUploadedIcon(icon) && (
           <p className="text-[9px] text-[var(--text-lo)]">
@@ -255,7 +285,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
           />
         )}
       </div>
+    </>
+  );
 
+  const projectField = (
+    <>
       {/* ── Project ───────────────────────────────────────────────────── */}
       {!hideProject && (
         <div className="flex flex-col gap-1.5">
@@ -292,17 +326,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
           )}
         </div>
       )}
+    </>
+  );
 
-      {/* ── Name ──────────────────────────────────────────────────────── */}
-      <Input
-        label={t('taskForm.labels.name')}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        required
-        placeholder={t('taskForm.placeholders.name')}
-        onKeyDown={(e) => e.key === 'Enter' && canSave && handleSubmit()}
-      />
-
+  const statusField = (
+    <>
       {/* ── Status (edit mode only) ────────────────────────────────────── */}
       {mode === 'edit' && (
         <Select
@@ -312,7 +340,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
           options={statusOptions}
         />
       )}
+    </>
+  );
 
+  const dateFields = (
+    <>
       {/* ── Dates ─────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3">
         <DatePicker
@@ -336,7 +368,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
         />
       </div>
       {dateError && <p className="text-[10px] text-[var(--rose)] -mt-2">{dateError}</p>}
+    </>
+  );
 
+  const durationField = (
+    <>
       {/* ── Duration ──────────────────────────────────────────────────── */}
       <div className="flex items-end gap-3">
         <div className="flex-1">
@@ -354,7 +390,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
           <span className="text-[11px] text-[var(--text-lo)] pb-2.5 shrink-0">{durationHint}</span>
         )}
       </div>
+    </>
+  );
 
+  const categoryField = (
+    <>
       {/* ── Category ──────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
@@ -398,7 +438,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
           selectedFirst
         />
       </div>
+    </>
+  );
 
+  const colorField = (
+    <>
       {/* ── Color ─────────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-1.5">
         <span className={fieldLabel}>{t('taskForm.labels.color')}</span>
@@ -420,7 +464,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
           ))}
         </div>
       </div>
+    </>
+  );
 
+  const noteField = (
+    <>
       {/* ── Note ──────────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-1.5">
         <label className={fieldLabel}>
@@ -435,7 +483,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
           className={textareaClass}
         />
       </div>
+    </>
+  );
 
+  const attachmentsField = (
+    <>
       {/* ── Attachments ───────────────────────────────────────────────── */}
       <div className="flex flex-col gap-1.5">
         <label className={fieldLabel}>
@@ -444,7 +496,11 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
         </label>
         <TaskAttachmentsField value={attachments} onChange={setAttachments} />
       </div>
+    </>
+  );
 
+  const dependenciesField = (
+    <>
       {/* ── Dependencies ──────────────────────────────────────────────── */}
       <div className="flex flex-col gap-1.5">
         <label className={fieldLabel}>
@@ -490,6 +546,47 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
           </p>
         )}
       </div>
+    </>
+  );
+
+  if (mode === 'edit') {
+    return (
+      <div className="flex flex-col gap-4">
+        {identityField}
+        {projectField}
+        {statusField}
+        {dateFields}
+        {durationField}
+        {categoryField}
+        {colorField}
+        {noteField}
+        {attachmentsField}
+        {dependenciesField}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {identityField}
+      {categoryField}
+      {/* Hidden rather than unmounted: an upload in progress must survive a collapse. */}
+      <div hidden={!showOptional} className="flex flex-col gap-4">
+        {projectField}
+        {dateFields}
+        {durationField}
+        {colorField}
+        {noteField}
+        {attachmentsField}
+        {dependenciesField}
+      </div>
+      {/* One full-width row that cannot be missed. Once open it stays pinned to the bottom of the
+          scrolling body, so "show less" is never something to go looking for. */}
+      <div className={cn(showOptional && moreTogglePinned)}>
+        <ShowMoreButton expanded={showOptional} onClick={() => setExpanded((v) => !v)}>
+          {showOptional ? t('taskForm.showLess') : t('taskForm.showMore')}
+        </ShowMoreButton>
+      </div>
     </div>
   );
 });
@@ -502,8 +599,12 @@ const requiredMark = 'text-[var(--rose)]';
 const optionalMark =
   'normal-case tracking-normal font-normal text-[var(--text-lo)] ml-1 text-[10px]';
 
+/** `-bottom-5` cancels the modal body's bottom padding; the fill hides the fields passing under. */
+const moreTogglePinned = 'sticky -bottom-5 z-10 bg-[var(--bg-1)] py-3';
+
 const iconBtn = cn(
-  'w-11 h-11 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)]',
+  // As tall as the name box beside it.
+  'w-[42px] h-[42px] shrink-0 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)]',
   'flex items-center justify-center cursor-pointer transition-all duration-150',
   'hover:border-[var(--border-hi)] hover:bg-[var(--bg-3)]',
 );

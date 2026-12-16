@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/libs/utils';
 
 import { type SlotMeta, type UITask } from '../../data/mock';
+import { ShowMoreButton } from '@/components/ui/ShowMoreButton';
 import { QuestCard } from '../shared/QuestCard';
 
 const PAGE_SIZE = 10;
@@ -110,25 +111,16 @@ export function SlotColumn({
           ))}
 
           {/* Show-more / collapse controls */}
-          {hiddenCount > 0 && (
-            <button
-              type="button"
-              className={showMoreBtn}
-              style={{ color: slot.color, borderColor: `${slot.color.replace(')', ' / 0.35)')}` }}
-              onClick={() => setShowAll(true)}
+          {(hiddenCount > 0 || (showAll && tasks.length > PAGE_SIZE)) && (
+            <ShowMoreButton
+              expanded={showAll}
+              onClick={() => setShowAll(!showAll)}
+              className="mt-1.5"
             >
-              {t('slotColumn.showMore', { count: hiddenCount })}
-            </button>
-          )}
-          {showAll && tasks.length > PAGE_SIZE && (
-            <button
-              type="button"
-              className={showMoreBtn}
-              style={{ color: 'var(--text-lo)', borderColor: 'var(--border)' }}
-              onClick={() => setShowAll(false)}
-            >
-              {t('slotColumn.showLess')}
-            </button>
+              {showAll
+                ? t('slotColumn.showLess')
+                : t('slotColumn.showMore', { count: hiddenCount })}
+            </ShowMoreButton>
           )}
         </>
       )}
@@ -295,6 +287,3 @@ const slotHead =
 
 const slotCount =
   'ml-auto text-[8px] font-bold text-[var(--text-lo)] bg-[var(--panel2)] border border-[var(--border)] px-1.5 py-0.5 rounded-full transition-colors';
-
-const showMoreBtn =
-  'w-full mt-1.5 py-1 text-[8px] font-bold font-[var(--font-title)] tracking-[0.08em] border border-dashed rounded-[var(--r-sm)] transition-colors hover:opacity-80 cursor-pointer';
