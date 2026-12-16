@@ -233,6 +233,25 @@
     }
   },
   "dashboard": {
+    "planner": {
+      "tab": "Plan",
+      "title": "Plan ahead",
+      "month": "Month",
+      "week": "Week",
+      "prev": "Previous",
+      "next": "Next",
+      "empty": "Nothing planned",
+      "add": "Add",
+      "addFor": "Add a task for {date}…",
+      "note": "Notes {date}",
+      "noteHint": "Tap to write",
+      "notePlaceholder": "Write a note…"
+    },
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
     "planning": {
       "sundayTitle": "Plan Your Week 📋",
       "sundayBody": "It's Sunday! Take a moment to plan your quests and goals for tomorrow.",
@@ -266,6 +285,7 @@
       "schedule": "Schedule",
       "stats": "Stats",
       "hero": "Hero",
+      "more": "More",
       "guild": "Guild"
     },
     "quests": {
@@ -753,6 +773,8 @@
       "today": "TODAY"
     },
     "questCard": {
+      "focus": "Focus",
+      "forceNow": "Force now",
       "scheduledCount": "Scheduled ({count})",
       "sessionDone": "Done",
       "sessionMissed": "Missed",
@@ -865,6 +887,8 @@
       }
     },
     "taskForm": {
+      "showMore": "Show more",
+      "showLess": "Show less",
       "labels": {
         "icon": "Icon",
         "project": "Project",
@@ -1499,6 +1523,38 @@
       "title": "Your week at a glance",
       "hint": "Everything planned for each day. Look for empty or overloaded days.",
       "free": "Nothing planned"
+    }
+  },
+  "focus": {
+    "completed": "Quest complete",
+    "title": "Focus session",
+    "back": "Back",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "restart": "Start again",
+    "reset": "Reset",
+    "end": "End focus",
+    "paused": "Paused",
+    "done": "Session complete",
+    "breatheIn": "Breathe in",
+    "breatheOut": "Breathe out",
+    "inFocus": "In focus",
+    "complete": "Complete quest",
+    "questComplete": "✓ Quest complete",
+    "date": "Date",
+    "time": "Time",
+    "estimate": "Estimate",
+    "status": "Status",
+    "statusDone": "Done",
+    "statusPlanned": "Planned",
+    "allDay": "All day",
+    "source": {
+      "task": "Task",
+      "quest": "Quest",
+      "habit": "Habit",
+      "event": "Event",
+      "mock": "Task"
     }
   }
 }

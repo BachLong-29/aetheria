@@ -233,6 +233,25 @@
     }
   },
   "dashboard": {
+    "planner": {
+      "tab": "Kế hoạch",
+      "title": "Lên kế hoạch",
+      "month": "Tháng",
+      "week": "Tuần",
+      "prev": "Trước",
+      "next": "Sau",
+      "empty": "Chưa có việc nào",
+      "add": "Thêm",
+      "addFor": "Thêm việc cho ngày {date}…",
+      "note": "Ghi chú {date}",
+      "noteHint": "Bấm để ghi",
+      "notePlaceholder": "Viết ghi chú…"
+    },
+    "greeting": {
+      "morning": "Chào buổi sáng, {name}",
+      "afternoon": "Chào buổi chiều, {name}",
+      "evening": "Chào buổi tối, {name}"
+    },
     "planning": {
       "sundayTitle": "Lên kế hoạch tuần 📋",
       "sundayBody": "Hôm nay là Chủ nhật! Dành chút thời gian lên kế hoạch cho nhiệm vụ và mục tiêu của tuần tới.",
@@ -266,6 +285,7 @@
       "schedule": "Lịch trình",
       "stats": "Thống kê",
       "hero": "Anh hùng",
+      "more": "Thêm",
       "guild": "Hội quán"
     },
     "quests": {
@@ -753,6 +773,8 @@
       "today": "HÔM NAY"
     },
     "questCard": {
+      "focus": "Tập trung",
+      "forceNow": "Làm ngay",
       "scheduledCount": "Đã lên lịch ({count})",
       "sessionDone": "Đã xong",
       "sessionMissed": "Đã lỡ",
@@ -865,6 +887,8 @@
       }
     },
     "taskForm": {
+      "showMore": "Xem thêm",
+      "showLess": "Thu gọn",
       "labels": {
         "icon": "Icon",
         "project": "Dự án",
@@ -1499,6 +1523,38 @@
       "title": "Cả tuần trong một màn hình",
       "hint": "Mọi thứ đã xếp cho từng ngày. Tìm ngày trống hoặc quá tải.",
       "free": "Chưa có gì"
+    }
+  },
+  "focus": {
+    "completed": "Đã hoàn thành",
+    "title": "Phiên tập trung",
+    "back": "Quay lại",
+    "start": "Bắt đầu",
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "restart": "Bắt đầu lại",
+    "reset": "Đặt lại",
+    "end": "Kết thúc",
+    "paused": "Tạm dừng",
+    "done": "Hoàn thành phiên",
+    "breatheIn": "Hít vào",
+    "breatheOut": "Thở ra",
+    "inFocus": "Đang tập trung",
+    "complete": "Hoàn thành",
+    "questComplete": "✓ Đã hoàn thành",
+    "date": "Ngày",
+    "time": "Giờ",
+    "estimate": "Ước lượng",
+    "status": "Trạng thái",
+    "statusDone": "Đã xong",
+    "statusPlanned": "Đã lên lịch",
+    "allDay": "Cả ngày",
+    "source": {
+      "task": "Task",
+      "quest": "Quest",
+      "habit": "Thói quen",
+      "event": "Sự kiện",
+      "mock": "Task"
     }
   }
 }

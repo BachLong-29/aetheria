@@ -5423,3 +5423,166 @@ body {
     animation: none;
   }
 }
+
+/* Pages are one screen tall; below 1025px the floating bottom nav takes the foot of it. */
+@media (width < 1025px) {
+  .app-with-nav .h-screen {
+    height: calc(100dvh - 76px - env(safe-area-inset-bottom));
+  }
+}
+
+/* On a very wide screen the page body stops stretching and sits in the middle. The header and
+   its event strip keep the full width; overlays (`fixed`) are left alone. */
+@media (width > 1600px) {
+  .app-frame .h-screen > :not([data-app-header], .fixed, [class*='toast']) {
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+  }
+}
+
+/* ── Focus session — the app's focus screen motion ─────────────────────────── */
+.focus-open {
+  animation: focus-fade 0.25s ease both;
+}
+.focus-enter {
+  animation: focus-rise 0.45s var(--ease-out) both;
+}
+.focus-drop {
+  animation: focus-drop 0.45s var(--ease-out) both;
+}
+.focus-spin {
+  animation: focus-turn 4s linear infinite;
+}
+.focus-runes {
+  animation: focus-turn 40s linear infinite;
+}
+.focus-breathe {
+  animation: focus-breathe 8s ease-in-out infinite;
+}
+.focus-ping {
+  animation: focus-ping 1.6s ease-out infinite;
+}
+.focus-mote {
+  opacity: 0;
+  animation: focus-mote 5s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+.focus-burst {
+  animation: focus-burst 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.focus-star {
+  opacity: 0.15;
+  animation: focus-twinkle 3.6s ease-in-out infinite;
+}
+.focus-aurora {
+  animation: focus-drift 14s ease-in-out infinite alternate;
+}
+/* A band of light crossing the call to action while it waits. */
+.focus-sheen::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -90px;
+  width: 70px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.4), transparent);
+  transform: skewX(-20deg);
+  animation: focus-sheen 3.6s linear infinite;
+}
+
+@keyframes focus-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes focus-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes focus-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes focus-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes focus-breathe {
+  0%,
+  100% {
+    transform: scale(0.78);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes focus-ping {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes focus-mote {
+  0% {
+    opacity: 0;
+    transform: translateY(-100px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-150px);
+  }
+}
+@keyframes focus-burst {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--reach));
+  }
+}
+@keyframes focus-twinkle {
+  50% {
+    opacity: 0.9;
+  }
+}
+@keyframes focus-drift {
+  to {
+    transform: translate(90px, 60px) scale(1.2);
+  }
+}
+@keyframes focus-sheen {
+  35%,
+  100% {
+    left: 110%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-open,
+  .focus-enter,
+  .focus-drop,
+  .focus-spin,
+  .focus-runes,
+  .focus-breathe,
+  .focus-ping,
+  .focus-mote,
+  .focus-burst,
+  .focus-star,
+  .focus-aurora,
+  .focus-sheen::after {
+    animation: none !important;
+  }
+}
