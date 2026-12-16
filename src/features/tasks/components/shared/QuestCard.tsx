@@ -409,7 +409,7 @@ function ExpandedPanel({
         <div className="mb-3">
           <div className="mb-1.5 flex items-center gap-2">
             <span className="text-[8px] tracking-[0.12em] text-[var(--text-lo)] font-bold uppercase font-[var(--font-title)]">
-              🗓 Đã lên lịch ({sortedSessions.length})
+              🗓 {t('questCard.scheduledCount', { count: sortedSessions.length })}
             </span>
             {plannerTask && (
               <button
@@ -454,12 +454,18 @@ function ExpandedPanel({
                   {fmtSessionDur(s.duration)}
                 </span>
                 {s.status === 'done' && (
-                  <span className="text-[9px] text-[var(--mint)]" title="Đã xong">
+                  <span
+                    className="text-[9px] text-[var(--mint)]"
+                    title={t('questCard.sessionDone')}
+                  >
                     ✓
                   </span>
                 )}
                 {s.status === 'missed' && (
-                  <span className="text-[9px] text-[var(--rose)]" title="Đã lỡ">
+                  <span
+                    className="text-[9px] text-[var(--rose)]"
+                    title={t('questCard.sessionMissed')}
+                  >
                     ✕
                   </span>
                 )}
@@ -473,7 +479,7 @@ function ExpandedPanel({
       {attachments.length > 0 && (
         <div className="mb-3">
           <div className="text-[8px] tracking-[0.12em] text-[var(--text-lo)] font-bold uppercase mb-1.5 font-[var(--font-title)]">
-            📎 Đính kèm ({attachments.length})
+            📎 {t('questCard.attachmentsCount', { count: attachments.length })}
           </div>
           <div className="flex flex-wrap gap-2">
             {attachments.map((url) => (
@@ -485,9 +491,15 @@ function ExpandedPanel({
                   setLightbox(url);
                 }}
                 className="relative w-[56px] h-[56px] rounded-[var(--r-sm)] overflow-hidden border border-[var(--border)] hover:border-[oklch(0.74_0.17_85_/_0.5)] transition-colors cursor-zoom-in shrink-0"
-                title="Xem ảnh"
+                title={t('questCard.viewPhoto')}
               >
-                <Image src={url} alt="Attachment" fill sizes="56px" className="object-cover" />
+                <Image
+                  src={url}
+                  alt={t('questCard.attachmentAlt')}
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
               </button>
             ))}
           </div>
@@ -496,13 +508,17 @@ function ExpandedPanel({
 
       {/* Lightbox — full-screen image viewer */}
       {lightbox && (
-        <ImageLightbox src={lightbox} closeLabel="Đóng" onClose={() => setLightbox(null)} />
+        <ImageLightbox
+          src={lightbox}
+          closeLabel={t('questCard.close')}
+          onClose={() => setLightbox(null)}
+        />
       )}
 
       {/* Progress bar */}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[9px] text-[var(--text-lo)]">Progress</span>
+          <span className="text-[9px] text-[var(--text-lo)]">{t('questCard.progress')}</span>
           <span className="text-[9px] text-[var(--text-mid)]">
             {Math.round((task.progress || 0) * 100)}%
           </span>

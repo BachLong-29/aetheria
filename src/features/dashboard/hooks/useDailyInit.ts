@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { usePlannedWeeks } from '@/features/plan-week/hooks/useWeekPlanned';
 import { defaultPlanWeek } from '@/features/plan-week/utils/week-plan';
@@ -15,6 +16,16 @@ interface Params {
 }
 
 export function useDailyInit({ onQuestsRolledOver }: Params) {
+  const t = useTranslations('dashboard.planning');
+  const locale = useLocale();
+  // These two are read inside effects that run once, so they go through refs like the rest.
+  const tRef = useRef(t);
+  const localeRef = useRef(locale);
+  useEffect(() => {
+    tRef.current = t;
+    localeRef.current = locale;
+  }, [t, locale]);
+
   const { mutate: rolloverQuests } = useRolloverQuests();
   const rolloverRef = useRef(rolloverQuests);
   useEffect(() => {
@@ -60,8 +71,8 @@ export function useDailyInit({ onQuestsRolledOver }: Params) {
     notifyRef.current(
       {
         type: 'planning',
-        title: 'Plan Your Week 📋',
-        message: "It's Sunday! Take a moment to plan your quests and goals for tomorrow.",
+        title: tRef.current('sundayTitle'),
+        message: tRef.current('sundayBody'),
         expiresAt: endOfDay.toISOString(),
         dedupeKey: `planning:sunday:${today}`,
       },
@@ -75,12 +86,12 @@ export function useDailyInit({ onQuestsRolledOver }: Params) {
     const monthKey = `${now.getFullYear()}-${now.getMonth()}`;
     if (localStorage.getItem(MONTHLY_REMINDER_KEY) === monthKey) return;
     const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    const nextMonthName = nextMonth.toLocaleString('en-US', { month: 'long' });
+    const nextMonthName = nextMonth.toLocaleString(localeRef.current, { month: 'long' });
     notifyRef.current(
       {
         type: 'monthly-plan',
-        title: `Plan for ${nextMonthName} 🗓`,
-        message: `${nextMonthName} is coming up. Take time today to set your goals and quests for the month ahead.`,
+        title: tRef.current('monthTitle', { month: nextMonthName }),
+        message: tRef.current('monthBody', { month: nextMonthName }),
         dedupeKey: `monthly-plan:${monthKey}`,
       },
       { onSuccess: () => localStorage.setItem(MONTHLY_REMINDER_KEY, monthKey) },

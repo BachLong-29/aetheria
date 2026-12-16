@@ -184,7 +184,7 @@ export function DayTimeline({ segments, capacityMinutes }: DayTimelineProps) {
                           : 'border-[var(--border)] bg-[var(--panel3)]',
                     )}
                     style={{ left: `${left}%`, width: `${widthPct}%`, minWidth: '5px' }}
-                    title={`${seg.startTime}–${endLabel(seg.startMin, seg.duration)} · ${fmtDur(seg.duration)}${seg.overflow ? ' (qua ngày hôm sau)' : ''}`}
+                    title={`${seg.startTime}–${endLabel(seg.startMin, seg.duration)} · ${fmtDur(seg.duration)}${seg.overflow ? ` (${t('dayTimeline.overflowNextDay')})` : ''}`}
                   >
                     {showLabel && (
                       <span

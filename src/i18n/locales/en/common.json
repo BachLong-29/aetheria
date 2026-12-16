@@ -233,6 +233,12 @@
     }
   },
   "dashboard": {
+    "planning": {
+      "sundayTitle": "Plan Your Week 📋",
+      "sundayBody": "It's Sunday! Take a moment to plan your quests and goals for tomorrow.",
+      "monthTitle": "Plan for {month} 🗓",
+      "monthBody": "{month} is coming up. Take time today to set your goals and quests for the month ahead."
+    },
     "endDay": "END DAY",
     "buttons": {
       "endDayTitle": "Trigger penalty for unfinished quests",
@@ -747,6 +753,14 @@
       "today": "TODAY"
     },
     "questCard": {
+      "scheduledCount": "Scheduled ({count})",
+      "sessionDone": "Done",
+      "sessionMissed": "Missed",
+      "attachmentsCount": "Attachments ({count})",
+      "viewPhoto": "View photo",
+      "attachmentAlt": "Attachment",
+      "close": "Close",
+      "progress": "Progress",
       "edit": "Edit",
       "cloneTask": "Clone task",
       "goToHabits": "Go to Habits",
@@ -1093,6 +1107,7 @@
   },
   "schedule": {
     "sessionPlanner": {
+      "maxMinutes": "Max {max} minutes (24h)",
       "tag": "SESSION PLANNER",
       "allocated": "Allocated",
       "remaining": "{duration} remaining unscheduled",
@@ -1128,6 +1143,7 @@
       }
     },
     "dayTimeline": {
+      "overflowNextDay": "next day",
       "dayCapacity": "Day Capacity",
       "empty": "Day is empty — no sessions yet"
     }

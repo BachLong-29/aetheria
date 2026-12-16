@@ -233,6 +233,12 @@
     }
   },
   "dashboard": {
+    "planning": {
+      "sundayTitle": "วางแผนสัปดาห์ของคุณ 📋",
+      "sundayBody": "วันนี้วันอาทิตย์! ใช้เวลาสักครู่วางแผนภารกิจและเป้าหมายสำหรับสัปดาห์หน้า",
+      "monthTitle": "แผนเดือน {month} 🗓",
+      "monthBody": "เดือน {month} กำลังจะมาถึง ใช้เวลาวันนี้ตั้งเป้าหมายและภารกิจสำหรับเดือนหน้า"
+    },
     "endDay": "สิ้นสุดวัน",
     "buttons": {
       "endDayTitle": "เรียกบทลงโทษสำหรับภารกิจที่ยังไม่เสร็จ",
@@ -747,6 +753,14 @@
       "today": "วันนี้"
     },
     "questCard": {
+      "scheduledCount": "จัดตารางแล้ว ({count})",
+      "sessionDone": "เสร็จแล้ว",
+      "sessionMissed": "พลาดแล้ว",
+      "attachmentsCount": "ไฟล์แนบ ({count})",
+      "viewPhoto": "ดูรูปภาพ",
+      "attachmentAlt": "ไฟล์แนบ",
+      "close": "ปิด",
+      "progress": "ความคืบหน้า",
       "edit": "แก้ไข",
       "cloneTask": "โคลนงาน",
       "goToHabits": "ไปที่แท็บ Habits",
@@ -763,7 +777,7 @@
       "thisMonth": "เดือนนี้",
       "filter": "ตัวกรอง",
       "filterTitle": "กรองเควสต์",
-      "realm": "Realm",
+      "realm": "อาณาจักร",
       "resetFilters": "ล้างตัวกรอง",
       "title": "บันทึกภารกิจ",
       "todayProgress": " จาก {total} ที่เคลียร์แล้ววันนี้ · ",
@@ -1093,6 +1107,7 @@
   },
   "schedule": {
     "sessionPlanner": {
+      "maxMinutes": "สูงสุด {max} นาที (24 ชม.)",
       "tag": "ตัววางแผนเซสชัน",
       "allocated": "จัดสรรแล้ว",
       "remaining": "เหลือ {duration} ที่ยังไม่ถูกจัด",
@@ -1108,7 +1123,7 @@
         "cancel": "ยกเลิก",
         "all": "ทั้งหมด",
         "add": "+ เพิ่ม",
-        "autofill": "⚡ Auto-fill ({duration})",
+        "autofill": "⚡ เติมอัตโนมัติ ({duration})",
         "done": "✓ เสร็จ",
         "later": "ไว้ก่อน"
       },
@@ -1128,6 +1143,7 @@
       }
     },
     "dayTimeline": {
+      "overflowNextDay": "ข้ามไปวันถัดไป",
       "dayCapacity": "ความจุของวัน",
       "empty": "วันนี้ว่าง — ยังไม่มีเซสชัน"
     }
@@ -1263,19 +1279,19 @@
       "goldPreviewValue": "มูลค่า"
     },
     "presets": {
-      "title": "Widget presets",
-      "add": "Add preset",
-      "edit": "Edit preset",
-      "hint": "One-tap transactions for the home-screen widget. Up to {count}.",
-      "empty": "No presets yet.",
-      "name": "Name",
-      "namePlaceholder": "e.g. Lunch",
-      "expense": "Expense",
-      "income": "Income",
-      "amount": "Amount",
-      "wallet": "Wallet",
-      "category": "Category",
-      "note": "Note"
+      "title": "พรีเซ็ตวิดเจ็ต",
+      "add": "เพิ่มพรีเซ็ต",
+      "edit": "แก้ไขพรีเซ็ต",
+      "hint": "ธุรกรรมแบบแตะครั้งเดียวสำหรับวิดเจ็ตหน้าจอหลัก สูงสุด {count} รายการ",
+      "empty": "ยังไม่มีพรีเซ็ต",
+      "name": "ชื่อ",
+      "namePlaceholder": "เช่น มื้อเที่ยง",
+      "expense": "รายจ่าย",
+      "income": "รายรับ",
+      "amount": "จำนวนเงิน",
+      "wallet": "กระเป๋าเงิน",
+      "category": "หมวดหมู่",
+      "note": "บันทึก"
     },
     "wallet": {
       "newTag": "กระเป๋าเงินใหม่",

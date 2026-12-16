@@ -233,6 +233,12 @@
     }
   },
   "dashboard": {
+    "planning": {
+      "sundayTitle": "Lên kế hoạch tuần 📋",
+      "sundayBody": "Hôm nay là Chủ nhật! Dành chút thời gian lên kế hoạch cho nhiệm vụ và mục tiêu của tuần tới.",
+      "monthTitle": "Kế hoạch {month} 🗓",
+      "monthBody": "{month} sắp đến. Hãy dành thời gian hôm nay đặt mục tiêu và nhiệm vụ cho tháng tới."
+    },
     "endDay": "KẾT THÚC NGÀY",
     "buttons": {
       "endDayTitle": "Kích hoạt hình phạt cho nhiệm vụ chưa hoàn thành",
@@ -287,7 +293,7 @@
       "title": "Lịch hôm nay"
     },
     "habitPeek": {
-      "habit": "Habit",
+      "habit": "Thói quen",
       "active": "Đang bật",
       "inactive": "Đang tắt",
       "schedule": "Lịch",
@@ -747,6 +753,14 @@
       "today": "HÔM NAY"
     },
     "questCard": {
+      "scheduledCount": "Đã lên lịch ({count})",
+      "sessionDone": "Đã xong",
+      "sessionMissed": "Đã lỡ",
+      "attachmentsCount": "Đính kèm ({count})",
+      "viewPhoto": "Xem ảnh",
+      "attachmentAlt": "Tệp đính kèm",
+      "close": "Đóng",
+      "progress": "Tiến độ",
       "edit": "Sửa",
       "cloneTask": "Nhân bản task",
       "goToHabits": "Đến tab Habits",
@@ -763,7 +777,7 @@
       "thisMonth": "Tháng này",
       "filter": "Lọc",
       "filterTitle": "Lọc quest",
-      "realm": "Realm",
+      "realm": "Cõi giới",
       "resetFilters": "Xoá bộ lọc",
       "title": "Nhật ký nhiệm vụ",
       "todayProgress": " trên {total} đã hoàn thành hôm nay · ",
@@ -1077,7 +1091,7 @@
     "short": "Chia sẻ",
     "scopeDay": "Hôm nay",
     "scopeWeek": "Tuần này",
-    "copyText": "Copy text",
+    "copyText": "Sao chép nội dung",
     "downloadImage": "Tải ảnh",
     "close": "Đóng",
     "copied": "Đã copy lịch",
@@ -1093,6 +1107,7 @@
   },
   "schedule": {
     "sessionPlanner": {
+      "maxMinutes": "Tối đa {max} phút (24h)",
       "tag": "TRÌNH LẬP KẾ HOẠCH BUỔI",
       "allocated": "Đã phân bổ",
       "remaining": "Còn lại {duration} chưa xếp",
@@ -1108,7 +1123,7 @@
         "cancel": "Hủy",
         "all": "Tất cả",
         "add": "+ Thêm",
-        "autofill": "⚡ Auto-fill ({duration})",
+        "autofill": "⚡ Tự điền ({duration})",
         "done": "✓ Xong",
         "later": "Để sau"
       },
@@ -1128,6 +1143,7 @@
       }
     },
     "dayTimeline": {
+      "overflowNextDay": "qua ngày hôm sau",
       "dayCapacity": "Công suất ngày",
       "empty": "Ngày trống — chưa có buổi nào"
     }
@@ -1502,7 +1518,7 @@
       "title": "Habit theo thứ",
       "hint": "Một số habit đổi theo thứ trong tuần. Xem từng ngày; bấm vào giờ để dời riêng buổi đó.",
       "empty": "Chưa có habit đang bật.",
-      "habit": "Habit",
+      "habit": "Thói quen",
       "moveHint": "Dời buổi này",
       "movedHint": "Ngày này đã dời",
       "moveTitle": "Dời {name} ngày {date} sang",

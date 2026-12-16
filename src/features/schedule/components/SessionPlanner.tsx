@@ -156,17 +156,17 @@ export function SessionPlanner({ open, task, onClose }: SessionPlannerProps) {
     focusedDate ? { from: focusedDate, to: focusedDate } : {},
   );
 
-  // Validation — only the absolute 24h cap remains (max/buổi removed).
+  // Validation — only the absolute 24h cap remains (the per-session max was removed).
   const addDurNum = parseInt(durStr, 10);
   const addDurError =
     durStr && !Number.isNaN(addDurNum) && addDurNum > MAX_BLOCK_MINUTES
-      ? `Tối đa ${MAX_BLOCK_MINUTES} phút (24h)`
+      ? t('sessionPlanner.maxMinutes', { max: MAX_BLOCK_MINUTES })
       : '';
 
   const editDurNum = parseInt(eDur, 10);
   const editDurError =
     eDur && !Number.isNaN(editDurNum) && editDurNum > MAX_BLOCK_MINUTES
-      ? `Tối đa ${MAX_BLOCK_MINUTES} phút`
+      ? t('sessionPlanner.maxMinutes', { max: MAX_BLOCK_MINUTES })
       : '';
 
   // Insights range: task span + any block dates (blocks may sit outside the span)
