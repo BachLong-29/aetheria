@@ -48,6 +48,11 @@ export interface UITask {
   dependencies?: string[];
   /** ISO date – when this task/quest starts */
   startDate?: string;
+  /**
+   * The calendar day (YYYY-MM-DD) this card stands for. `day` is an offset worked out when the
+   * card was built, so anything that compares against the clock has to check this instead.
+   */
+  date?: string;
   /** ISO date – when this task/quest ends / is due */
   endDate?: string;
   /** Whether the source entity is active */

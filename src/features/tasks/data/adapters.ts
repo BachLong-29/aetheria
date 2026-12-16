@@ -5,6 +5,7 @@
 import type { EventOccurrence, Task, Habit, HabitLog, TaskLog } from '@/types';
 
 import type { UITask, TaskCat, TaskSlot } from './mock';
+import { toLocalDate } from '../utils/date.utils';
 
 // Minimal shape shared by both @/types Quest and dashboard/types Quest
 export interface QuestLike {
@@ -37,6 +38,13 @@ export function dayOffset(dateStr?: string): number {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return Math.round((d.getTime() - today.getTime()) / 86_400_000);
+}
+
+/** The date `offset` days from today, the inverse of `dayOffset`. */
+function isoFromOffset(offset: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return toLocalDate(d);
 }
 
 /** Parse a YYYY-MM-DD string as LOCAL midnight (not UTC) to avoid off-by-one in UTC+ zones. */
@@ -187,6 +195,7 @@ export function taskToUITask(
     subtasks: 0,
     subtasksDone: 0,
     day,
+    date: Number.isNaN(day) ? undefined : isoFromOffset(day),
     slot: offsetToSlot(day, blockTime),
     tags: [],
     streak: 0,
@@ -238,6 +247,7 @@ export function questToUITask(q: QuestLike): UITask {
     subtasks: 0,
     subtasksDone: 0,
     day: offset,
+    date: q.dueDate?.substring(0, 10),
     // The hour, when set, decides both the time shown and which slot it lands in.
     slot: offsetToSlot(offset, q.dueTime),
     startTime: q.dueTime,
@@ -327,6 +337,7 @@ export function habitToUITask(h: Habit, log?: HabitLog, cancelled = false, forDa
     subtasks: 0,
     subtasksDone: 0,
     day,
+    date: isoFromOffset(day),
     slot: timeToSlot(entry?.time),
     tags: [],
     streak: 0,
@@ -421,6 +432,7 @@ export function eventToUITask(occ: EventOccurrence): UITask {
     subtasks: 0,
     subtasksDone: 0,
     day: dayOffset(occ.date),
+    date: occ.date,
     slot: timeToSlot(time),
     tags: [],
     streak: 0,

@@ -95,6 +95,8 @@ interface UseScheduleDayTasksResult {
   weekTaskBlocks: ScheduleBlock[];
   selectedDate: Date;
   isFetchingDayTasks: boolean;
+  /** `tasks` is the finished ledger for the asked day — not the last one's, nor a half-loaded one. */
+  isDayReady: boolean;
   /** A habit→task reschedule create is in flight. */
   isRescheduling: boolean;
   /** Selected-day completion stats for the header bar. */
@@ -322,6 +324,8 @@ export function useScheduleDayTasks({
   // ── Local tasks state ──────────────────────────────────────────────────────
   const apiLoadedRef = useRef(false);
   const [tasks, setTasks] = useState<UITask[]>(() => []);
+  // Which day `tasks` was last built for, and whether that day was still loading then.
+  const [built, setBuilt] = useState({ date: '', partial: true });
 
   /**
    * Ticks the user has made that the server has not confirmed yet.
@@ -338,7 +342,8 @@ export function useScheduleDayTasks({
   const pendingDoneRef = useRef(new Map<string, boolean>());
 
   useEffect(() => {
-    if (apiMerged.length === 0) return;
+    // Nothing at all is a result too, once loaded: otherwise the day never reports ready.
+    if (apiMerged.length === 0 && !dayReady) return;
 
     // Earliest task block per task on the selected day — drives placement + time.
     const dayBlockByTask = new Map<string, ScheduleBlock>();
@@ -369,7 +374,7 @@ export function useScheduleDayTasks({
               const block = blockMap.get(`${t.id}|${selectedDateStr}`);
               const ui = taskToUITask(t, log, block?.startTime, block?.duration);
               const done = ui.isMultiDay ? !!log || t.status === 'done' : t.status === 'done';
-              return withProject({ ...ui, day: selectedOffset, done });
+              return withProject({ ...ui, day: selectedOffset, date: selectedDateStr, done });
             });
 
     // 2. Block-scheduled items: any task with a block on the selected day, placed
@@ -382,7 +387,15 @@ export function useScheduleDayTasks({
       const log = apiTaskLogsForDay.find((l) => l.taskId === t.id);
       const ui = taskToUITask(t, log, b.startTime, b.duration);
       const done = ui.isMultiDay ? !!log || t.status === 'done' : t.status === 'done';
-      return [withProject({ ...ui, day: selectedOffset, startTime: b.startTime, done })];
+      return [
+        withProject({
+          ...ui,
+          day: selectedOffset,
+          date: selectedDateStr,
+          startTime: b.startTime,
+          done,
+        }),
+      ];
     });
 
     const dayTaskItems: UITask[] = [...spanItems, ...blockItems];
@@ -433,7 +446,10 @@ export function useScheduleDayTasks({
             return { ...t, done: want, progress: want ? 1 : t.progress };
           });
 
-    startTransition(() => setTasks(settled));
+    startTransition(() => {
+      setTasks(settled);
+      setBuilt({ date: selectedDateStr, partial: isFetchingDayTasks });
+    });
     apiLoadedRef.current = true;
   }, [
     apiMerged,
@@ -453,6 +469,7 @@ export function useScheduleDayTasks({
     weekTaskBlocks,
     preserveBacklog,
     requireBlock,
+    dayReady,
   ]);
 
   // ── Editing flow ───────────────────────────────────────────────────────────
@@ -647,6 +664,7 @@ export function useScheduleDayTasks({
     weekTaskBlocks,
     selectedDate,
     isFetchingDayTasks,
+    isDayReady: built.date === selectedDateStr && !built.partial && !isFetchingDayTasks,
     isRescheduling: createTask.isPending,
     progress,
     editingTask,

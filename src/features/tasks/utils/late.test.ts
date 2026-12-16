@@ -66,3 +66,20 @@ describe('isLateTask', () => {
     expect(isLateTask(night, at(23, 59))).toBe(true);
   });
 });
+
+describe('isLateTask across midnight', () => {
+  // `at` is the 14th; the card below is the next day's.
+  const tomorrow = { date: '2026-12-15' };
+
+  it('is not late when the clock still shows the night before', () => {
+    expect(isLateTask(task(tomorrow), at(23, 59))).toBe(false);
+  });
+
+  it('is not late once its date has passed: that is "missed", not late', () => {
+    expect(isLateTask(task({ date: '2026-12-13' }), at(12, 0))).toBe(false);
+  });
+
+  it('is late on its own date', () => {
+    expect(isLateTask(task({ date: '2026-12-14' }), at(12, 0))).toBe(true);
+  });
+});

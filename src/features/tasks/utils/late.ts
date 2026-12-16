@@ -1,4 +1,5 @@
 import type { UITask } from '../data/mock';
+import { toLocalDate } from './date.utils';
 
 /** A habit with no estimate is given this long before it counts as late. */
 export const DEFAULT_HABIT_MINUTES = 30;
@@ -16,10 +17,17 @@ const END_OF_DAY = 24 * 60 - 1;
  * hour to compare against. A day already gone by is "missed", which the server already says.
  */
 export function isLateTask(
-  task: Pick<UITask, 'source' | 'done' | 'cancelled' | 'day' | 'startTime' | 'est' | 'slotMinutes'>,
+  task: Pick<
+    UITask,
+    'source' | 'done' | 'cancelled' | 'day' | 'date' | 'startTime' | 'est' | 'slotMinutes'
+  >,
   now: Date = new Date(),
 ): boolean {
-  if (task.source === 'event' || task.done || task.cancelled || task.day !== 0) return false;
+  if (task.source === 'event' || task.done || task.cancelled) return false;
+  // The card's own date against the clock's date: across midnight either one can be a day behind,
+  // and comparing hours alone would then read 23:59 as past every slot of the new day.
+  const isToday = task.date ? task.date === toLocalDate(now) : task.day === 0;
+  if (!isToday) return false;
   const match = task.startTime ? CLOCK.exec(task.startTime) : null;
   if (!match) return false;
 
