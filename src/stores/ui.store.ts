@@ -33,6 +33,8 @@ interface UIState {
   quickAddHabitOpen: boolean;
   shareAgendaOpen: boolean;
   notesOpen: boolean;
+  /** The phone menu sheet — see `ProfileSheet`. */
+  profileSheetOpen: boolean;
   assistantOpen: boolean;
   /** Task ID to restore + edit after a "Quest Failed" notification click */
   pendingRestoreTaskId: string | null;
@@ -62,6 +64,8 @@ interface UIState {
   closeQuickAddQuest: () => void;
   openQuickAddHabit: () => void;
   closeQuickAddHabit: () => void;
+  openProfileSheet: () => void;
+  closeProfileSheet: () => void;
   openNotes: () => void;
   closeNotes: () => void;
   openAssistant: () => void;
@@ -86,6 +90,7 @@ export const useUIStore = create<UIState>()(
       quickAddHabitOpen: false,
       shareAgendaOpen: false,
       notesOpen: false,
+      profileSheetOpen: false,
       assistantOpen: false,
       pendingRestoreTaskId: null,
       pendingScheduleNav: null,
@@ -105,6 +110,8 @@ export const useUIStore = create<UIState>()(
       closeQuickAddQuest: () => set({ quickAddQuestOpen: false }),
       openQuickAddHabit: () => set({ quickAddHabitOpen: true }),
       closeQuickAddHabit: () => set({ quickAddHabitOpen: false }),
+      openProfileSheet: () => set({ profileSheetOpen: true }),
+      closeProfileSheet: () => set({ profileSheetOpen: false }),
       openNotes: () => set({ notesOpen: true }),
       closeNotes: () => set({ notesOpen: false }),
       openAssistant: () => set({ assistantOpen: true }),

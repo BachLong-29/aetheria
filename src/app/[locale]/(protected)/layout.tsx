@@ -7,6 +7,8 @@ import { defaultLocale } from '@/i18n/config';
 import { LanguageSync } from '@/components/providers/LanguageSync';
 import { ThemeSync } from '@/components/providers/ThemeSync';
 import { ToastContainer } from '@/components/common/ToastContainer';
+import { FocusSession } from '@/features/focus/components/FocusSession';
+import { AppFrame } from '@/features/dashboard/components/layout/AppFrame';
 import { QuickAddTransaction } from '@/features/finance/components/QuickAddTransaction';
 import { QuickCreateFab } from '@/components/common/QuickCreateFab';
 import { QuickAddHabit, QuickAddQuest } from '@/features/dashboard/components/QuickCreateModals';
@@ -46,7 +48,7 @@ export default async function ProtectedLayout({
     <>
       <ThemeSync />
       <LanguageSync />
-      {children}
+      <AppFrame>{children}</AppFrame>
       <GlobalSearch />
       <ShareAgendaModal />
       <QuickAddTask />
@@ -56,6 +58,7 @@ export default async function ProtectedLayout({
       <QuickNotes />
       <AssistantSheet />
       <QuickCreateFab />
+      <FocusSession />
       <ToastContainer />
     </>
   );

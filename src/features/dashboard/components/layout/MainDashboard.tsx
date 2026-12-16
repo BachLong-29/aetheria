@@ -149,6 +149,11 @@ export default function MainDashboard() {
     return 'schedule';
   });
 
+  const [mobilePanel, setMobilePanel] = useState<MobilePanel>(() => {
+    const panel = searchParams.get('panel');
+    return panel === 'character' || panel === 'timer' ? panel : 'center';
+  });
+
   // Re-sync when `?tab=` changes on an already-mounted dashboard — e.g. a
   // notification click does a same-route `router.push('/dashboard?tab=...')`,
   // which the lazy useState initializer above only ever reads once on mount.
@@ -160,10 +165,11 @@ export default function MainDashboard() {
     if (tab === 'habits' || tab === 'schedule' || tab === 'stats') {
       setCenterTab(tab);
     }
+    // The bottom nav on other pages opens a phone panel this way.
+    const panel = searchParams.get('panel');
+    if (panel === 'character' || panel === 'timer') setMobilePanel(panel);
   }, [searchParams]);
   /* eslint-enable react-hooks/set-state-in-effect */
-
-  const [mobilePanel, setMobilePanel] = useState<MobilePanel>('center');
 
   const handleTabChange = useCallback((tab: CenterTab) => {
     setCenterTab(tab);
@@ -253,12 +259,17 @@ export default function MainDashboard() {
           </div>
         )}
 
-        {/* Mobile layout (≤ 1024px) — pb-14 reserves space for fixed bottom nav */}
+        {/* Mobile layout (≤ 1024px) — bottom padding reserves space for the floating nav */}
         {!isDesktop && (
-          <div className="flex flex-col min-[1025px]:hidden flex-1 overflow-hidden min-h-0 pb-14">
+          <div className="flex flex-col min-[1025px]:hidden flex-1 overflow-hidden min-h-0 pb-[calc(76px+env(safe-area-inset-bottom))]">
             {mobilePanel === 'character' && (
               <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3 flex-1">
                 <LeftColumn char={char} settings={settings} />
+                {/* Gold price, projects and the rest of the third column have no tab of their
+                    own on a phone, so they follow the hero. */}
+                <div className="flex shrink-0 flex-col gap-2.5">
+                  <RightColumn settings={settings} quote={quote} onOpenWeek={handleOpenWeekView} />
+                </div>
               </div>
             )}
             {mobilePanel === 'timer' && (

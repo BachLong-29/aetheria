@@ -1,5 +1,6 @@
 'use client';
 
+import { Modal, ModalHead } from '@/components/ui/Modal';
 import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
 import { useUIStore } from '@/stores/ui.store';
@@ -136,22 +137,15 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
   };
 
   return (
-    <div className={panel}>
-      {/* corner accents */}
-      <div className={cn(corner, 'top-[5px] left-[5px] border-t-[1.5px] border-l-[1.5px]')} />
-      <div className={cn(corner, 'top-[5px] right-[5px] border-t-[1.5px] border-r-[1.5px]')} />
-      <div className={cn(corner, 'bottom-[5px] left-[5px] border-b-[1.5px] border-l-[1.5px]')} />
-      <div className={cn(corner, 'bottom-[5px] right-[5px] border-b-[1.5px] border-r-[1.5px]')} />
-
-      {/* Header */}
-      <div className={header}>
-        <span className={headerTitle}>Notifications</span>
-        {unreadCount > 0 && (
+    <Modal open onClose={onClose} maxWidth="480px" bottomSheet closeButton>
+      <ModalHead title="Notifications" />
+      {unreadCount > 0 && (
+        <div className="flex justify-end px-4 pt-2">
           <button type="button" className={markAllBtn} onClick={() => markAllRead()}>
             Mark all read
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* List */}
       <div className={list}>
@@ -189,32 +183,16 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
           </div>
         ))}
       </div>
-    </div>
+    </Modal>
   );
 }
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-// Mobile: `fixed` + viewport-relative inset, independent of where the trigger
-// sits (the bell is on the *left* of the mobile topbar but the *right* on
-// desktop) — anchoring to the trigger's own wrapper with a fixed 360px width
-// pushed the panel mostly off-screen on narrow viewports. Desktop keeps the
-// original trigger-anchored `absolute` positioning.
-const panel =
-  'fixed left-3 right-3 top-[60px] max-h-[calc(100dvh-80px)] min-[1025px]:absolute min-[1025px]:inset-auto min-[1025px]:left-auto min-[1025px]:right-0 min-[1025px]:top-[calc(100%+8px)] min-[1025px]:w-[360px] min-[1025px]:max-h-[480px] z-50 flex flex-col bg-[var(--panel)] border border-[oklch(0.74_0.17_85_/_0.35)] rounded-[var(--r)] shadow-[0_8px_32px_oklch(0_0_0_/_0.4),0_0_20px_oklch(0.74_0.17_85_/_0.08)] overflow-hidden';
-
-const corner = 'absolute w-3 h-3 pointer-events-none border-[var(--gold-dim)]';
-
-const header =
-  'flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0';
-
-const headerTitle =
-  'font-[var(--font-title)] text-[12px] font-bold tracking-[0.1em] text-[var(--text-hi)] uppercase';
-
 const markAllBtn =
   'text-[10px] text-[var(--gold)] font-[var(--font-title)] tracking-[0.06em] cursor-pointer hover:opacity-70 transition-opacity';
 
-const list = 'flex-1 overflow-y-auto';
+const list = 'relative max-h-[60dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]';
 
 const emptyState =
   'flex items-center justify-center h-[100px] text-[12px] text-[var(--text-lo)] font-[var(--font-title)] tracking-[0.05em]';

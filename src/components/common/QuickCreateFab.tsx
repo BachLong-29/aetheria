@@ -147,12 +147,12 @@ export function QuickCreateFab() {
 }
 
 /**
- * Lifted clear of the mobile bottom nav, which is fixed 56px tall on the
+ * Lifted clear of the mobile bottom nav, which floats over the foot of the
  * dashboard — at `bottom-4` the button would be buried under it on the page
  * most likely to be open. The wide layout has no such bar, so it sits lower.
  */
 const stack =
-  'fixed right-4 bottom-[72px] z-40 flex flex-col items-end gap-2 min-[1025px]:right-6 min-[1025px]:bottom-6';
+  'fixed right-4 bottom-[calc(92px+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-2 min-[1025px]:right-6 min-[1025px]:bottom-6';
 
 const fab = cn(
   'flex h-12 w-12 items-center justify-center rounded-full',
