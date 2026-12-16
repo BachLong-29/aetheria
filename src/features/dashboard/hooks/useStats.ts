@@ -37,6 +37,8 @@ export interface PendingTask {
 export interface WeeklyStat {
   dates: string[];
   tasksDone: number[];
+  /** Tasks starting that day, done or not. */
+  tasksTotal: number[];
   habitsDone: number[];
   lastWeekTasksDone: number[];
   lastWeekHabitsDone: number[];

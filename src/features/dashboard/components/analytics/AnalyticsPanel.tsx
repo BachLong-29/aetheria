@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { cn } from '@/libs/utils';
 
 import { CoinIcon } from '@/components/common/CoinIcon';
@@ -16,6 +15,7 @@ import { useStatsHeatmap } from '../../hooks/useStatsHeatmap';
 import { useTasks } from '../../hooks/useTasks';
 import { useUpdateTask } from '../../hooks/useUpdateTask';
 import type { PendingTask } from '../../hooks/useStats';
+import { TrendChart } from './TrendChart';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -145,38 +145,6 @@ function KpiCard({
 }
 
 // ── Custom Chart Tooltip ──────────────────────────────────────────────────────
-
-function ChartTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: { value: number; dataKey: string }[];
-  label?: string;
-}) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="bg-[var(--panel3)] border border-[var(--border-hi)] rounded-[var(--r-sm)] px-2.5 py-1.5 text-[9px] shadow-lg">
-      <div className="text-[var(--text-lo)] mb-1">{label}</div>
-      {payload.map((p) => (
-        <div key={p.dataKey} className="flex items-center gap-1.5">
-          <div
-            className="w-[6px] h-[6px] rounded-full"
-            style={{
-              background:
-                p.dataKey === 'thisWeek' ? 'oklch(0.76 0.14 162)' : 'oklch(0.68 0.22 295 / 0.6)',
-            }}
-          />
-          <span className="text-[var(--text-mid)]">
-            {p.dataKey === 'thisWeek' ? 'This week' : 'Last week'}:
-          </span>
-          <span className="font-bold text-[var(--text-hi)]">{p.value}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 // ── XP Progress Bar ───────────────────────────────────────────────────────────
 
@@ -614,16 +582,7 @@ export function AnalyticsPanel() {
     );
   }
 
-  const {
-    tasks,
-    habits,
-    weekly,
-    pendingTasks,
-    schedule,
-    dailyAverage,
-    trendVsLastWeek,
-    character,
-  } = data;
+  const { tasks, weekly, pendingTasks, schedule, dailyAverage, trendVsLastWeek, character } = data;
 
   const overdueTasks = [...pendingTasks]
     .filter((t) => t.overdue)
@@ -637,9 +596,10 @@ export function AnalyticsPanel() {
     lastWeek: (weekly.lastWeekTasksDone ?? [])[i] ?? 0,
   }));
 
-  const habitChartData = (weekly.dates ?? []).map((_, i) => ({
+  const totalChartData = (weekly.dates ?? []).map((_, i) => ({
     day: dayLabels[i] ?? '',
-    done: weekly.habitsDone[i] ?? 0,
+    done: weekly.tasksDone[i] ?? 0,
+    total: weekly.tasksTotal?.[i] ?? 0,
   }));
 
   const xpPct = Math.round((character.xp / Math.max(character.xpNext, 1)) * 100);
@@ -726,7 +686,7 @@ export function AnalyticsPanel() {
             <SectionHead
               num="02"
               title="Performance"
-              desc="Task cadence and habit streak over the week."
+              desc="Task cadence and follow-through over the week."
             />
             <div className="flex flex-col gap-2">
               {/* Task completion chart */}
@@ -741,72 +701,25 @@ export function AnalyticsPanel() {
                     <div className={chartTitleCls}>Task Completion · 7d</div>
                     <div className={chartSubCls}>THIS WEEK VS LAST WEEK</div>
                   </div>
-                  <div className="flex items-center gap-3 text-[7px] text-[var(--text-lo)]">
-                    <span className="flex items-center gap-1">
-                      <span
-                        className="inline-block w-2 h-2 rounded-[2px]"
-                        style={{ background: 'oklch(0.68 0.22 295 / 0.55)' }}
-                      />
-                      Last
+                  <div className="flex items-center gap-3 text-[9px] text-[var(--text-lo)]">
+                    <span className="flex items-center gap-1.5">
+                      <span className="inline-block h-[2px] w-3 bg-[var(--mint)]" />
+                      This week
                     </span>
-                    <span className="flex items-center gap-1">
-                      <span
-                        className="inline-block w-2 h-2 rounded-[2px]"
-                        style={{ background: 'oklch(0.76 0.14 162)' }}
-                      />
-                      This
+                    <span className="flex items-center gap-1.5">
+                      <span className="inline-block h-[2px] w-3 bg-[var(--text-lo)] opacity-60" />
+                      Last week
                     </span>
                   </div>
                 </div>
-                <ResponsiveContainer width="100%" height={90}>
-                  <BarChart
-                    data={chartData}
-                    barGap={2}
-                    barCategoryGap="25%"
-                    margin={{ top: 4, right: 2, bottom: 0, left: -28 }}
-                  >
-                    <CartesianGrid
-                      vertical={false}
-                      stroke="var(--border)"
-                      strokeDasharray="3 3"
-                      strokeOpacity={0.5}
-                    />
-                    <XAxis
-                      dataKey="day"
-                      tick={{ fontSize: 7, fill: 'var(--text-lo)', fontFamily: 'var(--f-body)' }}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 7, fill: 'var(--text-lo)', fontFamily: 'var(--f-body)' }}
-                      tickLine={false}
-                      axisLine={false}
-                      allowDecimals={false}
-                    />
-                    <Tooltip content={<ChartTooltip />} cursor={{ fill: 'oklch(1 0 0 / 0.03)' }} />
-                    <Bar
-                      dataKey="lastWeek"
-                      fill="oklch(0.68 0.22 295)"
-                      fillOpacity={0.45}
-                      radius={[2, 2, 0, 0]}
-                      isAnimationActive
-                      animationDuration={700}
-                      animationEasing="ease-out"
-                    />
-                    <Bar
-                      dataKey="thisWeek"
-                      fill="oklch(0.76 0.14 162)"
-                      radius={[2, 2, 0, 0]}
-                      isAnimationActive
-                      animationDuration={700}
-                      animationEasing="ease-out"
-                      animationBegin={100}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+                <TrendChart
+                  data={chartData}
+                  main={{ key: 'thisWeek', name: 'This week', color: 'var(--mint)' }}
+                  compare={{ key: 'lastWeek', name: 'Last week', color: 'var(--text-lo)' }}
+                />
               </motion.div>
 
-              {/* Habit streak chart */}
+              {/* Done vs total chart */}
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -815,61 +728,25 @@ export function AnalyticsPanel() {
               >
                 <div className={chartHeadCls}>
                   <div>
-                    <div className={chartTitleCls}>Habit Streak · 7d</div>
-                    <div className={chartSubCls}>DAILY COMPLETIONS</div>
+                    <div className={chartTitleCls}>Tasks Done / Total · 7d</div>
+                    <div className={chartSubCls}>BY START DATE</div>
                   </div>
-                  <span className="text-[9px] text-[var(--text-lo)]">
-                    {habits.doneToday}/{habits.totalToday} today
-                  </span>
+                  <div className="flex items-center gap-3 text-[9px] text-[var(--text-lo)]">
+                    <span className="flex items-center gap-1.5">
+                      <span className="inline-block h-[2px] w-3 bg-[var(--mint)]" />
+                      Done
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="inline-block h-[2px] w-3 bg-[var(--text-lo)] opacity-60" />
+                      Total
+                    </span>
+                  </div>
                 </div>
-                <ResponsiveContainer width="100%" height={80}>
-                  <BarChart
-                    data={habitChartData}
-                    barCategoryGap="35%"
-                    margin={{ top: 4, right: 2, bottom: 0, left: -28 }}
-                  >
-                    <CartesianGrid
-                      vertical={false}
-                      stroke="var(--border)"
-                      strokeDasharray="3 3"
-                      strokeOpacity={0.5}
-                    />
-                    <XAxis
-                      dataKey="day"
-                      tick={{ fontSize: 7, fill: 'var(--text-lo)', fontFamily: 'var(--f-body)' }}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 7, fill: 'var(--text-lo)', fontFamily: 'var(--f-body)' }}
-                      tickLine={false}
-                      axisLine={false}
-                      allowDecimals={false}
-                    />
-                    <Tooltip
-                      content={({ active, payload, label }) => {
-                        if (!active || !payload?.length) return null;
-                        return (
-                          <div className="bg-[var(--panel3)] border border-[var(--border-hi)] rounded-[var(--r-sm)] px-2.5 py-1.5 text-[9px] shadow-lg">
-                            <div className="text-[var(--text-lo)] mb-0.5">{label}</div>
-                            <span className="font-bold text-[var(--violet)]">
-                              {payload[0]?.value} habits
-                            </span>
-                          </div>
-                        );
-                      }}
-                      cursor={{ fill: 'oklch(1 0 0 / 0.03)' }}
-                    />
-                    <Bar
-                      dataKey="done"
-                      fill="oklch(0.68 0.22 295)"
-                      radius={[3, 3, 0, 0]}
-                      isAnimationActive
-                      animationDuration={700}
-                      animationEasing="ease-out"
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+                <TrendChart
+                  data={totalChartData}
+                  main={{ key: 'done', name: 'Done', color: 'var(--mint)' }}
+                  compare={{ key: 'total', name: 'Total', color: 'var(--text-lo)' }}
+                />
               </motion.div>
             </div>
           </section>
@@ -1109,7 +986,7 @@ const headerCls = 'flex items-start justify-between gap-3 flex-wrap mb-1';
 const pageTagCls =
   'text-[8px] [font-family:var(--f-mono)] text-[var(--gold)] tracking-[0.2em] opacity-60 mb-1 uppercase';
 const pageTitleCls =
-  'text-[44px] font-bold [font-family:var(--font-title)] leading-none tracking-[-0.02em] ' +
+  'text-[26px] sm:text-[44px] font-bold [font-family:var(--font-title)] leading-none tracking-[-0.02em] ' +
   'text-transparent bg-clip-text bg-gradient-to-r bg-[linear-gradient(135deg,var(--text-hi)_0%,var(--gold)_65%,var(--violet)_100%)]';
 const liveDotCls = 'inline-block w-1.5 h-1.5 rounded-full bg-[oklch(0.76_0.14_162)] animate-pulse';
 

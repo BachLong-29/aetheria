@@ -108,6 +108,7 @@ export const GET = asyncHandler(async (req: NextRequest) => {
 
   const dates: string[] = [];
   const weekTasksDone: number[] = [];
+  const weekTasksTotal: number[] = [];
   const weekHabitsDone: number[] = [];
   const lastWeekTasksDone: number[] = [];
   const lastWeekHabitsDone: number[] = [];
@@ -117,11 +118,9 @@ export const GET = asyncHandler(async (req: NextRequest) => {
     const dayStr = toDateStr(day);
     dates.push(dayStr.slice(5)); // MM-DD
 
-    weekTasksDone.push(
-      allTasks.filter(
-        (t) => t.startDate && toDateStr(t.startDate) === dayStr && t.status === 'done',
-      ).length,
-    );
+    const dayTasks = allTasks.filter((t) => t.startDate && toDateStr(t.startDate) === dayStr);
+    weekTasksTotal.push(dayTasks.length);
+    weekTasksDone.push(dayTasks.filter((t) => t.status === 'done').length);
     weekHabitsDone.push(weekLogs.filter((l) => toDateStr(new Date(l.date)) === dayStr).length);
   }
 
@@ -226,6 +225,7 @@ export const GET = asyncHandler(async (req: NextRequest) => {
     weekly: {
       dates,
       tasksDone: weekTasksDone,
+      tasksTotal: weekTasksTotal,
       habitsDone: weekHabitsDone,
       lastWeekTasksDone,
       lastWeekHabitsDone,
