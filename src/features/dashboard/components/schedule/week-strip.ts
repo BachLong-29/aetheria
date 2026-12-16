@@ -23,21 +23,24 @@ export function weekDaysOf(weekStart: string): string[] {
   return Array.from({ length: 7 }, (_, i) => shiftDay(weekStart, i));
 }
 
-/** Most dots a day chip shows; the rest of a busy day is not counted in the strip. */
+/** Most dots a day chip shows; what is over that is counted beside them as "+N". */
 export const MAX_DOTS = 4;
 
 /**
- * The dots under a day chip: one per item that can be ticked off, capped at `MAX_DOTS`, and how
- * many of those are done. Events are left out — they never clear, so they are not progress.
+ * The dots under a day chip: one per item that can be ticked off, capped at `MAX_DOTS`, how many
+ * of those are done, and how many items did not get a dot. On a capped day the dots are all
+ * filled only when everything is done, so a day with work left never looks finished. Events are
+ * left out — they never clear, so they are not progress.
  */
 export function dayDots(
   items: readonly CalendarItem[],
   date: string,
-): { total: number; done: number } {
+): { total: number; done: number; extra: number } {
   const list = items.filter((i) => i.date === date && i.sourceType !== 'event');
   const total = Math.min(list.length, MAX_DOTS);
-  const done = Math.min(list.filter((i) => i.status === 'done').length, total);
-  return { total, done };
+  const finished = list.filter((i) => i.status === 'done').length;
+  const done = finished === list.length ? total : Math.min(finished, total - 1);
+  return { total, done, extra: list.length - total };
 }
 
 /** Which kinds of item the schedule's display menu has switched on. */

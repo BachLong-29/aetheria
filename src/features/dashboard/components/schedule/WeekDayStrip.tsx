@@ -130,7 +130,7 @@ export function WeekDayStrip({
                   <span className="text-[17px] font-bold leading-none [font-family:var(--f-title)]">
                     {Number(day.slice(8, 10))}
                   </span>
-                  <span className="flex h-1 gap-0.5" aria-hidden="true">
+                  <span className="flex h-2 items-center gap-0.5" aria-hidden="true">
                     {Array.from({ length: dots.total }).map((_, k) => (
                       <span
                         key={k}
@@ -146,6 +146,11 @@ export function WeekDayStrip({
                         )}
                       />
                     ))}
+                    {dots.extra > 0 && (
+                      <span className="ml-0.5 text-[8px] font-bold leading-none">
+                        +{dots.extra}
+                      </span>
+                    )}
                   </span>
                 </button>
               );

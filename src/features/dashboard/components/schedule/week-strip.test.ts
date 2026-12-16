@@ -60,7 +60,7 @@ function item(over: Partial<CalendarItem>): CalendarItem {
 describe('dayDots', () => {
   it('counts the items of that day only', () => {
     const items = [item({ id: 'a' }), item({ id: 'b' }), item({ id: 'c', date: '2026-12-02' })];
-    expect(dayDots(items, '2026-12-01')).toEqual({ total: 2, done: 0 });
+    expect(dayDots(items, '2026-12-01')).toEqual({ total: 2, done: 0, extra: 0 });
   });
 
   it('counts done items', () => {
@@ -69,7 +69,7 @@ describe('dayDots', () => {
       item({ id: 'b' }),
       item({ id: 'c', status: 'done' }),
     ];
-    expect(dayDots(items, '2026-12-01')).toEqual({ total: 3, done: 2 });
+    expect(dayDots(items, '2026-12-01')).toEqual({ total: 3, done: 2, extra: 0 });
   });
 
   it('leaves events out: they cannot be ticked', () => {
@@ -77,18 +77,28 @@ describe('dayDots', () => {
       item({ id: 'a', sourceType: 'event' }),
       item({ id: 'b', sourceType: 'event', status: 'done' }),
     ];
-    expect(dayDots(items, '2026-12-01')).toEqual({ total: 0, done: 0 });
+    expect(dayDots(items, '2026-12-01')).toEqual({ total: 0, done: 0, extra: 0 });
   });
 
-  it('caps the dots at four, keeping done within the cap', () => {
-    const items = Array.from({ length: 6 }, (_, i) =>
-      item({ id: `i${i}`, status: i < 5 ? 'done' : 'planned' }),
+  const six = (doneCount: number) =>
+    Array.from({ length: 6 }, (_, i) =>
+      item({ id: `i${i}`, status: i < doneCount ? 'done' : 'planned' }),
     );
-    expect(dayDots(items, '2026-12-01')).toEqual({ total: 4, done: 4 });
+
+  it('caps the dots at four and counts the rest', () => {
+    expect(dayDots(six(2), '2026-12-01')).toEqual({ total: 4, done: 2, extra: 2 });
+  });
+
+  it('leaves a dot unfilled while a capped day still has work left', () => {
+    expect(dayDots(six(5), '2026-12-01')).toEqual({ total: 4, done: 3, extra: 2 });
+  });
+
+  it('fills every dot once a capped day is finished', () => {
+    expect(dayDots(six(6), '2026-12-01')).toEqual({ total: 4, done: 4, extra: 2 });
   });
 
   it('is empty for a day with nothing', () => {
-    expect(dayDots([], '2026-12-01')).toEqual({ total: 0, done: 0 });
+    expect(dayDots([], '2026-12-01')).toEqual({ total: 0, done: 0, extra: 0 });
   });
 });
 
