@@ -11,14 +11,14 @@ import { Link } from '@/i18n/navigation';
 import { ScheduleDisplayMenu } from './ScheduleDisplayMenu';
 import { useScheduleState, type ScheduleSubTab } from '../../hooks/useScheduleState';
 import type { CenterTab } from '../../types';
-import { MonthView } from './MonthView';
+import { PlannerView } from './PlannerView';
 import { ScheduleDayViewPanel } from './ScheduleDayViewPanel';
 import { WeekDayStrip } from './WeekDayStrip';
 import { WeekView } from './WeekView';
 import { dayLoad, shiftDay, weekDaysOf } from './week-strip';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useCalendar } from '@/features/schedule/hooks/useCalendar';
-import { todayISO } from '@/features/tasks/utils/date.utils';
+import { toLocalDate, todayISO } from '@/features/tasks/utils/date.utils';
 
 /** A one-shot request to switch the schedule sub-tab; `nonce` re-triggers even for a repeat target. */
 export interface ScheduleSubTabRequest {
@@ -31,22 +31,16 @@ interface ScheduleViewProps {
   subTabRequest?: ScheduleSubTabRequest | null;
 }
 
-/**
- * Sub-tabs on offer. Month is parked for now — put `'month'` back here and the
- * view, its state and its navigation all light up again; nothing else was
- * removed.
- */
-const SUB_TABS = ['day', 'week'] as const;
+/** Sub-tabs on offer. `month` is the planner: a calendar over the picked day's list. */
+const SUB_TABS = ['day', 'week', 'month'] as const;
 
 export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps) {
   const tDash = useTranslations('dashboard');
   const tShare = useTranslations('share');
   const {
     tab,
-    year,
     dayDate,
     weekStart,
-    month,
     display,
     setTab,
     setYear,
@@ -68,7 +62,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
   const narrow = useMediaQuery('(max-width: 767px)');
   // Where the day panel's "+ New" lands on a narrow screen: this row, beside the filters.
   useEffect(() => {
-    if (narrow && tab !== 'day') setTab('day');
+    if (narrow && tab === 'week') setTab('day');
   }, [narrow, tab, setTab]);
 
   function changeDay(d: string) {
@@ -100,18 +94,20 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
     ).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const stripRange = `${fmtShort(stripDays[0] ?? weekStart)} – ${fmtShort(stripDays[6] ?? weekStart)}, ${(stripDays[6] ?? weekStart).slice(0, 4)}`;
 
-  const monthHidden = !(SUB_TABS as readonly ScheduleSubTab[]).includes('month');
-  useEffect(() => {
-    if (monthHidden && tab === 'month') setTab('day');
-  }, [monthHidden, tab, setTab]);
-
   useEffect(() => {
     if (!pendingNav) return;
     if (pendingNav.year !== undefined) setYear(pendingNav.year);
     setTab(pendingNav.tab);
     if (pendingNav.dayDate) setDayDate(pendingNav.dayDate);
     if (pendingNav.weekStart) setWeekStart(pendingNav.weekStart);
-    if (pendingNav.month !== undefined) setMonth(pendingNav.month);
+    if (pendingNav.month !== undefined) {
+      setMonth(pendingNav.month);
+      // The planner is driven by a day, not by a month.
+      if (pendingNav.tab === 'month' && !pendingNav.dayDate) {
+        const first = new Date(pendingNav.year ?? new Date().getFullYear(), pendingNav.month, 1);
+        setDayDate(toLocalDate(first));
+      }
+    }
     setPendingNav(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingNav]);
@@ -132,11 +128,6 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
     display.showEvents,
   ].filter((on) => !on).length;
 
-  function handleNavigateDay(date: string) {
-    setDayDate(date);
-    setTab('day');
-  }
-
   function handleWeekNavigateDay(date: string) {
     setDayDate(date);
     setTab('day');
@@ -156,12 +147,22 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
               className={cn(subTab, tab === t && subTabActive)}
               onClick={() => setTab(t)}
             >
-              {t.charAt(0).toUpperCase() + t.slice(1)}
+              {t === 'month' ? tDash('planner.tab') : t.charAt(0).toUpperCase() + t.slice(1)}
             </button>
           ))}
         </div>
 
         <div className={rightControls}>
+          {/* Narrow screens have no sub-tabs, so the planner gets its own switch. */}
+          <button
+            type="button"
+            className={cn(toggleBtn, 'h-8 md:hidden', tab === 'month' && toggleBtnActive)}
+            aria-pressed={tab === 'month'}
+            onClick={() => setTab(tab === 'month' ? 'day' : 'month')}
+          >
+            🗓 {tDash('planner.tab')}
+          </button>
+
           {/* Below sm the labelled buttons cannot share a row with the sub-tabs, and a second row
               comes straight out of the day list. Share and the filters go behind one button that
               opens a sheet. */}
@@ -310,18 +311,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
           />
         )}
         {tab === 'month' && (
-          <MonthView
-            year={year}
-            month={month}
-            display={display}
-            quests={[]}
-            onMonthChange={(m, y) => {
-              setMonth(m);
-              setYear(y);
-            }}
-            onNavigateDay={handleNavigateDay}
-            onNavigateTab={onNavigateTab}
-          />
+          <PlannerView date={dayDate} display={display} onDateChange={changeDay} />
         )}
       </div>
     </div>

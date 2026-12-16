@@ -12,6 +12,8 @@ export interface INote extends Document {
   _id: mongoose.Types.ObjectId;
   userId: mongoose.Types.ObjectId;
   content: string;
+  /** `YYYY-MM-DD` when the note belongs to one day in the planner. */
+  date?: string;
   /** Set when the note has been dealt with. The row stays, struck through. */
   archivedAt?: Date;
   createdAt: Date;
@@ -32,6 +34,7 @@ const noteSchema = new Schema<INote>(
       trim: true,
       maxlength: 2000,
     },
+    date: { type: String },
     archivedAt: { type: Date },
   },
   { timestamps: true },

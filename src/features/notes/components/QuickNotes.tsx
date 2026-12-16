@@ -4,12 +4,13 @@ import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Modal, ModalBody, ModalHead } from '@/components/ui/Modal';
+import { ShowMoreButton } from '@/components/ui/ShowMoreButton';
 import { SkelBlock } from '@/components/ui/Skeleton';
 import { AddTaskModal } from '@/features/tasks/components/shared/AddTaskModal';
 import { cn } from '@/libs/utils';
 import { useUIStore } from '@/stores/ui.store';
 
-import { useCreateNote, useNotes, useToggleNoteArchived } from '../hooks/useNotes';
+import { useCreateNote, useDeleteNote, useNotes, useToggleNoteArchived } from '../hooks/useNotes';
 
 /**
  * Catch a thought in one tap.
@@ -47,6 +48,9 @@ export function QuickNotes() {
   );
   const createNote = useCreateNote();
   const toggleArchived = useToggleNoteArchived();
+  const deleteNote = useDeleteNote();
+  // The note whose ✕ was tapped once; only a second tap removes it.
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   const [draft, setDraft] = useState('');
   const [promoting, setPromoting] = useState<string | null>(null);
@@ -135,6 +139,12 @@ export function QuickNotes() {
                           done ? 'text-[var(--text-lo)] line-through' : 'text-[var(--text-hi)]',
                         )}
                       >
+                        {/* A note written for one day leads with it — `2026-12-17` → `17/12`. */}
+                        {note.date && (
+                          <span className="mr-1.5 font-bold text-[var(--gold)]">
+                            {note.date.slice(8, 10)}/{note.date.slice(5, 7)}
+                          </span>
+                        )}
                         {note.content}
                       </p>
 
@@ -146,6 +156,22 @@ export function QuickNotes() {
                       >
                         → Task
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (confirmingId !== note.id) return setConfirmingId(note.id);
+                          setConfirmingId(null);
+                          deleteNote.mutate(note.id);
+                        }}
+                        onBlur={() => setConfirmingId(null)}
+                        disabled={deleteNote.isPending && deleteNote.variables === note.id}
+                        title="Delete note"
+                        aria-label={confirmingId === note.id ? 'Confirm delete' : 'Delete note'}
+                        className={cn(toTask, remove, confirmingId === note.id && removeArmed)}
+                      >
+                        {confirmingId === note.id ? 'Delete?' : '✕'}
+                      </button>
                     </div>
                   );
                 })}
@@ -153,14 +179,9 @@ export function QuickNotes() {
             )}
 
             {doneCount > 0 && (
-              <button
-                type="button"
-                aria-pressed={showDone}
-                onClick={() => setShowDone((v) => !v)}
-                className={doneToggle}
-              >
+              <ShowMoreButton expanded={showDone} onClick={() => setShowDone((v) => !v)}>
                 {showDone ? 'Hide done' : `Show done (${doneCount})`}
-              </button>
+              </ShowMoreButton>
             )}
           </div>
         </ModalBody>
@@ -203,7 +224,5 @@ const toTask = cn(
   'transition-colors hover:border-[var(--gold)] hover:text-[var(--gold)]',
 );
 
-const doneToggle = cn(
-  'self-start text-[10px] font-bold tracking-[0.06em] text-[var(--text-lo)] uppercase',
-  '[font-family:var(--f-title)] transition-colors hover:text-[var(--gold)]',
-);
+const remove = 'hover:border-[var(--rose)] hover:text-[var(--rose)]';
+const removeArmed = 'border-[var(--rose)] text-[var(--rose)]';

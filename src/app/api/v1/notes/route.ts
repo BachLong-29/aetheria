@@ -11,12 +11,17 @@ import type { Note } from '@/types/note';
 
 const createSchema = z.object({
   content: z.string().trim().min(1, 'Write something first').max(2000),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 
 export function serialize(n: INote): Note {
   return {
     id: n._id.toString(),
     content: n.content,
+    date: n.date,
     archivedAt: n.archivedAt?.toISOString(),
     createdAt: n.createdAt.toISOString(),
     updatedAt: n.updatedAt.toISOString(),
@@ -47,7 +52,7 @@ export const POST = asyncHandler(async (req: NextRequest) => {
 
   await connectDB();
 
-  const note = await NoteModel.create({ userId: user.sub, content: data.content });
+  const note = await NoteModel.create({ userId: user.sub, content: data.content, date: data.date });
 
   return createdResponse(serialize(note));
 });

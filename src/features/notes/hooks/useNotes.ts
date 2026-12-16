@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { noteEndpoints } from '@/services/endpoints/notes';
-import type { Note } from '@/types';
+import type { CreateNotePayload, Note } from '@/types';
 
 const NOTES_KEY = ['notes'] as const;
 
@@ -22,8 +22,9 @@ export function useCreateNote() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (content: string) => {
-      const { data } = await noteEndpoints.create({ content });
+    mutationFn: async (input: string | CreateNotePayload) => {
+      const payload = typeof input === 'string' ? { content: input } : input;
+      const { data } = await noteEndpoints.create(payload);
       return data.data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: NOTES_KEY }),
@@ -55,6 +56,18 @@ export function useToggleNoteArchived() {
     onError: (_err, _vars, context) => {
       if (context?.previous) queryClient.setQueryData(NOTES_KEY, context.previous);
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: NOTES_KEY }),
+  });
+}
+
+export function useDeleteNote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await noteEndpoints.remove(id);
+    },
+    // Refetched either way: a refused delete puts the row straight back.
     onSettled: () => queryClient.invalidateQueries({ queryKey: NOTES_KEY }),
   });
 }

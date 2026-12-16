@@ -8,4 +8,6 @@ export const noteEndpoints = {
 
   update: (id: string, payload: UpdateNotePayload) =>
     apiClient.patch<ApiResponse<Note>>(`/notes/${id}`, payload),
+
+  remove: (id: string) => apiClient.delete<ApiResponse<null>>(`/notes/${id}`),
 };

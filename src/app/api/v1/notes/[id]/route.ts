@@ -35,3 +35,17 @@ export const PATCH = asyncHandler(async (req: NextRequest, ctx) => {
 
   return successResponse(serialize(note));
 });
+
+// DELETE /api/v1/notes/[id] — gone for good; archiving is the reversible way out
+export const DELETE = asyncHandler(async (req: NextRequest, ctx) => {
+  const user = getAuthUser(req);
+  if (!user) return unauthorizedResponse();
+
+  await connectDB();
+
+  const { id } = await ctx.params;
+  const note = await NoteModel.findOneAndDelete({ _id: id, userId: user.sub });
+  if (!note) return notFoundResponse('Note not found');
+
+  return successResponse(null, 'Note deleted');
+});
