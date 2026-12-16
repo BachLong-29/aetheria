@@ -5,7 +5,7 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 ## Project Overview
 
 **Aetheria** is a gamified personal dashboard: tasks, habits and events are played as quests that
-pay out XP and coins, alongside a finance module (wallets, budgets, gold, SePay bank sync), goals,
+pay out XP and coins, alongside a finance module (wallets, budgets, gold, SePay bank sync),
 a reward marketplace and an AI task assistant. One Next.js app serves both the web UI and the
 `/api/v1` REST API.
 

@@ -112,12 +112,6 @@ export function GlobalSearch() {
         label: `${tNav('finance')} · ${tFinance('tabs.budget')}`,
       },
       {
-        href: '/finance/goals',
-        icon: '🎯',
-        label: `${tNav('finance')} · ${tFinance('tabs.goals')}`,
-        keywords: ['savings'],
-      },
-      {
         href: '/finance/transactions',
         icon: '📄',
         label: `${tNav('finance')} · ${tFinance('tabs.transactions')}`,

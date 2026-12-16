@@ -18,11 +18,6 @@ const TABS = [
     match: (p: string) => p.startsWith('/finance/budget'),
   },
   {
-    href: '/finance/goals',
-    key: 'goals',
-    match: (p: string) => p.startsWith('/finance/goals'),
-  },
-  {
     href: '/finance/transactions',
     key: 'transactions',
     match: (p: string) => p.startsWith('/finance/transactions'),

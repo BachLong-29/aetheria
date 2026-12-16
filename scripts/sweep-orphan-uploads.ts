@@ -7,7 +7,7 @@
  * aetheria-docs/requirements/task-attachments.md.
  *
  * A file is deleted only when it is NOT in the set of images the database still points at (icon
- * or attachment on a task, habit, event, project, wallet, finance category, goal or reward —
+ * or attachment on a task, habit, event, project, wallet, finance category or reward —
  * archived records count, they can be restored) AND it is older than the grace period, so an
  * image whose form is still open is left alone.
  *
@@ -37,7 +37,6 @@ const REFERENCING: Record<string, string[]> = {
   projects: ['icon'],
   wallets: ['icon'],
   financecategories: ['icon'],
-  financegoals: ['icon'],
   rewards: ['icon'],
 };
 

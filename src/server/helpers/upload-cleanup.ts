@@ -3,7 +3,6 @@ import { v2 as cloudinary } from 'cloudinary';
 
 import { EventModel } from '@/server/models/event.model';
 import { FinanceCategoryModel } from '@/server/models/finance-category.model';
-import { FinanceGoalModel } from '@/server/models/finance-goal.model';
 import { HabitModel } from '@/server/models/habit.model';
 import { ProjectModel } from '@/server/models/project.model';
 import { RewardModel } from '@/server/models/reward.model';
@@ -43,7 +42,6 @@ async function stillReferenced(userId: IdLike, url: string): Promise<boolean> {
     ProjectModel.exists(byIcon),
     WalletModel.exists(byIcon),
     FinanceCategoryModel.exists(byIcon),
-    FinanceGoalModel.exists(byIcon),
     RewardModel.exists(byIcon),
   ]);
   return hits.some(Boolean);

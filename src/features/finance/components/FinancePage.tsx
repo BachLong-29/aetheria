@@ -8,21 +8,17 @@ import { buttonVariants } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
 import { GoldPanel } from '@/components/common/GoldPanel';
 import { Link } from '@/i18n/navigation';
-import type { FinanceGoal } from '@/types';
 
 import { useWallets } from '../hooks/useWallets';
 import { useFinanceCategories } from '../hooks/useFinanceCategories';
 import { useBudgets } from '../hooks/useBudgets';
 import { useFinanceOverview } from '../hooks/useFinanceOverview';
-import { useGoals } from '../hooks/useGoals';
 import { useForecast } from '../hooks/useForecast';
 import type { QuickEntryDraft } from '../quick-entry';
 import { currentMonthKey } from '../utils';
 import { FinancePageHeader } from './FinancePageHeader';
 import { MonthStepper } from './MonthStepper';
 import { TransactionFormModal } from './TransactionFormModal';
-import { GoalContributionModal } from './GoalContributionModal';
-import { AllocationBanner } from './overview/AllocationBanner';
 import { MonthlyReportBanner } from './overview/MonthlyReportBanner';
 import { BalanceCard } from './overview/BalanceCard';
 import { BalanceForecastCard } from './overview/BalanceForecastCard';
@@ -30,13 +26,12 @@ import { BudgetProgressCard } from './overview/BudgetProgressCard';
 import { LeftToSpendCard } from './overview/LeftToSpendCard';
 import { MonthSummaryCard } from './overview/MonthSummaryCard';
 import { RecentTransactionsCard } from './overview/RecentTransactionsCard';
-import { SavingsGoalsCard } from './overview/SavingsGoalsCard';
 import { TopSpendingCard } from './overview/TopSpendingCard';
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
-type MobileGroup = 'budget' | 'spending' | 'goals';
+type MobileGroup = 'budget' | 'spending';
 
 function subscribeToDesktopQuery(callback: () => void) {
   const mql = window.matchMedia(DESKTOP_QUERY);
@@ -69,8 +64,8 @@ function useIsDesktop(): boolean {
 
 /**
  * Finance overview — what's in the accounts, how the month is going, how much is still safe to
- * spend, whether the savings goals are on pace, and where the balance is heading. Managing
- * wallets, budgets, goals and the full ledger each live in their own tab.
+ * spend, and where the balance is heading. Managing
+ * wallets, budgets and the full ledger each live in their own tab.
  */
 export function FinancePage() {
   const t = useTranslations('finance');
@@ -79,7 +74,6 @@ export function FinancePage() {
   const [month, setMonth] = useState(currentMonthKey());
   const [showAddTx, setShowAddTx] = useState(false);
   const [quickDraft, setQuickDraft] = useState<QuickEntryDraft | null>(null);
-  const [contributingGoal, setContributingGoal] = useState<FinanceGoal | null>(null);
   const [mobileGroup, setMobileGroup] = useState<MobileGroup>('budget');
   const isDesktop = useIsDesktop();
 
@@ -87,17 +81,10 @@ export function FinancePage() {
   const { data: categories = [] } = useFinanceCategories();
   const { data: budgets = [], isLoading: budgetsLoading } = useBudgets(month);
   const { data: overview = null, isLoading: overviewLoading } = useFinanceOverview(month);
-  const { data: goals = [], isLoading: goalsLoading } = useGoals(month);
   const { data: forecast = null, isLoading: forecastLoading } = useForecast();
 
   const overallBudget = budgets.find((b) => b.categoryId === null) ?? null;
   const hasWallets = wallets.length > 0;
-
-  // Nag about the goal that's furthest from its monthly share — one decision, not a list.
-  const goalToAllocate =
-    goals
-      .filter((g) => g.status === 'active' && g.unallocatedThisMonth > 0)
-      .sort((a, b) => b.unallocatedThisMonth - a.unallocatedThisMonth)[0] ?? null;
 
   function handleQuickAdd(draft: QuickEntryDraft) {
     setQuickDraft(draft);
@@ -160,12 +147,6 @@ export function FinancePage() {
             <div className="flex flex-col gap-2 sm:gap-4">
               <MonthlyReportBanner month={month} />
 
-              <AllocationBanner
-                goal={goalToAllocate}
-                month={month}
-                onAllocate={setContributingGoal}
-              />
-
               {/* Always visible — the cards worth seeing without tapping anything. */}
               <BalanceCard wallets={wallets} isLoading={walletsLoading} />
               <MonthSummaryCard overview={overview} month={month} isLoading={overviewLoading} />
@@ -187,11 +168,6 @@ export function FinancePage() {
                       overview={overview}
                       isLoading={budgetsLoading || overviewLoading}
                     />
-                    <SavingsGoalsCard
-                      goals={goals}
-                      isLoading={goalsLoading}
-                      onContribute={setContributingGoal}
-                    />
                     <BalanceForecastCard forecast={forecast} isLoading={forecastLoading} />
                     <RecentTransactionsCard
                       overview={overview}
@@ -212,7 +188,6 @@ export function FinancePage() {
                     tabs={[
                       { key: 'budget', label: t('overview.groupBudget') },
                       { key: 'spending', label: t('overview.groupSpending') },
-                      { key: 'goals', label: t('overview.groupGoals') },
                     ]}
                   />
 
@@ -234,6 +209,7 @@ export function FinancePage() {
                   {mobileGroup === 'spending' && (
                     <div className="flex flex-col gap-2">
                       <TopSpendingCard overview={overview} isLoading={overviewLoading} />
+                      <BalanceForecastCard forecast={forecast} isLoading={forecastLoading} />
                       <RecentTransactionsCard
                         overview={overview}
                         categories={categories}
@@ -241,17 +217,6 @@ export function FinancePage() {
                         isLoading={overviewLoading}
                         onQuickAdd={handleQuickAdd}
                       />
-                    </div>
-                  )}
-
-                  {mobileGroup === 'goals' && (
-                    <div className="flex flex-col gap-2">
-                      <SavingsGoalsCard
-                        goals={goals}
-                        isLoading={goalsLoading}
-                        onContribute={setContributingGoal}
-                      />
-                      <BalanceForecastCard forecast={forecast} isLoading={forecastLoading} />
                     </div>
                   )}
                 </div>
@@ -267,12 +232,6 @@ export function FinancePage() {
         wallets={wallets}
         categories={categories}
         draft={quickDraft}
-      />
-
-      <GoalContributionModal
-        goal={contributingGoal}
-        mode="add"
-        onClose={() => setContributingGoal(null)}
       />
     </>
   );

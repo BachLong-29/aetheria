@@ -222,62 +222,6 @@ export interface FinanceOverview {
   recent: OverviewTransaction[];
 }
 
-export type FinanceGoalStatus = 'active' | 'completed' | 'archived';
-
-/** A savings goal with its funding progress for a given month. */
-export interface FinanceGoal {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-  targetAmount: number;
-  currentAmount: number;
-  remaining: number;
-  progress: number;
-  targetDate: string | null;
-  status: FinanceGoalStatus;
-  monthsLeft: number | null;
-  requiredMonthly: number | null;
-  requiredDaily: number | null;
-  contributedThisMonth: number;
-  unallocatedThisMonth: number;
-  onTrack: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreateFinanceGoalPayload {
-  name: string;
-  icon: string;
-  color: TaskColor;
-  targetAmount: number;
-  targetDate?: string;
-}
-
-export interface UpdateFinanceGoalPayload {
-  name?: string;
-  icon?: string;
-  color?: TaskColor;
-  targetAmount?: number;
-  targetDate?: string | null;
-  status?: 'active' | 'archived';
-}
-
-export interface CreateContributionPayload {
-  amount: number;
-  date?: string;
-  note?: string;
-}
-
-export interface GoalContribution {
-  id: string;
-  goalId: string;
-  amount: number;
-  date: string;
-  note?: string;
-  createdAt: string;
-}
-
 export interface ForecastPoint {
   month: string;
   balance: number;

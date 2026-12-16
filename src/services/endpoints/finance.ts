@@ -20,11 +20,6 @@ import type {
   ImportBudgetsResult,
   UpdateBudgetPayload,
   FinanceOverview,
-  FinanceGoal,
-  CreateFinanceGoalPayload,
-  UpdateFinanceGoalPayload,
-  CreateContributionPayload,
-  GoalContribution,
   BalanceForecast,
   GoldPriceResponse,
   GoldAccount,
@@ -117,25 +112,6 @@ export const financeEndpoints = {
 
   importBudgets: (payload: ImportBudgetsPayload) =>
     apiClient.post<ApiResponse<ImportBudgetsResult>>('/finance/budgets/import', payload),
-
-  listGoals: (month: string, today: string, includeArchived = false) =>
-    apiClient.get<ApiResponse<FinanceGoal[]>>(
-      `/finance/goals?month=${month}&today=${today}${includeArchived ? '&includeArchived=true' : ''}`,
-    ),
-
-  createGoal: (payload: CreateFinanceGoalPayload) =>
-    apiClient.post<ApiResponse<FinanceGoal>>('/finance/goals', payload),
-
-  updateGoal: (id: string, payload: UpdateFinanceGoalPayload) =>
-    apiClient.patch<ApiResponse<FinanceGoal>>(`/finance/goals/${id}`, payload),
-
-  removeGoal: (id: string) => apiClient.delete<ApiResponse<null>>(`/finance/goals/${id}`),
-
-  listContributions: (goalId: string) =>
-    apiClient.get<ApiResponse<GoalContribution[]>>(`/finance/goals/${goalId}/contributions`),
-
-  addContribution: (goalId: string, payload: CreateContributionPayload) =>
-    apiClient.post<ApiResponse<FinanceGoal>>(`/finance/goals/${goalId}/contributions`, payload),
 
   getForecast: (today: string) =>
     apiClient.get<ApiResponse<BalanceForecast>>(`/finance/forecast?today=${today}`),

@@ -33,7 +33,7 @@ interface FinancePageHeaderProps {
 }
 
 /**
- * Shared header card for the finance sub-pages (Overview, Wallets, Budget, Goals, Transactions,
+ * Shared header card for the finance sub-pages (Overview, Wallets, Budget, Transactions,
  * Categories). Title sits alone on the left; `controls` + the primary action stay bundled as one
  * unit on the right, so on a narrow screen that whole unit wraps below the title at its own
  * natural width instead of stretching into an empty full-width row. The action collapses to an
