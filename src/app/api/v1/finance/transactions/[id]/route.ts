@@ -57,7 +57,9 @@ export const PATCH = asyncHandler(async (req: NextRequest, ctx) => {
   const nextType = data.type ?? existing.type;
   const nextAmount = data.amount ?? existing.amount;
 
-  if (data.walletId) {
+  // Clients resend the current wallet on every edit, so only a move has to land
+  // on an active one — history in a deleted wallet stays editable.
+  if (data.walletId && data.walletId !== existing.walletId.toString()) {
     const wallet = await WalletModel.findOne({
       _id: data.walletId,
       userId: user.sub,
