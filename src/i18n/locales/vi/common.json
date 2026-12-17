@@ -248,9 +248,9 @@
       "notePlaceholder": "Viết ghi chú…"
     },
     "greeting": {
-      "morning": "Chào buổi sáng, {name}",
-      "afternoon": "Chào buổi chiều, {name}",
-      "evening": "Chào buổi tối, {name}"
+      "morning": "Chào buổi sáng, <hero>{name}</hero>",
+      "afternoon": "Chào buổi chiều, <hero>{name}</hero>",
+      "evening": "Chào buổi tối, <hero>{name}</hero>"
     },
     "planning": {
       "sundayTitle": "Lên kế hoạch tuần 📋",

@@ -248,9 +248,9 @@
       "notePlaceholder": "เขียนโน้ต…"
     },
     "greeting": {
-      "morning": "สวัสดีตอนเช้า {name}",
-      "afternoon": "สวัสดีตอนบ่าย {name}",
-      "evening": "สวัสดีตอนเย็น {name}"
+      "morning": "สวัสดีตอนเช้า <hero>{name}</hero>",
+      "afternoon": "สวัสดีตอนบ่าย <hero>{name}</hero>",
+      "evening": "สวัสดีตอนเย็น <hero>{name}</hero>"
     },
     "planning": {
       "sundayTitle": "วางแผนสัปดาห์ของคุณ 📋",

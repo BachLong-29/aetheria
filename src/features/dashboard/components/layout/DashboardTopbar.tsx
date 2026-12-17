@@ -96,7 +96,16 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
           <div className="min-w-0 flex-1">
             <div className={headerDate}>{mounted ? shortDate : '\u00a0'}</div>
             <div className={headerGreeting}>
-              {mounted ? tDash(`greeting.${dayPart}`, { name: firstName }) : '\u00a0'}
+              {mounted
+                ? tDash.rich(`greeting.${dayPart}`, {
+                    name: firstName,
+                    hero: (chunks) => (
+                      <span className="[font-family:var(--font-bento),var(--f-title)]">
+                        {chunks}
+                      </span>
+                    ),
+                  })
+                : '\u00a0'}
             </div>
           </div>
 

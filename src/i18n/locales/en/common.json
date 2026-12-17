@@ -248,9 +248,9 @@
       "notePlaceholder": "Write a note…"
     },
     "greeting": {
-      "morning": "Good morning, {name}",
-      "afternoon": "Good afternoon, {name}",
-      "evening": "Good evening, {name}"
+      "morning": "Good morning, <hero>{name}</hero>",
+      "afternoon": "Good afternoon, <hero>{name}</hero>",
+      "evening": "Good evening, <hero>{name}</hero>"
     },
     "planning": {
       "sundayTitle": "Plan Your Week 📋",
