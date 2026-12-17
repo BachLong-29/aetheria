@@ -282,14 +282,14 @@ export function AssistantChat({
               <NoData icon="✨" title={t('emptyTitle')} message={t('emptyMessage')} />
               <div className="flex flex-wrap justify-center gap-2">
                 {SUGGESTIONS.map((key) => (
-                  <button
+                  <Button
                     key={key}
-                    type="button"
+                    variant="ghost"
                     onClick={() => send(t(`suggestions.${key}`))}
-                    className="rounded-full border border-[var(--border)] bg-[var(--bg-2)] px-3.5 py-2 text-[13px] text-[var(--text-hi)] transition-colors hover:border-[var(--gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+                    className="rounded-full border border-[var(--border)] bg-[var(--bg-2)] px-3.5 py-2 text-[13px] [font-family:inherit] font-normal normal-case tracking-normal text-[var(--text-hi)] hover:border-[var(--gold)]"
                   >
                     {t(`suggestions.${key}`)}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
