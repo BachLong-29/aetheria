@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/Button';
 import { Modal, ModalHead } from '@/components/ui/Modal';
 import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
@@ -11,6 +12,7 @@ import {
   type Notification,
 } from '../../hooks/useNotifications';
 import {
+  useClearNotifications,
   useDeleteNotification,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -85,8 +87,9 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
   const { data: notifications = [], isLoading } = useNotifications();
   const { data: unreadCount = 0 } = useUnreadNotificationCount();
   const { mutate: markRead } = useMarkNotificationRead();
-  const { mutate: markAllRead } = useMarkAllNotificationsRead();
+  const { mutate: markAllRead, isPending: markingAll } = useMarkAllNotificationsRead();
   const { mutate: dismiss } = useDeleteNotification();
+  const { mutate: clearAll, isPending: clearing } = useClearNotifications();
 
   const handleItemClick = (n: Notification) => {
     if (!n.isRead) markRead(n._id);
@@ -148,13 +151,24 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
   return (
     <Modal open onClose={onClose} maxWidth="480px" bottomSheet closeButton>
       <ModalHead title="Notifications" />
-      {unreadCount > 0 && (
-        <div className="flex justify-end px-4 pt-2">
-          <button type="button" className={markAllBtn} onClick={() => markAllRead()}>
-            Mark all read
-          </button>
-        </div>
-      )}
+      <div className="flex justify-end gap-2 px-4 pt-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => markAllRead()}
+          disabled={unreadCount === 0 || markingAll}
+        >
+          Mark all read
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => clearAll()}
+          disabled={notifications.length === 0 || clearing}
+        >
+          Clear all
+        </Button>
+      </div>
 
       {/* List */}
       <div className={list}>
@@ -197,9 +211,6 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
 }
 
 // ── Styles ────────────────────────────────────────────────────────────────────
-
-const markAllBtn =
-  'text-[10px] text-[var(--gold)] font-[var(--font-title)] tracking-[0.06em] cursor-pointer hover:opacity-70 transition-opacity';
 
 const list = 'relative max-h-[60dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]';
 

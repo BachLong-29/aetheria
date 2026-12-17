@@ -126,6 +126,27 @@ export function useDeleteNotification() {
   });
 }
 
+export function useClearNotifications() {
+  const queryClient = useQueryClient();
+  const addToast = useUIStore((s) => s.addToast);
+  return useMutation({
+    mutationFn: async () => {
+      await apiClient.delete('/notifications');
+    },
+    onMutate: async () => {
+      const snapshot = await snapshotNotifications(queryClient);
+      queryClient.setQueryData<Notification[]>(queryKeys.notifications.list(), []);
+      queryClient.setQueryData(queryKeys.notifications.unreadCount(), 0);
+      return snapshot;
+    },
+    onError: (_err, _vars, snapshot) => {
+      restoreNotifications(queryClient, snapshot);
+      addToast({ type: 'error', message: "Couldn't clear notifications." });
+    },
+    onSettled: () => invalidateNotifications(queryClient),
+  });
+}
+
 export function useCreateNotification() {
   const queryClient = useQueryClient();
   const addToast = useUIStore((s) => s.addToast);

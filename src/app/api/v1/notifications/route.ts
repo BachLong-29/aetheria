@@ -140,3 +140,20 @@ export const POST = asyncHandler(async (req: NextRequest) => {
 
   return createdResponse(notification);
 });
+
+// DELETE /api/v1/notifications — dismiss everything the reader can see right now.
+export const DELETE = asyncHandler(async (req: NextRequest) => {
+  const user = getAuthUser(req);
+  if (!user) return unauthorizedResponse();
+
+  await connectDB();
+
+  // Marked, not erased, like a single dismiss (see `dismissedAt` on the model). A reminder not
+  // yet due is not on screen, so it is left for when it is.
+  await NotificationModel.updateMany(
+    { userId: new mongoose.Types.ObjectId(user.sub), ...visibleNow(new Date()) },
+    { $set: { dismissedAt: new Date() } },
+  );
+
+  return successResponse({ ok: true });
+});
