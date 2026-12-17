@@ -4,8 +4,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui/Button';
-import { Modal, ModalHead, ModalBody, ModalFoot } from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { SkelBlock } from '@/components/ui/Skeleton';
 import { GoldPanel } from '@/components/common/GoldPanel';
 import { useUIStore } from '@/stores/ui.store';
@@ -168,31 +167,18 @@ export function WalletsPage() {
         account={goldAccount}
       />
 
-      <Modal open={!!deletingWallet} onClose={() => setDeletingWallet(null)} maxWidth="380px">
-        <ModalHead tag={t('accounts.deleteTag')} title={`🗑 ${t('accounts.deleteTitle')}`} />
-        <ModalBody>
-          <p className="text-[13px] leading-relaxed text-[var(--text-mid)]">
-            {t('accounts.deleteBody', { name: deletingWallet?.name ?? '' })}
-          </p>
-        </ModalBody>
-        <ModalFoot>
-          <Button
-            variant="ghost"
-            onClick={() => setDeletingWallet(null)}
-            disabled={deleteWallet.isPending}
-          >
-            {t('common.cancel')}
-          </Button>
-          <Button
-            variant="danger"
-            onClick={handleDeleteConfirm}
-            isLoading={deleteWallet.isPending}
-            disabled={deleteWallet.isPending}
-          >
-            {t('common.delete')}
-          </Button>
-        </ModalFoot>
-      </Modal>
+      <ConfirmDialog
+        open={!!deletingWallet}
+        onClose={() => setDeletingWallet(null)}
+        onConfirm={handleDeleteConfirm}
+        tag={t('accounts.deleteTag')}
+        icon="🗑"
+        title={t('accounts.deleteTitle')}
+        message={t('accounts.deleteBody', { name: deletingWallet?.name ?? '' })}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        loading={deleteWallet.isPending}
+      />
     </>
   );
 }

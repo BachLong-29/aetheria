@@ -6,8 +6,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 
 import { Icon } from '@/components/common/Icon';
-import { Button } from '@/components/ui/Button';
-import { Modal, ModalHead, ModalBody, ModalFoot } from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { SkelBlock } from '@/components/ui/Skeleton';
 import { GoldPanel } from '@/components/common/GoldPanel';
 import { cn } from '@/libs/utils';
@@ -181,48 +180,35 @@ export function FinanceCategoriesPage() {
         }
       />
 
-      <Modal open={!!deleting} onClose={() => setDeleting(null)} maxWidth="380px">
-        <ModalHead tag={t('categories.deleteTag')} title={`🗑 ${t('categories.deleteTitle')}`} />
-        <ModalBody>
-          <p className="text-[13px] leading-relaxed text-[var(--text-mid)]">
-            {t('categories.confirmDelete', { name: deleting?.name ?? '' })}
-          </p>
-          {checkingDelete ? (
-            <p className="mt-2 text-[12px] text-[var(--text-lo)]">{t('categories.checking')}</p>
-          ) : deleteBlocked && deleteCheck ? (
-            <div
-              role="alert"
-              className="mt-3 flex flex-col gap-1 rounded-[var(--r-md)] border border-[var(--crimson)] p-3 text-[12px] leading-relaxed text-[var(--crimson)]"
-            >
-              {deleteCheck.transactions > 0 && (
-                <span>
-                  {t('categories.inUseTransactions', { count: deleteCheck.transactions })}
-                </span>
-              )}
-              {deleteCheck.budgets > 0 && (
-                <span>{t('categories.inUseBudgets', { count: deleteCheck.budgets })}</span>
-              )}
-            </div>
-          ) : null}
-        </ModalBody>
-        <ModalFoot>
-          <Button
-            variant="ghost"
-            onClick={() => setDeleting(null)}
-            disabled={deleteCategory.isPending}
+      <ConfirmDialog
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleDeleteConfirm}
+        tag={t('categories.deleteTag')}
+        icon="🗑"
+        title={t('categories.deleteTitle')}
+        message={t('categories.confirmDelete', { name: deleting?.name ?? '' })}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        loading={deleteCategory.isPending}
+        confirmDisabled={checkingDelete || deleteBlocked}
+      >
+        {checkingDelete ? (
+          <p className="mt-2 text-[12px] text-[var(--text-lo)]">{t('categories.checking')}</p>
+        ) : deleteBlocked && deleteCheck ? (
+          <div
+            role="alert"
+            className="mt-3 flex flex-col gap-1 rounded-[var(--r-md)] border border-[var(--crimson)] p-3 text-[12px] leading-relaxed text-[var(--crimson)]"
           >
-            {t('common.cancel')}
-          </Button>
-          <Button
-            variant="danger"
-            onClick={handleDeleteConfirm}
-            isLoading={deleteCategory.isPending}
-            disabled={deleteCategory.isPending || checkingDelete || deleteBlocked}
-          >
-            {t('common.delete')}
-          </Button>
-        </ModalFoot>
-      </Modal>
+            {deleteCheck.transactions > 0 && (
+              <span>{t('categories.inUseTransactions', { count: deleteCheck.transactions })}</span>
+            )}
+            {deleteCheck.budgets > 0 && (
+              <span>{t('categories.inUseBudgets', { count: deleteCheck.budgets })}</span>
+            )}
+          </div>
+        ) : null}
+      </ConfirmDialog>
     </>
   );
 }

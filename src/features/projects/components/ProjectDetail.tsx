@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { CoinIcon } from '@/components/common/CoinIcon';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Icon } from '@/components/common/Icon';
 import DashboardTopbar from '@/features/dashboard/components/layout/DashboardTopbar';
 import { useProfile } from '@/features/profile/hooks/useProfile';
@@ -57,6 +58,7 @@ export function ProjectDetail({ id }: { id: string }) {
   const toggleHideEmptyColumns = useUIStore((s) => s.toggleHideEmptyKanbanColumns);
 
   const [showEdit, setShowEdit] = useState(false);
+  const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [showAddTask, setShowAddTask] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
@@ -106,8 +108,7 @@ export function ProjectDetail({ id }: { id: string }) {
   }
 
   function handleArchive() {
-    if (!confirm('Archive this project? Its tasks will be hidden too.')) return;
-    archiveProject.mutate(id);
+    archiveProject.mutate(id, { onSettled: () => setConfirmingArchive(false) });
   }
   function handleComplete() {
     completeProject.mutate(id, {
@@ -209,7 +210,7 @@ export function ProjectDetail({ id }: { id: string }) {
               Edit
             </button>
             {!completed && (
-              <button type="button" onClick={handleArchive} className={btnGhost}>
+              <button type="button" onClick={() => setConfirmingArchive(true)} className={btnGhost}>
                 Archive
               </button>
             )}
@@ -315,6 +316,16 @@ export function ProjectDetail({ id }: { id: string }) {
         </div>
       </div>
 
+      <ConfirmDialog
+        open={confirmingArchive}
+        onClose={() => setConfirmingArchive(false)}
+        onConfirm={handleArchive}
+        danger={false}
+        title="Archive this project?"
+        message="Its tasks will be hidden too."
+        confirmLabel="Archive"
+        loading={archiveProject.isPending}
+      />
       <ProjectFormModal
         open={showEdit}
         onClose={() => setShowEdit(false)}

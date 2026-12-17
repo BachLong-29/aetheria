@@ -4,9 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui/Button';
 import { cn } from '@/libs/utils';
-import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { TaskDayView } from '@/features/tasks/components/day/TaskDayView';
 import { useEventOccurrences } from '@/features/events/hooks/useEvents';
 import { eventToUITask } from '@/features/tasks/data/adapters';
@@ -72,7 +71,6 @@ export function ScheduleDayViewPanel({
 
   // ── Create-modal + expand UI state ─────────────────────────────────────────
   const [deletingQuest, setDeletingQuest] = useState<UITask | null>(null);
-  const tCommon = useTranslations('common');
   const { mutate: deleteQuest, isPending: deletingQuestPending } = useDeleteQuest();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -199,46 +197,23 @@ export function ScheduleDayViewPanel({
       </div>
 
       {/* Quests have no edit path, so removing a mistaken one is the only repair */}
-      <Modal open={deletingQuest !== null} onClose={() => setDeletingQuest(null)} maxWidth="360px">
-        <ModalHead
-          title={
-            <>
-              <span className="text-[var(--rose)]">⚠</span> {t('quests.deleteTitle')}
-            </>
-          }
-        />
-        <ModalBody>
-          <p className="text-[12px] leading-relaxed text-[var(--text-mid)]">
-            {t.rich('quests.deleteConfirm', {
-              title: deletingQuest?.title ?? '',
-              strong: (chunks) => <strong className="text-[var(--text-hi)]">{chunks}</strong>,
-            })}
-          </p>
-        </ModalBody>
-        <ModalFoot>
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
-            <Button
-              variant="ghost"
-              onClick={() => setDeletingQuest(null)}
-              disabled={deletingQuestPending}
-              className="w-full justify-center sm:w-auto"
-            >
-              {tCommon('cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              disabled={deletingQuestPending}
-              onClick={() => {
-                if (deletingQuest?.sourceId) deleteQuest(deletingQuest.sourceId);
-                setDeletingQuest(null);
-              }}
-              className="w-full justify-center sm:w-auto"
-            >
-              {deletingQuestPending ? '…' : t('quests.deleteAction')}
-            </Button>
-          </div>
-        </ModalFoot>
-      </Modal>
+      <ConfirmDialog
+        open={deletingQuest !== null}
+        onClose={() => setDeletingQuest(null)}
+        onConfirm={() => {
+          if (deletingQuest?.sourceId) deleteQuest(deletingQuest.sourceId);
+          setDeletingQuest(null);
+        }}
+        icon="⚠"
+        title={t('quests.deleteTitle')}
+        message={t.rich('quests.deleteConfirm', {
+          title: deletingQuest?.title ?? '',
+          strong: (chunks) => <strong className="text-[var(--text-hi)]">{chunks}</strong>,
+        })}
+        confirmLabel={t('quests.deleteAction')}
+        loading={deletingQuestPending}
+        maxWidth="360px"
+      />
 
       <EditTaskModal
         task={editingTask}

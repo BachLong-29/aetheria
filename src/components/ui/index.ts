@@ -58,6 +58,7 @@ export {
   type ModalBodyProps,
   type ModalFootProps,
 } from './Modal';
+export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { Upload, type UploadFile, type UploadProps } from './Upload';
 export { DatePicker, type DatePickerProps } from './DatePicker';
 export { TimePicker, type TimePickerProps } from './TimePicker';

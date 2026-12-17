@@ -33,7 +33,7 @@ import { useUpdateHabit } from '../../hooks/useUpdateHabit';
 import { useUpdateTask } from '../../hooks/useUpdateTask';
 import type { CenterTab, Habit, HabitColor, Quest, Task, TaskColor } from '../../types';
 import type { ScheduleDisplayOptions } from '../../hooks/useScheduleState';
-import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { AddTaskModal } from '@/features/tasks/components/shared/AddTaskModal';
 import { EditTaskModal } from '@/features/tasks/components/shared/EditTaskModal';
@@ -159,7 +159,6 @@ export function WeekView({
   const [sessionPrompt, setSessionPrompt] = useState<SessionUpdateTarget | null>(null);
   const [plannerTask, setPlannerTask] = useState<PlannerTask | null>(null);
   const tDash = useTranslations('dashboard');
-  const tCommon = useTranslations('common');
   const tPlan = useTranslations('planWeek');
   const { weeks: plannedWeeks, isLoaded: plannedLoaded } = usePlannedWeeks();
 
@@ -700,46 +699,23 @@ export function WeekView({
       />
 
       {/* Quests have no edit path, so removing a mistaken one is the only repair */}
-      <Modal open={deletingQuest !== null} onClose={() => setDeletingQuest(null)} maxWidth="360px">
-        <ModalHead
-          title={
-            <>
-              <span className="text-[var(--rose)]">⚠</span> {tDash('quests.deleteTitle')}
-            </>
-          }
-        />
-        <ModalBody>
-          <p className="text-[12px] leading-relaxed text-[var(--text-mid)]">
-            {tDash.rich('quests.deleteConfirm', {
-              title: deletingQuest?.title ?? '',
-              strong: (chunks) => <strong className="text-[var(--text-hi)]">{chunks}</strong>,
-            })}
-          </p>
-        </ModalBody>
-        <ModalFoot>
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
-            <Button
-              variant="ghost"
-              onClick={() => setDeletingQuest(null)}
-              disabled={deletingQuestPending}
-              className="w-full justify-center sm:w-auto"
-            >
-              {tCommon('cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              disabled={deletingQuestPending}
-              onClick={() => {
-                if (deletingQuest) deleteQuest(deletingQuest.id);
-                setDeletingQuest(null);
-              }}
-              className="w-full justify-center sm:w-auto"
-            >
-              {deletingQuestPending ? '…' : tDash('quests.deleteAction')}
-            </Button>
-          </div>
-        </ModalFoot>
-      </Modal>
+      <ConfirmDialog
+        open={deletingQuest !== null}
+        onClose={() => setDeletingQuest(null)}
+        onConfirm={() => {
+          if (deletingQuest) deleteQuest(deletingQuest.id);
+          setDeletingQuest(null);
+        }}
+        icon="⚠"
+        title={tDash('quests.deleteTitle')}
+        message={tDash.rich('quests.deleteConfirm', {
+          title: deletingQuest?.title ?? '',
+          strong: (chunks) => <strong className="text-[var(--text-hi)]">{chunks}</strong>,
+        })}
+        confirmLabel={tDash('quests.deleteAction')}
+        loading={deletingQuestPending}
+        maxWidth="360px"
+      />
 
       {/* Move or skip one occurrence of a repeating event without touching the series */}
       <OccurrenceModal

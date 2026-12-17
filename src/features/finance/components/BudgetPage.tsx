@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/Button';
-import { Modal, ModalHead, ModalBody, ModalFoot } from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Progress, type ProgressVariant } from '@/components/ui/Progress';
 import { SkelBlock } from '@/components/ui/Skeleton';
 import { GoldPanel } from '@/components/common/GoldPanel';
@@ -259,34 +259,21 @@ export function BudgetPage() {
         defaultMonth={month}
       />
 
-      <Modal open={!!deletingBudget} onClose={() => setDeletingBudget(null)} maxWidth="380px">
-        <ModalHead tag={t('budget.deleteTag')} title={`🗑 ${t('budget.deleteTitle')}`} />
-        <ModalBody>
-          <p className="text-[13px] leading-relaxed text-[var(--text-mid)]">
-            {t('budget.confirmDelete', {
-              name: deletingBudget?.categoryId ? deletingBudget.categoryName : t('budget.overall'),
-              month: formatMonthLabel(month, locale),
-            })}
-          </p>
-        </ModalBody>
-        <ModalFoot>
-          <Button
-            variant="ghost"
-            onClick={() => setDeletingBudget(null)}
-            disabled={deleteBudget.isPending}
-          >
-            {t('common.cancel')}
-          </Button>
-          <Button
-            variant="danger"
-            onClick={handleDeleteConfirm}
-            isLoading={deleteBudget.isPending}
-            disabled={deleteBudget.isPending}
-          >
-            {t('common.delete')}
-          </Button>
-        </ModalFoot>
-      </Modal>
+      <ConfirmDialog
+        open={!!deletingBudget}
+        onClose={() => setDeletingBudget(null)}
+        onConfirm={handleDeleteConfirm}
+        tag={t('budget.deleteTag')}
+        icon="🗑"
+        title={t('budget.deleteTitle')}
+        message={t('budget.confirmDelete', {
+          name: deletingBudget?.categoryId ? deletingBudget.categoryName : t('budget.overall'),
+          month: formatMonthLabel(month, locale),
+        })}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        loading={deleteBudget.isPending}
+      />
     </div>
   );
 }

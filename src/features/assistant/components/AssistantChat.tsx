@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/Button';
-import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { NoData } from '@/components/ui/NoData';
 import { SkelBlock } from '@/components/ui/Skeleton';
 import { todayISO } from '@/features/tasks/utils/date.utils';
@@ -74,7 +74,6 @@ export function AssistantChat({
   className?: string;
 }) {
   const t = useTranslations('assistant');
-  const tCommon = useTranslations('common');
 
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState('');
@@ -405,34 +404,15 @@ export function AssistantChat({
         </div>
       </form>
 
-      <Modal open={confirmingClear} onClose={() => setConfirmingClear(false)} maxWidth="380px">
-        <ModalHead title={t('newChatTitle')} />
-        <ModalBody>
-          <p className="text-[12px] leading-relaxed text-[var(--text-mid)]">
-            {t('newChatMessage')}
-          </p>
-        </ModalBody>
-        <ModalFoot>
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
-            <Button
-              variant="ghost"
-              onClick={() => setConfirmingClear(false)}
-              disabled={clearing}
-              className="w-full justify-center sm:w-auto"
-            >
-              {tCommon('cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              onClick={startOver}
-              isLoading={clearing}
-              className="w-full justify-center sm:w-auto"
-            >
-              {t('newChatConfirm')}
-            </Button>
-          </div>
-        </ModalFoot>
-      </Modal>
+      <ConfirmDialog
+        open={confirmingClear}
+        onClose={() => setConfirmingClear(false)}
+        onConfirm={startOver}
+        title={t('newChatTitle')}
+        message={t('newChatMessage')}
+        confirmLabel={t('newChatConfirm')}
+        loading={clearing}
+      />
     </div>
   );
 }

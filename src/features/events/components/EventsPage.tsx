@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/common/Icon';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { NoData } from '@/components/ui/NoData';
 import { InputSearch } from '@/components/ui/InputSearch';
 import { SkelBlock } from '@/components/ui/Skeleton';
@@ -377,48 +377,28 @@ export function EventsPage() {
 
       <EventFormModal open={showForm} onClose={() => setShowForm(false)} event={editing} />
 
-      <Modal open={deleting !== null} onClose={() => setDeleting(null)} maxWidth="380px">
-        <ModalHead
-          title={
-            <>
-              <span className="text-[var(--rose)]">⚠</span> {t('page.deleteTitle')}
-            </>
-          }
-        />
-        <ModalBody>
-          <p className="text-[12px] leading-relaxed text-[var(--text-mid)]">
+      <ConfirmDialog
+        open={deleting !== null}
+        onClose={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          await deleteEvent.mutateAsync(deleting.id);
+          setDeleting(null);
+        }}
+        icon="⚠"
+        title={t('page.deleteTitle')}
+        message={
+          <>
             {t.rich('page.deleteConfirm', {
               title: deleting?.title ?? '',
               strong: (chunks) => <strong className="text-[var(--text-hi)]">{chunks}</strong>,
             })}
             {deleting?.recurrence ? ` ${t('page.deleteRecurringNote')}` : ''}
-          </p>
-        </ModalBody>
-        <ModalFoot>
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
-            <Button
-              variant="ghost"
-              onClick={() => setDeleting(null)}
-              disabled={deleteEvent.isPending}
-              className="w-full justify-center sm:w-auto"
-            >
-              {tc('cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              disabled={deleteEvent.isPending}
-              onClick={async () => {
-                if (!deleting) return;
-                await deleteEvent.mutateAsync(deleting.id);
-                setDeleting(null);
-              }}
-              className="w-full justify-center sm:w-auto"
-            >
-              {deleteEvent.isPending ? '…' : tc('delete')}
-            </Button>
-          </div>
-        </ModalFoot>
-      </Modal>
+          </>
+        }
+        confirmLabel={tc('delete')}
+        loading={deleteEvent.isPending}
+      />
     </div>
   );
 }
