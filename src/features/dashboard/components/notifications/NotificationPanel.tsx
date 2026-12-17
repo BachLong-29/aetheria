@@ -212,10 +212,11 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const list = 'relative max-h-[60dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]';
+const list =
+  'relative min-h-[40dvh] max-h-[60dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]';
 
 const emptyState =
-  'flex items-center justify-center h-[100px] text-[12px] text-[var(--text-lo)] font-[var(--font-title)] tracking-[0.05em]';
+  'flex items-center justify-center h-[40dvh] text-[12px] text-[var(--text-lo)] font-[var(--font-title)] tracking-[0.05em]';
 
 const item =
   'flex items-start gap-3 px-4 py-3 cursor-pointer border-b border-[var(--border)] last:border-b-0 transition-colors duration-150 hover:bg-[var(--panel2)]';
