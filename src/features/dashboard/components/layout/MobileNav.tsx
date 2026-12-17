@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
@@ -19,6 +19,13 @@ interface Props {
   onTabChange: (tab: CenterTab) => void;
   onPanelChange: (panel: MobilePanel) => void;
 }
+
+/**
+ * Where the tile last rested. The dashboard and every other page each mount their own nav, so
+ * crossing between them replaces the bar; without this the new bar would start on its final tab
+ * and the tile would pop there instead of sliding from the tab the user left.
+ */
+let lastActiveIndex: number | null = null;
 
 export const MobileNav = memo(function MobileNav({
   centerTab,
@@ -80,6 +87,10 @@ export const MobileNav = memo(function MobileNav({
   ];
 
   const activeIndex = items.findIndex((item) => item.isActive);
+  const [startIndex] = useState(lastActiveIndex);
+  useEffect(() => {
+    if (activeIndex >= 0) lastActiveIndex = activeIndex;
+  }, [activeIndex]);
 
   return (
     <nav aria-label="Main navigation" className={nav}>
@@ -88,7 +99,11 @@ export const MobileNav = memo(function MobileNav({
         <motion.span
           aria-hidden
           className={track}
-          initial={false}
+          initial={
+            startIndex !== null && startIndex !== activeIndex
+              ? { x: `${startIndex * 100}%` }
+              : false
+          }
           animate={{ x: `${activeIndex * 100}%` }}
           transition={reduceMotion ? { duration: 0 } : slide}
         >
