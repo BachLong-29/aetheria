@@ -69,7 +69,7 @@ export function RescheduleHabitModal({
 
   return (
     <Modal open onClose={onClose} maxWidth="380px" closeButton>
-      <ModalHead tag="Hourglass" title="Reschedule Ritual" />
+      <ModalHead tag="Hourglass" title="Reschedule Routine" />
       <ModalBody>
         <div className="flex flex-col gap-4">
           {/* Habit identity */}

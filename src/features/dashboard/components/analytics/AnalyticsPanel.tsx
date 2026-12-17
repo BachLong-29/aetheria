@@ -536,18 +536,18 @@ export function AnalyticsPanel() {
           icon: '✦',
           tone: 'violet',
           confidence: 100,
-          tag: 'Ritual Complete',
-          title: 'All habits cleared today',
-          body: `${habits.doneToday}/${habits.totalToday} habits done. Today's ritual is complete.`,
+          tag: 'Routine Complete',
+          title: 'All routines cleared today',
+          body: `${habits.doneToday}/${habits.totalToday} routines done. Today's routine is complete.`,
         });
       } else if (habitPct < 50 && habits.totalToday >= 3) {
         result.push({
           icon: '◈',
           tone: 'cyan',
           confidence: 82,
-          tag: 'Habit Alert',
-          title: `${habits.doneToday}/${habits.totalToday} habits done today`,
-          body: "Less than half of today's habits are complete. A quick session now will protect your streak.",
+          tag: 'Routine Alert',
+          title: `${habits.doneToday}/${habits.totalToday} routines done today`,
+          body: "Less than half of today's routines are complete. A quick session now will protect your streak.",
         });
       }
     }

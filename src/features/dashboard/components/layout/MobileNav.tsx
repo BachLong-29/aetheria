@@ -65,7 +65,11 @@ export const MobileNav = memo(function MobileNav({
     {
       // Opens the menu sheet; lit while one of the menu's pages is open.
       id: 'more',
-      icon: page ? <Icon icon={page.icon} className="text-[20px] leading-none" /> : ICONS.more,
+      icon: page ? (
+        <Icon icon={page.icon} className={cn('text-[20px] leading-none', pageGlyphOutline)} />
+      ) : (
+        ICONS.more
+      ),
       // The quest log is named in the dashboard's messages, the rest in the nav's.
       label: page ? (page.label === 'questLog' ? t('questLog') : tNav(page.label)) : t('tabs.more'),
       isActive: mobilePanel === 'timer',
@@ -162,6 +166,11 @@ export const ICONS = {
   ),
   more: lineIcon(<path d="M4 6h16M4 12h16M4 18h16" />),
 };
+
+// A menu page's emoji (💰 on /finance) is gold-toned like the tile it rides on and vanishes into it;
+// a thin dark edge keeps it readable on the tile and on the bar.
+const pageGlyphOutline =
+  '[filter:drop-shadow(0_0_1px_var(--on-gold-fill))_drop-shadow(0_0_1px_var(--on-gold-fill))]';
 
 const slide = { type: 'spring', stiffness: 420, damping: 30 } as const;
 const hop = { y: [0, -16, 0], scale: [1, 0.88, 1.06, 1], rotate: [0, -8, 0] };

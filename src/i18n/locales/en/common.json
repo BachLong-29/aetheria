@@ -43,8 +43,8 @@
       "tasks": "View tasks",
       "event": "View event",
       "events": "View events",
-      "habit": "View habit",
-      "habits": "View habits",
+      "habit": "View routine",
+      "habits": "View routines",
       "note": "View notes",
       "notes": "View notes"
     }
@@ -65,9 +65,9 @@
     "achievements": "Achievements"
   },
   "search": {
-    "placeholder": "Search tasks, habits, quests, projects, pages…",
+    "placeholder": "Search tasks, routines, quests, projects, pages…",
     "tasks": "Tasks",
-    "habits": "Habits",
+    "habits": "Routines",
     "quests": "Quests",
     "projects": "Projects",
     "pagesLabel": "Pages",
@@ -76,7 +76,7 @@
       "rewards": "Rewards",
       "events": "Events"
     },
-    "hint": "Type to search tasks, habits, quests, projects, pages…",
+    "hint": "Type to search tasks, routines, quests, projects, pages…",
     "empty": "No results for \"{query}\"",
     "askAssistant": {
       "group": "Assistant",
@@ -273,7 +273,7 @@
       "assistant": "Assistant",
       "ariaLabel": "Quick add",
       "quest": "New quest",
-      "habit": "New habit",
+      "habit": "New routine",
       "task": "Quick add task",
       "transaction": "Quick add transaction",
       "note": "Quick note"
@@ -305,7 +305,7 @@
       "empty": "No tasks for today. Add a quest above!",
       "sections": {
         "tasks": "Tasks",
-        "habits": "Habits",
+        "habits": "Routines",
         "quests": "Quests"
       }
     },
@@ -313,7 +313,7 @@
       "title": "Today's Schedule"
     },
     "habitPeek": {
-      "habit": "Habit",
+      "habit": "Routine",
       "active": "Active",
       "inactive": "Inactive",
       "schedule": "Schedule",
@@ -329,8 +329,8 @@
       "openQuestLog": "Open Quest Log",
       "quests": "Quests",
       "toggleQuests": "Toggle quests",
-      "habits": "Habits",
-      "toggleHabits": "Toggle habits",
+      "habits": "Routines",
+      "toggleHabits": "Toggle routines",
       "events": "Events",
       "toggleEvents": "Toggle events",
       "tasks": "Tasks",
@@ -401,28 +401,28 @@
       "stale": "Stale"
     },
     "habitPanel": {
-      "title": "Daily Habits",
+      "title": "Daily Routines",
       "manageCategories": "Manage Categories",
       "categories": "Categories",
-      "newHabit": "New Habit",
+      "newHabit": "New Routine",
       "all": "All",
-      "loading": "◆ Loading habits... ◆",
-      "emptyAll": "◆ No habits yet. Create one! ◆",
-      "emptyDay": "◆ No habits on {day} ◆",
-      "deleteTitle": "Delete Habit",
-      "deleteDescription": "This habit will be permanently removed and will no longer appear in your daily quests. This action cannot be undone.",
-      "deleteConfirm": "Delete Habit",
+      "loading": "◆ Loading routines... ◆",
+      "emptyAll": "◆ No routines yet. Create one! ◆",
+      "emptyDay": "◆ No routines on {day} ◆",
+      "deleteTitle": "Delete Routine",
+      "deleteDescription": "This routine will be permanently removed and will no longer appear in your daily quests. This action cannot be undone.",
+      "deleteConfirm": "Delete Routine",
       "activate": "Activate",
       "inactivate": "Inactivate",
-      "inactivateTitle": "Inactivate Habit",
-      "inactivateDescription": "This habit will be paused and will no longer appear in your daily quests. You can reactivate it anytime.",
-      "inactivateConfirm": "Inactivate Habit"
+      "inactivateTitle": "Inactivate Routine",
+      "inactivateDescription": "This routine will be paused and will no longer appear in your daily quests. You can reactivate it anytime.",
+      "inactivateConfirm": "Inactivate Routine"
     },
     "addHabitModal": {
-      "titleEdit": "Edit Habit",
-      "titleCreate": "New Habit",
+      "titleEdit": "Edit Routine",
+      "titleCreate": "New Routine",
       "fields": {
-        "habitName": "Habit Name",
+        "habitName": "Routine Name",
         "schedule": "Schedule",
         "duration": "Duration (minutes, optional)",
         "busy": "Takes up my time",
@@ -437,14 +437,14 @@
         "name": "e.g. Morning Meditation",
         "duration": "e.g. 30",
         "categoryName": "Category name...",
-        "note": "Any notes about this habit..."
+        "note": "Any notes about this routine..."
       },
       "actions": {
         "addTimeSlot": "Add time slot",
         "newCategory": "New",
         "saving": "Saving...",
         "saveChanges": "Save Changes",
-        "createHabit": "Create Habit"
+        "createHabit": "Create Routine"
       },
       "hints": {
         "alreadyInOtherSlot": "Already in another time slot — click to move here",
@@ -455,7 +455,7 @@
         "addCategory": "Add category",
         "changeIcon": "Change icon",
         "pickIcon": "Pick an icon",
-        "saveFailed": "Failed to save habit. Please try again."
+        "saveFailed": "Failed to save routine. Please try again."
       }
     },
     "guild": {
@@ -785,7 +785,7 @@
       "progress": "Progress",
       "edit": "Edit",
       "cloneTask": "Clone task",
-      "goToHabits": "Go to Habits",
+      "goToHabits": "Go to Routine",
       "moveToNextDay": "Move to next day",
       "deleteQuest": "Delete quest",
       "editSessions": "Sessions"
@@ -1399,7 +1399,7 @@
     },
     "categories": {
       "title": "Categories",
-      "subtitle": "Separate from your task and habit categories.",
+      "subtitle": "Separate from your task and routine categories.",
       "panel": "Finance categories",
       "expense": "Expense",
       "income": "Income",
@@ -1456,13 +1456,13 @@
     "markUndone": "Mark as not planned",
     "done": {
       "title": "Week planned!",
-      "body": "Your week is set. Events, habits and tasks are lined up, so go make it count.",
+      "body": "Your week is set. Events, routines and tasks are lined up, so go make it count.",
       "stay": "Stay here",
       "home": "Back to home"
     },
     "steps": {
       "events": "Events",
-      "habits": "Habits",
+      "habits": "Routines",
       "tasks": "Tasks",
       "quests": "Quests",
       "budget": "Budget",
@@ -1480,20 +1480,20 @@
       "paused": "paused"
     },
     "habits": {
-      "title": "Habits by weekday",
-      "hint": "Some habits change with the weekday. Check each day; tap a time to move that one session.",
-      "empty": "No active habits.",
-      "habit": "Habit",
+      "title": "Routines by weekday",
+      "hint": "Some routines change with the weekday. Check each day; tap a time to move that one session.",
+      "empty": "No active routines.",
+      "habit": "Routine",
       "moveHint": "Move this session",
       "movedHint": "Already moved for this day",
       "moveTitle": "Move {name} on {date} to",
       "save": "Save",
       "cancel": "Cancel",
-      "multiWarn": "This habit has several sessions that day; moving one moves the whole day to this time.",
+      "multiWarn": "This routine has several sessions that day; moving one moves the whole day to this time.",
       "failed": "Could not move it. Try again.",
-      "findOther": "Find another habit...",
+      "findOther": "Find another routine...",
       "inactive": "Inactive",
-      "editHabit": "Edit habit schedule",
+      "editHabit": "Edit routine schedule",
       "time": "Time"
     },
     "tasks": {
@@ -1552,7 +1552,7 @@
     "source": {
       "task": "Task",
       "quest": "Quest",
-      "habit": "Habit",
+      "habit": "Routine",
       "event": "Event",
       "mock": "Task"
     }

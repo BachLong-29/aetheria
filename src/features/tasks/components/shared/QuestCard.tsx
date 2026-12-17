@@ -253,7 +253,7 @@ export function QuestCard({
               {canEdit && (
                 <button
                   type="button"
-                  title={task.source === 'habit' ? 'Go to Habits' : 'Edit'}
+                  title={task.source === 'habit' ? 'Go to Routine' : 'Edit'}
                   className={actionBtn}
                   onClick={(e) => {
                     e.stopPropagation();

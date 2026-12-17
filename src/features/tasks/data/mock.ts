@@ -110,7 +110,7 @@ export interface CatMeta {
 export const TASK_CATEGORIES: CatMeta[] = [
   { id: 'focus', label: 'Focus', color: 'cyan', icon: '◈', desc: 'Deep work' },
   { id: 'create', label: 'Forge', color: 'mint', icon: '✦', desc: 'Build & ship' },
-  { id: 'habit', label: 'Ritual', color: 'gold', icon: '◉', desc: 'Daily habits' },
+  { id: 'habit', label: 'Routine', color: 'gold', icon: '◉', desc: 'Daily routines' },
   { id: 'reflect', label: 'Insight', color: 'violet', icon: '✧', desc: 'Reflect & plan' },
   { id: 'admin', label: 'Errands', color: 'rose', icon: '✕', desc: 'Admin & ops' },
   { id: 'health', label: 'Vitality', color: 'mint', icon: '❀', desc: 'Body & rest' },
