@@ -4,8 +4,13 @@ import { useCallback, useRef, useState, type UIEvent } from 'react';
 const DOWN_DISTANCE = 6;
 /** The header returns only at the very top; this much from it still counts as being there (px). */
 const TOP_EDGE = 2;
-/** The list must still be able to scroll this far once the header is gone, or it could never return. */
-const MIN_OVERFLOW = 96;
+/**
+ * Folding gives the list back the height of everything that folds with it (the progress block and
+ * the day strip, well over 100px). The list must overflow by more than that, or the fold lets it
+ * fit, the browser clamps it to the top, and the next scroll event reads that as "back at the top"
+ * and unfolds: the header then flips back and forth as the list is touched.
+ */
+const MIN_OVERFLOW = 260;
 /** Folding the header moves the scroll offset; that echo is not read as a gesture for this long (ms). */
 const SETTLE_MS = 400;
 

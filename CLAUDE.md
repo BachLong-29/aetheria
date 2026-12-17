@@ -76,6 +76,9 @@ src/
 - **Commits:** Conventional Commits (`feat:`, `fix:`, `chore:`…), enforced by commitlint + Husky.
 - **Responsive:** every new page or feature is mobile-first and must work at phone, tablet and
   desktop widths (Tailwind `sm:` / `md:` / `lg:`). Verify small viewports before calling it done.
+- **No focus ring on click:** a control never shows an outline or ring after a click or tap; only
+  keyboard focus (`:focus-visible`) does. `globals.css` already hides the rest, so don't add
+  `focus:ring-*` / `focus:outline-*` utilities. Use `focus-visible:` ones.
 - **i18n:** user-facing text goes through next-intl and must exist in `en`, `vi` and `th`.
 - **Keep the mobile app working:** changing an `/api/v1` response shape breaks `../aetheria-app`.
   Add fields; don't rename or remove them without updating the app.

@@ -362,6 +362,11 @@
   border-color: var(--border);
 }
 
+/* No focus ring after a mouse or touch click; keyboard focus (:focus-visible) keeps its ring. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
 body {
   background: var(--bg);
   color: var(--text-hi);
@@ -376,6 +381,22 @@ body {
   background-image:
     radial-gradient(ellipse 80% 60% at 50% -10%, oklch(0.35 0.12 270 / 0.18) 0%, transparent 60%),
     radial-gradient(ellipse 40% 40% at 85% 60%, oklch(0.45 0.15 295 / 0.08) 0%, transparent 55%);
+}
+
+/* The schedule's day strip fades its new content in when it switches between week and month. */
+.strip-swap {
+  animation: strip-swap 0.28s ease-out both;
+}
+@keyframes strip-swap {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip-swap {
+    animation: none;
+  }
 }
 
 /* ── SCROLLBARS ─────────────────────────────────────────── */

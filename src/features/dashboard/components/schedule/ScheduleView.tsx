@@ -15,8 +15,10 @@ import { PlannerView } from './PlannerView';
 import { ScheduleDayViewPanel } from './ScheduleDayViewPanel';
 import { WeekDayStrip } from './WeekDayStrip';
 import { WeekView } from './WeekView';
+import { monthGrid, shiftMonth } from './planner-grid';
 import { dayLoad, shiftDay, weekDaysOf } from './week-strip';
 import { useProfile } from '@/features/profile/hooks/useProfile';
+import { usePlannedWeeks } from '@/features/plan-week/hooks/useWeekPlanned';
 import { useCalendar } from '@/features/schedule/hooks/useCalendar';
 import { toLocalDate, todayISO } from '@/features/tasks/utils/date.utils';
 
@@ -62,7 +64,8 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
   const narrow = useMediaQuery('(max-width: 767px)');
   // Where the day panel's "+ New" lands on a narrow screen: this row, beside the filters.
   useEffect(() => {
-    if (narrow && tab === 'week') setTab('day');
+    // Narrow screens keep only the day panel; its strip also offers the month.
+    if (narrow && (tab === 'week' || tab === 'month')) setTab('day');
   }, [narrow, tab, setTab]);
 
   function changeDay(d: string) {
@@ -73,10 +76,14 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
 
   // Set by the day panel when its list is read downward; the strip folds with its progress block.
   const [stripFolded, setStripFolded] = useState(false);
+  const { weeks: plannedWeeks } = usePlannedWeeks();
+  const [stripMode, setStripMode] = useState<'week' | 'month'>('week');
   const stripDays = weekDaysOf(weekStart);
+  // The month grid is padded with the neighbouring months' days; the week always sits inside it.
+  const monthWeeks = stripMode === 'month' ? monthGrid(dayDate) : null;
   const { data: stripItems = [] } = useCalendar(
-    stripDays[0] ?? weekStart,
-    stripDays[6] ?? weekStart,
+    monthWeeks?.[0]?.[0] ?? stripDays[0] ?? weekStart,
+    monthWeeks?.at(-1)?.[6] ?? stripDays[6] ?? weekStart,
     narrow,
   );
   const { data: profile } = useProfile();
@@ -92,7 +99,14 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
       Number(d.slice(5, 7)) - 1,
       Number(d.slice(8, 10)),
     ).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const stripRange = `${fmtShort(stripDays[0] ?? weekStart)} – ${fmtShort(stripDays[6] ?? weekStart)}, ${(stripDays[6] ?? weekStart).slice(0, 4)}`;
+  const stripRange =
+    stripMode === 'month'
+      ? new Date(
+          Number(dayDate.slice(0, 4)),
+          Number(dayDate.slice(5, 7)) - 1,
+          1,
+        ).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+      : `${fmtShort(stripDays[0] ?? weekStart)} – ${fmtShort(stripDays[6] ?? weekStart)}, ${(stripDays[6] ?? weekStart).slice(0, 4)}`;
 
   useEffect(() => {
     if (!pendingNav) return;
@@ -153,16 +167,6 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
         </div>
 
         <div className={rightControls}>
-          {/* Narrow screens have no sub-tabs, so the planner gets its own switch. */}
-          <button
-            type="button"
-            className={cn(toggleBtn, 'h-8 md:hidden', tab === 'month' && toggleBtnActive)}
-            aria-pressed={tab === 'month'}
-            onClick={() => setTab(tab === 'month' ? 'day' : 'month')}
-          >
-            🗓 {tDash('planner.tab')}
-          </button>
-
           {/* Below sm the labelled buttons cannot share a row with the sub-tabs, and a second row
               comes straight out of the day list. Share and the filters go behind one button that
               opens a sheet. */}
@@ -284,6 +288,10 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
             folded={stripFolded}
             onShiftDay={(delta) => changeDay(shiftDay(dayDate, delta))}
             onShiftWeek={(delta) => changeDay(shiftDay(dayDate, delta * 7))}
+            mode={stripMode}
+            plannedWeeks={plannedWeeks}
+            onModeChange={setStripMode}
+            onShiftMonth={(delta) => changeDay(shiftMonth(dayDate, delta))}
           />
         )}
         {tab === 'day' && (

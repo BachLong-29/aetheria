@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Icon } from '@/components/common/Icon';
@@ -7,6 +8,7 @@ import { cn } from '@/libs/utils';
 
 import type { CalendarItem } from '@/types';
 
+import { monthGrid } from './planner-grid';
 import { dayDots, dayLabel, weekDaysOf } from './week-strip';
 
 const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -29,6 +31,12 @@ interface Props {
   folded?: boolean;
   /** Folded arrows step one day, since the row names a day rather than a week. */
   onShiftDay: (delta: -1 | 1) => void;
+  /** `month` swaps the seven chips for the whole month's grid, and the arrows step months. */
+  mode: 'week' | 'month';
+  /** Mondays of the weeks marked as planned in Plan week. A check by the range and a flag on the days show it. */
+  plannedWeeks?: readonly string[];
+  onModeChange: (mode: 'week' | 'month') => void;
+  onShiftMonth: (delta: -1 | 1) => void;
 }
 
 /**
@@ -47,9 +55,32 @@ export function WeekDayStrip({
   onToday,
   folded = false,
   onShiftDay,
+  mode,
+  plannedWeeks = [],
+  onModeChange,
+  onShiftMonth,
 }: Props) {
   const t = useTranslations('dashboard');
+  const tPlan = useTranslations('planWeek');
   const days = weekDaysOf(weekStart);
+  const month = mode === 'month';
+  // Switching week and month changes how tall the chips are; the height follows the content so
+  // the list below slides rather than jumps. The first render stays on `auto`.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [bodyHeight, setBodyHeight] = useState<number>();
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const watch = new ResizeObserver(([entry]) => {
+      if (entry) setBodyHeight(entry.contentRect.height);
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const planned = plannedWeeks.includes(weekStart);
+  const weeks = month ? monthGrid(selected) : [days];
+  const shift = (delta: -1 | 1) =>
+    folded ? onShiftDay(delta) : month ? onShiftMonth(delta) : onShiftWeek(delta);
 
   return (
     <div className="shrink-0 px-3 pt-2">
@@ -57,26 +88,41 @@ export function WeekDayStrip({
         <button
           type="button"
           className={navBtn}
-          onClick={() => (folded ? onShiftDay(-1) : onShiftWeek(-1))}
-          aria-label={folded ? 'Previous day' : 'Previous week'}
+          onClick={() => shift(-1)}
+          aria-label={folded ? 'Previous day' : month ? 'Previous month' : 'Previous week'}
         >
           <Icon icon="ArrowLeft" className="text-[20px]" />
         </button>
         <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
           {/* Both labels share one cell and cross-fade, so the row never jumps in width. */}
           <span className="grid min-w-0 text-[12px] text-[var(--text-mid)]">
-            <span
+            <button
+              type="button"
               className={cn(
-                'col-start-1 row-start-1 truncate text-center transition-opacity duration-300',
-                folded && 'opacity-0',
+                'col-start-1 row-start-1 flex items-center justify-center gap-2.5 truncate outline-none transition-opacity duration-300',
+                folded && 'pointer-events-none opacity-0',
               )}
               aria-hidden={folded}
+              tabIndex={folded ? -1 : 0}
+              aria-expanded={month}
+              aria-label={t(month ? 'planner.week' : 'planner.month')}
+              onClick={() => onModeChange(month ? 'week' : 'month')}
             >
-              {rangeLabel}
-            </span>
+              <span className="truncate">{rangeLabel}</span>
+              {planned && !month && (
+                <span
+                  role="img"
+                  aria-label={tPlan('planned')}
+                  title={tPlan('planned')}
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--mint)] text-[10px] font-bold leading-none text-[var(--bg)]"
+                >
+                  ✓
+                </span>
+              )}
+            </button>
             <span
               className={cn(
-                'col-start-1 row-start-1 truncate text-center font-semibold text-[var(--text-hi)] transition-opacity duration-300',
+                'pointer-events-none col-start-1 row-start-1 truncate text-center font-semibold text-[var(--text-hi)] transition-opacity duration-300',
                 !folded && 'opacity-0',
               )}
               aria-hidden={!folded}
@@ -93,8 +139,8 @@ export function WeekDayStrip({
         <button
           type="button"
           className={navBtn}
-          onClick={() => (folded ? onShiftDay(1) : onShiftWeek(1))}
-          aria-label={folded ? 'Next day' : 'Next week'}
+          onClick={() => shift(1)}
+          aria-label={folded ? 'Next day' : month ? 'Next month' : 'Next week'}
         >
           <Icon icon="ArrowRight" className="text-[20px]" />
         </button>
@@ -110,51 +156,95 @@ export function WeekDayStrip({
         inert={folded}
       >
         <div className="min-h-0 overflow-hidden pb-2 pt-2">
-          <div className="grid grid-cols-7 gap-1.5" role="tablist" aria-label="Day of the week">
-            {days.map((day, i) => {
-              const on = day === selected;
-              const dots = dayDots(items, day);
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  aria-current={day === today ? 'date' : undefined}
-                  onClick={() => onSelect(day)}
-                  className={cn(chip, on && chipOn, !on && day === today && chipToday)}
-                >
-                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] [font-family:var(--f-title)]">
-                    {DAY_SHORT[i]}
-                  </span>
-                  <span className="text-[17px] font-bold leading-none [font-family:var(--f-title)]">
-                    {Number(day.slice(8, 10))}
-                  </span>
-                  <span className="flex h-2 items-center gap-0.5" aria-hidden="true">
-                    {Array.from({ length: dots.total }).map((_, k) => (
+          <div
+            style={{ height: bodyHeight }}
+            className="overflow-hidden transition-[height] duration-300 ease-out motion-reduce:transition-none"
+          >
+            <div ref={bodyRef}>
+              <div key={mode} className="strip-swap">
+                {month && (
+                  <div className="mb-1 grid grid-cols-7 gap-1.5" aria-hidden="true">
+                    {DAY_SHORT.map((d) => (
                       <span
-                        key={k}
-                        className={cn(
-                          'h-1 w-1 rounded-full',
-                          k < dots.done
-                            ? on
-                              ? 'bg-[var(--on-gold-fill)]'
-                              : 'bg-[var(--mint)]'
-                            : on
-                              ? 'bg-[var(--on-gold-fill)] opacity-30'
-                              : 'bg-[var(--border-hi)]',
-                        )}
-                      />
-                    ))}
-                    {dots.extra > 0 && (
-                      <span className="ml-0.5 text-[8px] font-bold leading-none">
-                        +{dots.extra}
+                        key={d}
+                        className="text-center text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--text-lo)] [font-family:var(--f-title)]"
+                      >
+                        {d}
                       </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+                    ))}
+                  </div>
+                )}
+                <div className="flex flex-col gap-1.5" role="tablist" aria-label="Day">
+                  {weeks.map((week) => (
+                    <div key={week[0]} className="grid grid-cols-7 gap-1.5">
+                      {week.map((day, i) => {
+                        const on = day === selected;
+                        const dots = dayDots(items, day);
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            role="tab"
+                            aria-selected={on}
+                            aria-current={day === today ? 'date' : undefined}
+                            onClick={() => onSelect(day)}
+                            className={cn(
+                              chip,
+                              month && 'min-h-[46px] gap-0.5',
+                              month && day.slice(0, 7) !== selected.slice(0, 7) && 'opacity-35',
+                              on && chipOn,
+                              !on && day === today && chipToday,
+                            )}
+                          >
+                            {month && plannedWeeks.includes(week[0] ?? '') && (
+                              <span
+                                aria-hidden
+                                className="absolute right-1 top-0.5 text-[9px] leading-none"
+                              >
+                                ⚑
+                              </span>
+                            )}
+                            {!month && (
+                              <span className="text-[10px] font-bold uppercase tracking-[0.08em] [font-family:var(--f-title)]">
+                                {DAY_SHORT[i]}
+                              </span>
+                            )}
+                            <span className="text-[17px] font-bold leading-none [font-family:var(--f-title)]">
+                              {Number(day.slice(8, 10))}
+                            </span>
+                            <span
+                              className="flex h-2 items-center gap-[2px] whitespace-nowrap"
+                              aria-hidden="true"
+                            >
+                              {Array.from({ length: dots.total }).map((_, k) => (
+                                <span
+                                  key={k}
+                                  className={cn(
+                                    'h-[3px] w-[3px] shrink-0 rounded-full',
+                                    k < dots.done
+                                      ? on
+                                        ? 'bg-[var(--on-gold-fill)]'
+                                        : 'bg-[var(--mint)]'
+                                      : on
+                                        ? 'bg-[var(--on-gold-fill)] opacity-30'
+                                        : 'bg-[var(--border-hi)]',
+                                  )}
+                                />
+                              ))}
+                              {dots.extra > 0 && (
+                                <span className="text-[9px] font-bold leading-none">
+                                  +{dots.extra}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -167,7 +257,7 @@ const navBtn =
 const todayBtn =
   'shrink-0 rounded-full border border-[var(--gold)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--gold)] transition-opacity active:opacity-60 [font-family:var(--f-title)]';
 const chip =
-  'flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--panel)] text-[var(--text-mid)] transition-colors';
+  'relative flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--panel)] text-[var(--text-mid)] transition-colors';
 // The same fill as the primary button (the "+ NEW" next to this strip), so the picked day reads
 // as part of the same set of controls. Text and dots use `--on-gold-fill`, like the button's.
 const chipOn =

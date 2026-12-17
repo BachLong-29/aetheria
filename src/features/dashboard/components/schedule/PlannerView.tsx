@@ -132,21 +132,30 @@ export function PlannerView({ date, display, onDateChange }: Props) {
                 )}
               >
                 {dayItems.length > work.length && <span className={flag}>⚑</span>}
-                <span className="text-[13px] font-bold leading-none">
+                <span className="text-[13px] font-bold leading-none [font-family:var(--f-title)]">
                   {parseLocalDate(d).getDate()}
                 </span>
                 <span className="flex h-[7px] items-center gap-[2px]">
                   {work.slice(0, MAX_DOTS).map((item) => (
                     <span
                       key={item.id}
+                      // The same dots as the week strip: done is filled, the rest dim.
                       className={cn(
-                        'h-[5px] w-[5px] rounded-full bg-current',
-                        item.status === 'done' && 'opacity-30',
+                        'h-[5px] w-[5px] rounded-full',
+                        item.status === 'done'
+                          ? isSelected
+                            ? 'bg-[var(--on-gold-fill)]'
+                            : 'bg-[var(--mint)]'
+                          : isSelected
+                            ? 'bg-[var(--on-gold-fill)] opacity-30'
+                            : 'bg-[var(--border-hi)]',
                       )}
                     />
                   ))}
                   {work.length > MAX_DOTS && (
-                    <span className="text-[8px] leading-none">+{work.length - MAX_DOTS}</span>
+                    <span className="text-[8px] font-bold leading-none">
+                      +{work.length - MAX_DOTS}
+                    </span>
                   )}
                 </span>
               </button>
@@ -433,9 +442,11 @@ const arrow =
   'flex h-8 w-8 items-center justify-center text-[var(--text-mid)] cursor-pointer hover:text-[var(--gold)]';
 const weekday = 'py-1 text-center text-[10px] font-bold uppercase text-[var(--text-lo)]';
 const cell =
-  'relative flex h-12 flex-col items-center justify-center gap-1 rounded-[var(--r-md)] border border-transparent text-[var(--text-hi)] cursor-pointer hover:bg-[var(--panel2)]';
+  'relative flex h-12 flex-col items-center justify-center gap-1 rounded-[var(--r-md)] border border-transparent text-[var(--text-mid)] cursor-pointer hover:bg-[var(--panel2)]';
 const cellToday = 'bg-[var(--panel2)] border-[var(--gold-fill)]';
-const cellSelected = 'bg-[var(--gold-fill)] text-[var(--on-gold-fill)] hover:bg-[var(--gold-fill)]';
+// The same fill as the picked day chip in the week strip, so a chosen day looks alike everywhere.
+const cellSelected =
+  'border-[var(--gold-fill)] bg-gradient-to-br from-[var(--gold-fill-2)] to-[var(--gold-fill)] text-[var(--on-gold-fill)] hover:from-[var(--gold-fill-2)] hover:to-[var(--gold-fill)] btn-shadow-primary';
 const flag = 'absolute right-1 top-0.5 text-[9px] leading-none';
 const section = 'border-t border-dashed border-[var(--border)] pt-2';
 const sectionHead =
