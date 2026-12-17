@@ -28,6 +28,7 @@ import { toMarketReward } from '../utils/to-market-reward';
 import { MarketRewardCard } from './MarketRewardCard';
 import { MarketRewardDetailModal } from './MarketRewardDetailModal';
 import { MarketBattlePassNode } from './MarketBattlePassNode';
+import { RedeemedList } from './RedeemedList';
 
 const REWARDS_PAGE_SIZE = 12;
 
@@ -50,6 +51,7 @@ export function MarketPlace() {
     day: 'numeric',
   });
 
+  const [view, setView] = useState<'shop' | 'redeemed'>('shop');
   const [activeCat, setActiveCat] = useState<MarketRarityFilter>('all');
   // Held by id so the open modal tracks the live reward (stock drops after a redeem).
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -220,51 +222,73 @@ export function MarketPlace() {
         </div>
 
         <div className={marketWrap}>
-          <div className={catTabs}>
-            {MARKET_RARITY_FILTERS.map((key) => (
+          <div className={viewTabs} role="tablist">
+            {(['shop', 'redeemed'] as const).map((key) => (
               <Button
                 key={key}
                 type="button"
                 variant="ghost"
-                className={cn(catTab, activeCat === key && catTabActive)}
-                onClick={() => setActiveCat(key)}
+                role="tab"
+                aria-selected={view === key}
+                className={cn(catTab, view === key && catTabActive)}
+                onClick={() => setView(key)}
               >
-                <span>{key === 'all' ? tMarket('categories.all') : RARITY_LABEL[key]}</span>
-                <span className={cn(catTabCount, activeCat === key && catTabCountActive)}>
-                  {counts[key] || 0}
-                </span>
+                {tMarket(`views.${key}`)}
               </Button>
             ))}
           </div>
 
-          {rewardsPending ? (
-            <div className={emptyNote}>Loading rewards…</div>
-          ) : rewardsFailed ? (
-            <div className={emptyNote}>Could not load rewards. Try again later.</div>
-          ) : rewards.length === 0 ? (
-            <div className={emptyNote}>
-              Nothing on the shelf yet.{' '}
-              <Link href="/manage/rewards" className="text-[var(--gold)] underline">
-                Forge a reward
-              </Link>
-            </div>
+          {view === 'redeemed' ? (
+            <RedeemedList />
           ) : (
-            <div className={rewardsGrid}>
-              {pageRewards.map((r) => (
-                <MarketRewardCard
-                  key={r.id}
-                  reward={r}
-                  player={player}
-                  onClick={(reward) => setSelectedId(reward.id)}
-                />
-              ))}
-            </div>
-          )}
+            <>
+              <div className={catTabs}>
+                {MARKET_RARITY_FILTERS.map((key) => (
+                  <Button
+                    key={key}
+                    type="button"
+                    variant="ghost"
+                    className={cn(catTab, activeCat === key && catTabActive)}
+                    onClick={() => setActiveCat(key)}
+                  >
+                    <span>{key === 'all' ? tMarket('categories.all') : RARITY_LABEL[key]}</span>
+                    <span className={cn(catTabCount, activeCat === key && catTabCountActive)}>
+                      {counts[key] || 0}
+                    </span>
+                  </Button>
+                ))}
+              </div>
 
-          {totalPages > 1 && (
-            <div className="mt-6 flex justify-center sm:mt-8">
-              <Pagination page={safePage} total={totalPages} onChange={setPage} />
-            </div>
+              {rewardsPending ? (
+                <div className={emptyNote}>Loading rewards…</div>
+              ) : rewardsFailed ? (
+                <div className={emptyNote}>Could not load rewards. Try again later.</div>
+              ) : rewards.length === 0 ? (
+                <div className={emptyNote}>
+                  Nothing on the shelf yet.{' '}
+                  <Link href="/manage/rewards" className="text-[var(--gold)] underline">
+                    Forge a reward
+                  </Link>
+                </div>
+              ) : (
+                <div className={rewardsGrid}>
+                  {pageRewards.map((r) => (
+                    <MarketRewardCard
+                      key={r.id}
+                      reward={r}
+                      player={player}
+                      onClick={(reward) => setSelectedId(reward.id)}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {totalPages > 1 && (
+                <div className="mt-6 flex justify-center sm:mt-8">
+                  <Pagination page={safePage} total={totalPages} onChange={setPage} />
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -388,6 +412,7 @@ const bpProgressStrong = 'text-[var(--text-hi)] text-[13px] sm:text-[14px]';
 const bpTrack = 'flex gap-1 overflow-x-auto py-1 pb-2 relative [&::-webkit-scrollbar]:h-1';
 
 const marketWrap = 'px-3 pb-10 sm:px-6 sm:pb-12 lg:px-8 lg:pb-[60px] max-w-[1400px] mx-auto';
+const viewTabs = 'flex gap-1.5 mb-4 sm:mb-5';
 const catTabs = 'flex gap-1.5 mb-4 sm:mb-5 flex-wrap';
 const catTab =
   'font-[var(--font-title)] text-[10px] sm:text-[11px] tracking-[0.15em] font-bold text-[var(--text-mid)] bg-[var(--panel)] border border-[var(--border)] rounded-lg px-3 py-2 sm:px-[18px] sm:py-[9px] cursor-pointer transition-all duration-200 uppercase flex items-center gap-1.5 hover:text-[var(--text-hi)] hover:border-[oklch(0.74_0.17_85_/_0.4)]';

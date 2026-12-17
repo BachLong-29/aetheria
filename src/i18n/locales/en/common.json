@@ -483,6 +483,18 @@
       "game": "In-Game",
       "booster": "Boosters",
       "quest": "New Modes"
+    },
+    "views": {
+      "shop": "Shop",
+      "redeemed": "Redeemed"
+    },
+    "redeemed": {
+      "loading": "Loading redeemed rewards…",
+      "loadError": "Could not load redeemed rewards. Try again later.",
+      "emptyTitle": "Nothing redeemed yet",
+      "emptyBody": "Rewards you buy show up here.",
+      "markUsed": "Mark used",
+      "used": "Used"
     }
   },
   "landing": {
@@ -923,7 +935,11 @@
         "pick": "Pick",
         "upload": "Upload image",
         "uploadedHint": "Uploaded image — shown at icon size, so keep it simple.",
-        "uploadError": {"type": "Use a JPG, PNG, WebP or GIF.", "size": "Image must be under 5 MB.", "failed": "Upload failed. Try again."}
+        "uploadError": {
+          "type": "Use a JPG, PNG, WebP or GIF.",
+          "size": "Image must be under 5 MB.",
+          "failed": "Upload failed. Try again."
+        }
       },
       "categoryActions": {
         "cancel": "✕ Cancel",
@@ -1213,8 +1229,8 @@
       "expense": "Expense",
       "savings": "Savings",
       "savingsRate": "Savings rate",
-        "savingsPlan": "Planned savings",
-        "savingsPlanRate": "Planned rate",
+      "savingsPlan": "Planned savings",
+      "savingsPlanRate": "Planned rate",
       "leftToSpend": "Left to spend",
       "ofBudget": "of this month’s budget",
       "daysLeft": "{days, plural, =1 {# day left} other {# days left}}",
@@ -1417,8 +1433,8 @@
       "icon": "Icon",
       "color": "Color",
       "keywords": "Auto-assign keywords",
-        "excludeFromTotals": "Not income or expense",
-        "excludeFromTotalsHint": "Moves the wallet but stays out of totals, budgets and forecasts — balance corrections, transfers between your own wallets.",
+      "excludeFromTotals": "Not income or expense",
+      "excludeFromTotalsHint": "Moves the wallet but stays out of totals, budgets and forecasts — balance corrections, transfers between your own wallets.",
       "keywordsPlaceholder": "e.g. highlands, grab food",
       "keywordsHint": "A synced SePay transaction whose content contains any of these keywords is auto-filed under this category.",
       "created": "Category created",

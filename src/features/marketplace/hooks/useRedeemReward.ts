@@ -19,6 +19,7 @@ export function useRedeemReward() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['rewards'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['redemptions'] });
     },
   });
 }

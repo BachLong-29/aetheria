@@ -483,6 +483,18 @@
       "game": "Trong game",
       "booster": "Tăng cường",
       "quest": "Chế độ mới"
+    },
+    "views": {
+      "shop": "Cửa hàng",
+      "redeemed": "Đã đổi"
+    },
+    "redeemed": {
+      "loading": "Đang tải phần thưởng đã đổi…",
+      "loadError": "Không tải được phần thưởng đã đổi. Thử lại sau.",
+      "emptyTitle": "Chưa đổi phần thưởng nào",
+      "emptyBody": "Phần thưởng bạn đổi sẽ hiện ở đây.",
+      "markUsed": "Đánh dấu đã dùng",
+      "used": "Đã dùng"
     }
   },
   "landing": {
@@ -923,7 +935,11 @@
         "pick": "Chọn",
         "upload": "Tải ảnh",
         "uploadedHint": "Ảnh tải lên — hiển thị ở cỡ icon, nên chọn hình đơn giản.",
-        "uploadError": {"type": "Chỉ nhận JPG, PNG, WebP hoặc GIF.", "size": "Ảnh phải nhỏ hơn 5 MB.", "failed": "Tải ảnh thất bại. Thử lại."}
+        "uploadError": {
+          "type": "Chỉ nhận JPG, PNG, WebP hoặc GIF.",
+          "size": "Ảnh phải nhỏ hơn 5 MB.",
+          "failed": "Tải ảnh thất bại. Thử lại."
+        }
       },
       "categoryActions": {
         "cancel": "✕ Hủy",
@@ -1213,8 +1229,8 @@
       "expense": "Chi tiêu",
       "savings": "Tiết kiệm",
       "savingsRate": "Tỷ lệ tiết kiệm",
-        "savingsPlan": "Tiết kiệm dự kiến",
-        "savingsPlanRate": "Tỷ lệ dự kiến",
+      "savingsPlan": "Tiết kiệm dự kiến",
+      "savingsPlanRate": "Tỷ lệ dự kiến",
       "leftToSpend": "Còn được tiêu",
       "ofBudget": "theo ngân sách tháng này",
       "daysLeft": "còn {days} ngày",
@@ -1417,8 +1433,8 @@
       "icon": "Biểu tượng",
       "color": "Màu",
       "keywords": "Từ khoá tự động gán",
-        "excludeFromTotals": "Không tính thu/chi",
-        "excludeFromTotalsHint": "Vẫn đổi số dư nhưng không vào thống kê, ngân sách và dự báo — dùng cho chỉnh số dư, chuyển tiền giữa ví của bạn.",
+      "excludeFromTotals": "Không tính thu/chi",
+      "excludeFromTotalsHint": "Vẫn đổi số dư nhưng không vào thống kê, ngân sách và dự báo — dùng cho chỉnh số dư, chuyển tiền giữa ví của bạn.",
       "keywordsPlaceholder": "VD: highlands, grab food",
       "keywordsHint": "Giao dịch đồng bộ từ SePay có nội dung chứa 1 trong các từ khoá này sẽ tự động được gán vào danh mục này.",
       "created": "Đã tạo danh mục",
