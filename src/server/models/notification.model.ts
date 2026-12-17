@@ -11,7 +11,9 @@ export type NotificationType =
   | 'overload'
   | 'conflict'
   /** End-of-day nudge to write down cash spending — see cash-log-notifications. */
-  | 'cash-log';
+  | 'cash-log'
+  /** A bank transaction that landed without a category — see uncategorized-notifications. */
+  | 'uncategorized-tx';
 
 export interface INotification extends Document {
   _id: mongoose.Types.ObjectId;
@@ -61,6 +63,7 @@ const notificationSchema = new Schema<INotification>(
         'overload',
         'conflict',
         'cash-log',
+        'uncategorized-tx',
       ],
       required: true,
     },

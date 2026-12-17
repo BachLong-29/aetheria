@@ -8,6 +8,8 @@ import { getRequestIp, rateLimit } from '@/server/libs/rate-limit';
 import { WalletModel } from '@/server/models/wallet.model';
 import { FinanceCategoryModel } from '@/server/models/finance-category.model';
 import { TransactionModel } from '@/server/models/transaction.model';
+import { notifyUncategorized } from '@/server/services/uncategorized-notifications';
+import { UNCATEGORIZED_NAME } from '@/server/services/uncategorized-notification-logic';
 import type { TransactionType } from '@/types/finance';
 
 const RATE_LIMIT = 30;
@@ -25,7 +27,6 @@ const payloadSchema = z
   })
   .passthrough();
 
-const UNCATEGORIZED_NAME = 'Chưa phân loại';
 const UNCATEGORIZED_DEFAULTS = { icon: '❔', color: 'violet' };
 
 /** Picks the category whose keyword match in `haystack` is longest (most specific wins). */
@@ -116,7 +117,7 @@ export async function POST(req: NextRequest) {
     // nearly always means its opening balance was never set right.
     const overdraft = wallet.balance + delta < 0;
 
-    await TransactionModel.create({
+    const created = await TransactionModel.create({
       userId: wallet.userId,
       walletId: wallet._id,
       categoryId: category._id,
@@ -130,6 +131,26 @@ export async function POST(req: NextRequest) {
     });
 
     await WalletModel.findByIdAndUpdate(wallet._id, { $inc: { balance: delta } });
+
+    // No keyword matched: remind the user to pick a real category. Best effort, so a failure here
+    // can never cost the transaction that has already been written.
+    if (!matchedCategoryId) {
+      try {
+        await notifyUncategorized({
+          userId: wallet.userId,
+          transactionId: created._id,
+          type,
+          amount: payload.transferAmount,
+          note: payload.content || payload.description,
+        });
+      } catch (error) {
+        console.error(
+          '[SePay webhook] uncategorized reminder failed',
+          created._id.toString(),
+          error,
+        );
+      }
+    }
 
     return ack(201);
   } catch (error) {

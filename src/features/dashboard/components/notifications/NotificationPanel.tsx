@@ -24,6 +24,7 @@ const CLICKABLE_TYPES = new Set<Notification['type']>([
   'overload',
   'conflict',
   'cash-log',
+  'uncategorized-tx',
 ]);
 
 const TYPE_ICON: Record<string, string> = {
@@ -38,6 +39,7 @@ const TYPE_ICON: Record<string, string> = {
   // Matches the glyph baked into the title server-side, so the stripper below
   // removes it there rather than showing it twice.
   'cash-log': '💵',
+  'uncategorized-tx': '❔',
 };
 
 // Titles are authored server-side with a leading/trailing icon glyph baked in
@@ -123,6 +125,13 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
     if (n.type === 'cash-log') {
       onClose();
       router.push('/finance');
+      return;
+    }
+
+    // A bank transaction waiting for a category: the Transactions page is where it gets one.
+    if (n.type === 'uncategorized-tx') {
+      onClose();
+      router.push('/finance/transactions');
       return;
     }
 

@@ -17,7 +17,8 @@ export interface Notification {
     | 'deadline'
     | 'overload'
     | 'conflict'
-    | 'cash-log';
+    | 'cash-log'
+    | 'uncategorized-tx';
   title: string;
   message: string;
   isRead: boolean;

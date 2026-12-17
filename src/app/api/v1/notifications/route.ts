@@ -7,6 +7,7 @@ import { TaskModel } from '@/server/models/task.model';
 import { visibleNow } from '@/server/helpers/notification-visibility';
 import { enforceNotificationCap } from '@/server/services/notification-cleanup';
 import { generateCashLogNotifications } from '@/server/services/cash-log-notifications';
+import { pruneResolvedUncategorized } from '@/server/services/uncategorized-notifications';
 import { generateScheduleNotifications } from '@/server/services/schedule-notifications';
 import { asyncHandler, createdResponse, successResponse, unauthorizedResponse } from '@/server';
 import mongoose from 'mongoose';
@@ -31,6 +32,13 @@ export const GET = asyncHandler(async (req: NextRequest) => {
     await generateCashLogNotifications(user.sub);
   } catch (err) {
     console.error('[notifications] cash-log generation failed', err);
+  }
+
+  // Drop the "categorize this transaction" reminders that have been dealt with.
+  try {
+    await pruneResolvedUncategorized(user.sub);
+  } catch (err) {
+    console.error('[notifications] uncategorized prune failed', err);
   }
 
   const now = new Date();
