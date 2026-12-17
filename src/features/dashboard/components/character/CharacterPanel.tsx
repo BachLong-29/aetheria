@@ -75,7 +75,7 @@ export function CharacterPanel({ char, settings }: CharacterPanelProps) {
       <div className={panelHeader}>
         <span className={profileLabel}>{tNav('profile')}</span>
         <span className="flex-1" />
-        <div ref={menuRef} className="relative">
+        <div ref={menuRef} className="relative max-[1024px]:hidden">
           <button
             type="button"
             className={cn(levelLabel, levelTrigger)}
