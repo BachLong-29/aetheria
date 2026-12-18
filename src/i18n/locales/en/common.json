@@ -492,7 +492,10 @@
       "name": "Streak Shield",
       "body": "Covers one missed day: your streak stays instead of resetting. Spent automatically.",
       "held": "{count}/{max} held",
-      "full": "Full"
+      "full": "Full",
+      "confirmTitle": "Buy a Streak Shield?",
+      "confirmBody": "This costs {cost} coins. A shield is spent automatically to cover one missed day.",
+      "buy": "Buy"
     },
     "redeemed": {
       "loading": "Loading redeemed rewards…",

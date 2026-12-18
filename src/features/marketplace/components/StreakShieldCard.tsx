@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { CoinIcon } from '@/components/common/CoinIcon';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { STREAK_SHIELD_COST, STREAK_SHIELD_MAX } from '@/constants/streak';
 
 interface StreakShieldCardProps {
@@ -16,6 +18,7 @@ interface StreakShieldCardProps {
 /** The one shop item that is not a user's own reward: it protects the streak from one missed day. */
 export function StreakShieldCard({ coins, shields, buying, onBuy }: StreakShieldCardProps) {
   const t = useTranslations('marketplace.shield');
+  const [confirming, setConfirming] = useState(false);
   const full = shields >= STREAK_SHIELD_MAX;
   const poor = coins < STREAK_SHIELD_COST;
 
@@ -36,7 +39,7 @@ export function StreakShieldCard({ coins, shields, buying, onBuy }: StreakShield
           type="button"
           variant="primary"
           size="sm"
-          onClick={onBuy}
+          onClick={() => setConfirming(true)}
           disabled={full || poor || buying}
         >
           <span className="flex items-center gap-1.5">
@@ -44,13 +47,26 @@ export function StreakShieldCard({ coins, shields, buying, onBuy }: StreakShield
               t('full')
             ) : (
               <>
-                <CoinIcon className="h-4 w-4" />
+                <CoinIcon className="h-4 w-4 !text-current" />
                 {STREAK_SHIELD_COST}
               </>
             )}
           </span>
         </Button>
       </div>
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          onBuy();
+        }}
+        title={t('confirmTitle')}
+        message={t('confirmBody', { cost: STREAK_SHIELD_COST })}
+        confirmLabel={t('buy')}
+        danger={false}
+        loading={buying}
+      />
     </div>
   );
 }
