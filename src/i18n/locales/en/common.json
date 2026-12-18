@@ -488,6 +488,12 @@
       "shop": "Shop",
       "redeemed": "Redeemed"
     },
+    "shield": {
+      "name": "Streak Shield",
+      "body": "Covers one missed day: your streak stays instead of resetting. Spent automatically.",
+      "held": "{count}/{max} held",
+      "full": "Full"
+    },
     "redeemed": {
       "loading": "Loading redeemed rewards…",
       "loadError": "Could not load redeemed rewards. Try again later.",

@@ -1,6 +1,8 @@
 import type { Document } from 'mongoose';
 import mongoose, { Schema } from 'mongoose';
 
+import { STREAK_SHIELD_MAX } from '@/constants/streak';
+
 export interface IHeroStats {
   discipline: number;
   wisdom: number;
@@ -34,6 +36,10 @@ export interface IUserProfile extends Document {
   streak: number;
   /** `YYYY-MM-DD` (user's timezone) of the last day settled into `streak`, set by the hourly cron. */
   lastActiveDay?: string;
+  /** Streak Shields held; one is spent automatically when a finished day was missed. */
+  streakShields: number;
+  /** `YYYY-MM-DD` of the day already checked for the "streak at risk" reminder. */
+  streakWarnDay?: string;
   coins: number;
   gems: number;
   rank: string;
@@ -81,6 +87,8 @@ const userProfileSchema = new Schema<IUserProfile>(
     xpNext: { type: Number, default: 1000, min: 1 },
     streak: { type: Number, default: 0, min: 0 },
     lastActiveDay: { type: String, trim: true },
+    streakShields: { type: Number, default: 0, min: 0, max: STREAK_SHIELD_MAX },
+    streakWarnDay: { type: String, trim: true },
     coins: { type: Number, default: 0, min: 0 },
     gems: { type: Number, default: 0, min: 0 },
     rank: { type: String, default: 'E', trim: true },

@@ -30,6 +30,8 @@ export interface UserProfileData {
   xp: number;
   xpNext: number;
   streak: number;
+  /** Streak Shields held. */
+  streakShields: number;
   coins: number;
   gems: number;
   rank: string;

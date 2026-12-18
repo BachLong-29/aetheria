@@ -1,80 +1,174 @@
-import { foldStreak, planSettle, runBatches, shiftDay } from './streak-plan';
-import type { DayState } from './streak-plan';
+import {
+  GRACE_HOUR,
+  pendingDay,
+  planSettle,
+  planWarn,
+  runBatches,
+  settleDay,
+  shiftDay,
+  stateOf,
+} from './streak-plan';
 
-describe('planSettle', () => {
-  const base = { today: '2026-12-10', createdDay: '2026-01-01', streak: 5 };
+describe('pendingDay', () => {
+  const base = { today: '2026-12-10', createdDay: '2026-01-01' };
 
-  it('has nothing to settle when yesterday is already settled', () => {
-    expect(planSettle({ ...base, lastActiveDay: '2026-12-09' })).toBeNull();
-  });
-
-  it('has nothing to settle when the last settled day is today (counted by the old rule)', () => {
-    expect(planSettle({ ...base, lastActiveDay: '2026-12-10' })).toBeNull();
-  });
-
-  it('settles from the day after the last settled day up to yesterday', () => {
-    expect(planSettle({ ...base, lastActiveDay: '2026-12-07' })).toEqual({
-      from: '2026-12-08',
-      to: '2026-12-09',
-      streak: 5,
+  it('is yesterday when the day before it was the last one settled', () => {
+    expect(pendingDay({ ...base, lastActiveDay: '2026-12-08' })).toEqual({
+      day: '2026-12-09',
+      gap: false,
     });
   });
 
-  it('settles a user never settled before from the day they were created', () => {
-    expect(planSettle({ ...base, createdDay: '2026-12-07', lastActiveDay: undefined })).toEqual({
-      from: '2026-12-07',
-      to: '2026-12-09',
-      streak: 5,
+  it('has nothing pending when yesterday is already settled', () => {
+    expect(pendingDay({ ...base, lastActiveDay: '2026-12-09' })).toBeNull();
+  });
+
+  it('has nothing pending when the last settled day is today (counted by the old rule)', () => {
+    expect(pendingDay({ ...base, lastActiveDay: '2026-12-10' })).toBeNull();
+  });
+
+  it('flags a gap when days before yesterday were never settled, and still only names yesterday', () => {
+    expect(pendingDay({ ...base, lastActiveDay: '2026-12-01' })).toEqual({
+      day: '2026-12-09',
+      gap: true,
     });
   });
 
-  it('has nothing to settle for a profile created today', () => {
-    expect(planSettle({ ...base, createdDay: '2026-12-10', lastActiveDay: undefined })).toBeNull();
+  it('settles a profile created yesterday without a gap', () => {
+    expect(pendingDay({ ...base, createdDay: '2026-12-09', lastActiveDay: undefined })).toEqual({
+      day: '2026-12-09',
+      gap: false,
+    });
   });
 
-  it('resets and scans only the last 62 days after a longer silence', () => {
-    const plan = planSettle({ ...base, lastActiveDay: '2026-01-01' });
-    expect(plan).toEqual({ from: '2026-10-09', to: '2026-12-09', streak: 0 });
+  it('has nothing pending for a profile created today', () => {
+    expect(pendingDay({ ...base, createdDay: '2026-12-10', lastActiveDay: undefined })).toBeNull();
   });
 
-  it('keeps the streak when the gap is exactly 62 days', () => {
-    const plan = planSettle({ ...base, lastActiveDay: '2026-10-08' });
-    expect(plan).toEqual({ from: '2026-10-09', to: '2026-12-09', streak: 5 });
+  it('flags a gap for a never-settled profile created long ago', () => {
+    expect(pendingDay({ ...base, lastActiveDay: undefined })).toEqual({
+      day: '2026-12-09',
+      gap: true,
+    });
   });
 });
 
-describe('foldStreak', () => {
-  const states = (entries: [string, DayState][]) => new Map<string, DayState>(entries);
+describe('planSettle', () => {
+  const base = { today: '2026-12-10', createdDay: '2026-01-01', lastActiveDay: '2026-12-08' };
 
-  it('adds one for every finished day', () => {
-    const s = states([
-      ['2026-12-08', 'done'],
-      ['2026-12-09', 'done'],
-    ]);
-    expect(foldStreak(3, '2026-12-08', '2026-12-09', s)).toBe(5);
+  it('waits until the grace hour has passed', () => {
+    expect(planSettle({ ...base, hour: GRACE_HOUR - 1 })).toBeNull();
   });
 
-  it('resets to zero on a day with work left', () => {
-    expect(foldStreak(9, '2026-12-09', '2026-12-09', states([['2026-12-09', 'incomplete']]))).toBe(
-      0,
-    );
+  it('settles yesterday once the grace hour is reached', () => {
+    expect(planSettle({ ...base, hour: GRACE_HOUR })).toEqual({ day: '2026-12-09', gap: false });
+  });
+});
+
+describe('stateOf', () => {
+  it('is none for a day that asked nothing', () => {
+    expect(stateOf(0, 0)).toBe('none');
+  });
+  it('is done when nothing is left', () => {
+    expect(stateOf(3, 0)).toBe('done');
+  });
+  it('is incomplete while anything is left', () => {
+    expect(stateOf(3, 1)).toBe('incomplete');
+  });
+});
+
+describe('settleDay', () => {
+  it('adds one for a finished day', () => {
+    expect(settleDay({ streak: 3, shields: 1, gap: false, state: 'done' })).toEqual({
+      streak: 4,
+      shields: 1,
+      shieldUsed: false,
+    });
   });
 
-  it('leaves the streak alone on a day that asked nothing', () => {
-    expect(foldStreak(4, '2026-12-08', '2026-12-09', states([]))).toBe(4);
+  it('resets on a day with work left when there is no shield', () => {
+    expect(settleDay({ streak: 9, shields: 0, gap: false, state: 'incomplete' })).toEqual({
+      streak: 0,
+      shields: 0,
+      shieldUsed: false,
+    });
   });
 
-  it('settles oldest first', () => {
-    const resetThenDone = states([
-      ['2026-12-08', 'incomplete'],
-      ['2026-12-09', 'done'],
-    ]);
-    expect(foldStreak(7, '2026-12-08', '2026-12-09', resetThenDone)).toBe(1);
-    const doneThenReset = states([
-      ['2026-12-08', 'done'],
-      ['2026-12-09', 'incomplete'],
-    ]);
-    expect(foldStreak(7, '2026-12-08', '2026-12-09', doneThenReset)).toBe(0);
+  it('spends one shield and keeps the streak, without adding, on a missed day', () => {
+    expect(settleDay({ streak: 9, shields: 2, gap: false, state: 'incomplete' })).toEqual({
+      streak: 9,
+      shields: 1,
+      shieldUsed: true,
+    });
+  });
+
+  it('treats a day that asked nothing as missed', () => {
+    expect(settleDay({ streak: 5, shields: 0, gap: false, state: 'none' }).streak).toBe(0);
+    expect(settleDay({ streak: 5, shields: 1, gap: false, state: 'none' })).toEqual({
+      streak: 5,
+      shields: 0,
+      shieldUsed: true,
+    });
+  });
+
+  it('does not waste a shield when there is no streak to protect', () => {
+    expect(settleDay({ streak: 0, shields: 2, gap: false, state: 'incomplete' })).toEqual({
+      streak: 0,
+      shields: 2,
+      shieldUsed: false,
+    });
+  });
+
+  it('starts over from zero after a gap, so a finished day makes it one', () => {
+    expect(settleDay({ streak: 8, shields: 1, gap: true, state: 'done' })).toEqual({
+      streak: 1,
+      shields: 1,
+      shieldUsed: false,
+    });
+  });
+
+  it('resets after a gap and never spends a shield on a missed day', () => {
+    expect(settleDay({ streak: 8, shields: 1, gap: true, state: 'incomplete' })).toEqual({
+      streak: 0,
+      shields: 1,
+      shieldUsed: false,
+    });
+  });
+});
+
+describe('planWarn', () => {
+  const base = {
+    today: '2026-12-10',
+    createdDay: '2026-01-01',
+    lastActiveDay: '2026-12-08',
+    hour: 1,
+    streak: 3,
+    shields: 0,
+    warnDay: undefined as string | undefined,
+  };
+
+  it('names yesterday while the grace window is open and it is unsettled', () => {
+    expect(planWarn(base)).toBe('2026-12-09');
+  });
+
+  it('is silent once the window has closed', () => {
+    expect(planWarn({ ...base, hour: GRACE_HOUR })).toBeNull();
+  });
+
+  it('checks a day only once', () => {
+    expect(planWarn({ ...base, warnDay: '2026-12-09' })).toBeNull();
+  });
+
+  it('is silent when there is a gap, because the streak is lost already', () => {
+    expect(planWarn({ ...base, lastActiveDay: '2026-12-01' })).toBeNull();
+  });
+
+  it('is silent when there is nothing to lose', () => {
+    expect(planWarn({ ...base, streak: 0, shields: 0 })).toBeNull();
+  });
+
+  it('warns a user with no streak but a shield', () => {
+    expect(planWarn({ ...base, streak: 0, shields: 1 })).toBe('2026-12-09');
   });
 });
 

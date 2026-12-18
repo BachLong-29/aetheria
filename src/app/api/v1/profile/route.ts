@@ -80,6 +80,7 @@ function serializeProfile(p: IUserProfile): UserProfileData {
     xp: p.xp,
     xpNext: p.xpNext,
     streak: p.streak,
+    streakShields: p.streakShields ?? 0,
     coins: p.coins,
     gems: p.gems,
     rank: p.rank,

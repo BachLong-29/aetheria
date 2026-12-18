@@ -488,6 +488,12 @@
       "shop": "Cửa hàng",
       "redeemed": "Đã đổi"
     },
+    "shield": {
+      "name": "Khiên Streak",
+      "body": "Che một ngày bỏ lỡ: streak được giữ thay vì về 0. Tự động dùng khi cần.",
+      "held": "Đang giữ {count}/{max}",
+      "full": "Đã đủ"
+    },
     "redeemed": {
       "loading": "Đang tải phần thưởng đã đổi…",
       "loadError": "Không tải được phần thưởng đã đổi. Thử lại sau.",

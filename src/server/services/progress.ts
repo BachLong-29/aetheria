@@ -38,6 +38,20 @@ export function dayKeyIn(timeZone: string, at: Date = new Date()): string {
   }
 }
 
+/** Hour of the day (0-23) it is at `at` in `timeZone`; a bad zone reads as UTC. */
+export function hourIn(timeZone: string, at: Date = new Date()): number {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      hourCycle: 'h23',
+    }).format(at);
+    return Number(parts) % 24;
+  } catch {
+    return at.getUTCHours();
+  }
+}
+
 function rankForLevel(level: number): Rank {
   const ladder = Object.entries(RANK_LEVEL_THRESHOLDS) as [Rank, number][];
   let best: Rank = 'F';

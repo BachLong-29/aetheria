@@ -17,6 +17,7 @@ import { cn } from '@/libs/utils';
 
 import { REWARD_DATA } from '../data/mock';
 import { MARKET_RARITY_FILTERS, RARITY_COLOR, RARITY_LABEL } from '../constants';
+import { useBuyStreakShield } from '../hooks/useBuyStreakShield';
 import { useRedeemReward } from '../hooks/useRedeemReward';
 import type {
   MarketPlayerState,
@@ -29,6 +30,7 @@ import { MarketRewardCard } from './MarketRewardCard';
 import { MarketRewardDetailModal } from './MarketRewardDetailModal';
 import { MarketBattlePassNode } from './MarketBattlePassNode';
 import { RedeemedList } from './RedeemedList';
+import { StreakShieldCard } from './StreakShieldCard';
 
 const REWARDS_PAGE_SIZE = 12;
 
@@ -68,6 +70,7 @@ export function MarketPlace() {
     limit: 100,
   });
   const { mutate: redeem, isPending: redeeming } = useRedeemReward();
+  const { mutate: buyShield, isPending: buyingShield } = useBuyStreakShield();
 
   const player = useMemo<MarketPlayerState>(
     () => ({
@@ -125,6 +128,23 @@ export function MarketPlace() {
     });
     return c;
   }, [rewards]);
+
+  const handleBuyShield = () => {
+    if (buyingShield) return;
+    buyShield(undefined, {
+      onSuccess: ({ coins }) => {
+        setChar((c) => ({ ...c, coins }));
+        setSuccessMsg('✦ STREAK SHIELD ACQUIRED ✦');
+        window.setTimeout(() => setSuccessMsg(null), 3000);
+      },
+      onError: (err) => {
+        const message = (err as { response?: { data?: { message?: string } } }).response?.data
+          ?.message;
+        setErrorMsg(message ?? 'Could not buy a Streak Shield');
+        window.setTimeout(() => setErrorMsg(null), 3000);
+      },
+    });
+  };
 
   const handleRedeem = (reward: MarketReward) => {
     if (redeeming) return;
@@ -242,6 +262,12 @@ export function MarketPlace() {
             <RedeemedList />
           ) : (
             <>
+              <StreakShieldCard
+                coins={char.coins}
+                shields={profileData?.profile.streakShields ?? 0}
+                buying={buyingShield}
+                onBuy={handleBuyShield}
+              />
               <div className={catTabs}>
                 {MARKET_RARITY_FILTERS.map((key) => (
                   <Button

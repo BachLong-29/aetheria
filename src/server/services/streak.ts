@@ -1,70 +1,138 @@
+import mongoose from 'mongoose';
+
+import { NotificationModel } from '@/server/models/notification.model';
 import { UserProfileModel } from '@/server/models/user-profile.model';
 import { UserSettingModel } from '@/server/models/user-setting.model';
-import { dayKeyIn } from '@/server/services/progress';
+import { enforceNotificationCap } from '@/server/services/notification-cleanup';
+import { dayKeyIn, hourIn } from '@/server/services/progress';
 import { buildCalendar } from '@/server/services/schedule-engine';
-import { foldStreak, planSettle, runBatches } from '@/server/services/streak-plan';
+import { buildStreakRiskNotification } from '@/server/services/streak-notification';
+import {
+  planSettle,
+  planWarn,
+  runBatches,
+  settleDay,
+  stateOf,
+} from '@/server/services/streak-plan';
 import type { DayState } from '@/server/services/streak-plan';
 
 /** Users settled at the same time; each one runs a calendar build, so keep the load bounded. */
 const SETTLE_CONCURRENCY = 5;
 
 /**
- * What each day in the range asked of the user: every habit, scheduled task session and quest
- * on it. Events are reminders, and a task with only an estimate has no session, so neither is
- * owed. Days that ask nothing are absent from the map.
+ * What one day asked of the user: every habit, scheduled task session and quest on it, and how
+ * many of those are still not done. Events are reminders, and a task with only an estimate has
+ * no session, so neither is owed.
  */
-async function dayStates(userId: string, from: string, to: string): Promise<Map<string, DayState>> {
-  const items = await buildCalendar(userId, from, to);
-  const states = new Map<string, DayState>();
+async function dayTally(userId: string, day: string): Promise<{ total: number; left: number }> {
+  const items = await buildCalendar(userId, day, day);
+  let total = 0;
+  let left = 0;
   for (const item of items) {
     if (item.sourceType === 'event') continue;
     if (item.sourceType === 'task' && item.startTime === null) continue;
-    if (item.status !== 'done') states.set(item.date, 'incomplete');
-    else if (!states.has(item.date)) states.set(item.date, 'done');
+    total += 1;
+    if (item.status !== 'done') left += 1;
   }
-  return states;
+  return { total, left };
+}
+
+async function dayState(userId: string, day: string): Promise<DayState> {
+  const { total, left } = await dayTally(userId, day);
+  return stateOf(total, left);
 }
 
 /**
- * Settles the days that have ended for one user: +1 for a day with everything done, back to 0
- * for one with work left, unchanged for one that asked nothing. Today is never settled, so a
- * task added late in the evening still counts against the day it belongs to. The write only
- * applies while `lastActiveDay` is still what was read, so two runs cannot count a day twice.
+ * Settles yesterday for one user, once the grace hour has passed: +1 when everything was done,
+ * otherwise a Streak Shield is spent if there is one, else the streak goes to 0. Older days are
+ * never counted back. The write only applies while `lastActiveDay` (and, when a shield is
+ * spent, the shield) is still what was read, so two runs cannot settle a day twice.
  * Returns the streak after settling.
  */
 export async function syncStreak(
   userId: string,
   today: string,
+  hour: number,
   createdDay: string,
 ): Promise<number> {
-  const profile = await UserProfileModel.findOne({ userId }).select('streak lastActiveDay');
+  const profile = await UserProfileModel.findOne({ userId }).select(
+    'streak streakShields lastActiveDay',
+  );
   if (!profile) return 0;
 
-  const plan = planSettle({
-    today,
-    lastActiveDay: profile.lastActiveDay,
-    createdDay,
-    streak: profile.streak,
-  });
+  const plan = planSettle({ today, hour, lastActiveDay: profile.lastActiveDay, createdDay });
   if (!plan) return profile.streak;
 
-  const states = await dayStates(userId, plan.from, plan.to);
-  const streak = foldStreak(plan.streak, plan.from, plan.to, states);
+  const state = await dayState(userId, plan.day);
+  const next = settleDay({
+    streak: profile.streak,
+    shields: profile.streakShields ?? 0,
+    gap: plan.gap,
+    state,
+  });
 
   const written = await UserProfileModel.updateOne(
-    { userId, lastActiveDay: profile.lastActiveDay ?? null },
-    { $set: { streak, lastActiveDay: plan.to } },
+    {
+      userId,
+      lastActiveDay: profile.lastActiveDay ?? null,
+      ...(next.shieldUsed ? { streakShields: { $gte: 1 } } : {}),
+    },
+    {
+      $set: { streak: next.streak, lastActiveDay: plan.day },
+      ...(next.shieldUsed ? { $inc: { streakShields: -1 } } : {}),
+    },
   );
-  if (written.matchedCount > 0) return streak;
-  // Another run settled these days first; use what it wrote.
+  if (written.matchedCount > 0) return next.streak;
+  // Another run settled this day first; use what it wrote.
   const latest = await UserProfileModel.findOne({ userId }).select('streak');
-  return latest?.streak ?? streak;
+  return latest?.streak ?? next.streak;
+}
+
+/**
+ * During the grace window, tells the user once that yesterday still has work left. The day is
+ * marked checked either way, so the calendar is built once per user per day for this.
+ */
+export async function warnStreakRisk(userId: string, day: string): Promise<void> {
+  const profile = await UserProfileModel.findOne({ userId }).select(
+    'streak streakShields streakWarnDay',
+  );
+  if (!profile || profile.streakWarnDay === day) return;
+
+  const { left } = await dayTally(userId, day);
+  // Claim the day before sending, so two overlapping runs cannot both send it.
+  const claimed = await UserProfileModel.updateOne(
+    { userId, streakWarnDay: { $ne: day } },
+    { $set: { streakWarnDay: day } },
+  );
+  if (claimed.modifiedCount === 0 || left === 0) return;
+
+  try {
+    const fields = buildStreakRiskNotification({
+      day,
+      left,
+      streak: profile.streak,
+      shields: profile.streakShields ?? 0,
+    });
+    const uid = new mongoose.Types.ObjectId(userId);
+    await NotificationModel.updateOne(
+      { userId: uid, dedupeKey: fields.dedupeKey },
+      { $setOnInsert: { userId: uid, ...fields } },
+      { upsert: true },
+    );
+    await enforceNotificationCap(uid);
+  } catch (err) {
+    // Give the day back so the next hourly run tries again.
+    await UserProfileModel.updateOne({ userId }, { $unset: { streakWarnDay: '' } });
+    throw err;
+  }
 }
 
 export interface SettleReport {
   checked: number;
   due: number;
   settled: number;
+  /** Reminders checked for users still inside their grace window. */
+  warned: number;
   failed: number;
   /** Due users left for the next run because this one ran out of time. */
   skipped: number;
@@ -74,28 +142,44 @@ export interface SettleReport {
 const TIME_BUDGET_MS = 50_000;
 
 /**
- * Hourly job: settles every user whose own day has just ended. A user is due while the day
- * before their today is not yet settled, so a missed or cut-short run is caught up by the next.
+ * Hourly job: settles yesterday for every user whose local time has passed the grace hour, and
+ * reminds users still inside the window. A user is due while yesterday is not yet settled, so a
+ * cut-short run is picked up by the next.
  */
 export async function settleDueStreaks(): Promise<SettleReport> {
   const deadline = Date.now() + TIME_BUDGET_MS;
   const [profiles, settings] = await Promise.all([
-    UserProfileModel.find().select('userId lastActiveDay streak createdAt').lean(),
+    UserProfileModel.find()
+      .select('userId lastActiveDay streak streakShields streakWarnDay createdAt')
+      .lean(),
     UserSettingModel.find().select('userId timezone').lean(),
   ]);
   const zoneOf = new Map(settings.map((s) => [s.userId.toString(), s.timezone || 'UTC']));
 
-  const due: { userId: string; today: string; createdDay: string }[] = [];
+  type Job = { userId: string; today: string; hour: number; createdDay: string; warnDay?: string };
+  const due: Job[] = [];
+  const warn: Job[] = [];
   let failed = 0;
   for (const p of profiles) {
     const userId = p.userId.toString();
     try {
       const zone = zoneOf.get(userId) ?? 'UTC';
       const today = dayKeyIn(zone);
+      const hour = hourIn(zone);
       // Only a never-settled profile starts from its creation day.
       const createdDay = p.lastActiveDay ? today : dayKeyIn(zone, p.createdAt);
-      if (planSettle({ today, lastActiveDay: p.lastActiveDay, createdDay, streak: p.streak })) {
-        due.push({ userId, today, createdDay });
+      const job = { userId, today, hour, createdDay };
+      const input = { ...job, lastActiveDay: p.lastActiveDay };
+      if (planSettle(input)) {
+        due.push(job);
+      } else {
+        const day = planWarn({
+          ...input,
+          streak: p.streak,
+          shields: p.streakShields ?? 0,
+          warnDay: p.streakWarnDay,
+        });
+        if (day) warn.push({ ...job, warnDay: day });
       }
     } catch (err) {
       failed += 1;
@@ -107,15 +191,24 @@ export async function settleDueStreaks(): Promise<SettleReport> {
     due,
     SETTLE_CONCURRENCY,
     deadline,
-    (d) => syncStreak(d.userId, d.today, d.createdDay),
+    (d) => syncStreak(d.userId, d.today, d.hour, d.createdDay),
     Date.now,
     (d, reason) => console.error('[streak] cannot settle user', d.userId, reason),
+  );
+  const warned = await runBatches(
+    warn,
+    SETTLE_CONCURRENCY,
+    deadline,
+    (w) => warnStreakRisk(w.userId, w.warnDay as string),
+    Date.now,
+    (w, reason) => console.error('[streak] cannot warn user', w.userId, reason),
   );
   return {
     checked: profiles.length,
     due: due.length,
     settled: batch.ok,
-    failed: failed + batch.failed,
-    skipped: batch.skipped,
+    warned: warned.ok,
+    failed: failed + batch.failed + warned.failed,
+    skipped: batch.skipped + warned.skipped,
   };
 }
