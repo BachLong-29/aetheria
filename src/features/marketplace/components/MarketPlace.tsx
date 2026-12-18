@@ -14,6 +14,7 @@ import { useRewards } from '@/features/rewards/hooks/useRewards';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
+import { useUIStore } from '@/stores/ui.store';
 
 import { REWARD_DATA } from '../data/mock';
 import { MARKET_RARITY_FILTERS, RARITY_COLOR, RARITY_LABEL } from '../constants';
@@ -36,6 +37,7 @@ const REWARDS_PAGE_SIZE = 12;
 
 export function MarketPlace() {
   const tMarket = useTranslations('marketplace');
+  const addToast = useUIStore((s) => s.addToast);
 
   // ── Character snapshot for the shared app topbar — same pattern as TaskManagement ──
   const { data: profileData } = useProfile();
@@ -57,8 +59,6 @@ export function MarketPlace() {
   const [activeCat, setActiveCat] = useState<MarketRarityFilter>('all');
   // Held by id so the open modal tracks the live reward (stock drops after a redeem).
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [flashColor, setFlashColor] = useState<string | null>(null);
 
   // The storefront sells the user's own rewards; the shop hides the ones switched off.
@@ -134,14 +134,12 @@ export function MarketPlace() {
     buyShield(undefined, {
       onSuccess: ({ coins }) => {
         setChar((c) => ({ ...c, coins }));
-        setSuccessMsg('✦ STREAK SHIELD ACQUIRED ✦');
-        window.setTimeout(() => setSuccessMsg(null), 3000);
+        addToast({ type: 'success', message: 'Streak Shield acquired.' });
       },
       onError: (err) => {
         const message = (err as { response?: { data?: { message?: string } } }).response?.data
           ?.message;
-        setErrorMsg(message ?? 'Could not buy a Streak Shield');
-        window.setTimeout(() => setErrorMsg(null), 3000);
+        addToast({ type: 'error', message: message ?? 'Could not buy a Streak Shield.' });
       },
     });
   };
@@ -154,16 +152,14 @@ export function MarketPlace() {
         setChar((c) => ({ ...c, coins, gems }));
         setFlashColor(RARITY_COLOR[reward.rarity]);
         window.setTimeout(() => setFlashColor(null), 800);
-        setSuccessMsg(`✦ ${reward.title.toUpperCase()} ACQUIRED ✦`);
-        window.setTimeout(() => setSuccessMsg(null), 3000);
+        addToast({ type: 'success', message: `${reward.title} acquired.` });
         setSelectedId(null);
       },
       // The server judges level, rank, funds and stock again, so a stale card gets the real reason.
       onError: (err) => {
         const message = (err as { response?: { data?: { message?: string } } }).response?.data
           ?.message;
-        setErrorMsg(message ?? 'Could not redeem this reward');
-        window.setTimeout(() => setErrorMsg(null), 3000);
+        addToast({ type: 'error', message: message ?? 'Could not redeem this reward.' });
       },
     });
   };
@@ -174,18 +170,6 @@ export function MarketPlace() {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {flashColor && <div className={redeemFlash} style={{ color: flashColor }} />}
-        {successMsg && (
-          <div className={successToast}>
-            <span>✓</span>
-            <span>{successMsg}</span>
-          </div>
-        )}
-        {errorMsg && (
-          <div className={cn(successToast, errorToast)}>
-            <span>!</span>
-            <span>{errorMsg}</span>
-          </div>
-        )}
 
         <div className={hero}>
           <GoldPanel className="mb-4 flex flex-col gap-3 p-3 sm:mb-6 sm:p-4">
@@ -386,22 +370,6 @@ export function MarketPlace() {
             opacity: 0;
           }
         }
-        @keyframes marketplace-toast-in {
-          from {
-            opacity: 0;
-            transform: translateX(-50%) translateY(-20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-          }
-        }
-        @keyframes marketplace-toast-out {
-          to {
-            opacity: 0;
-            transform: translateX(-50%) translateY(-20px);
-          }
-        }
       `}</style>
     </div>
   );
@@ -453,9 +421,5 @@ const rewardsGrid =
 
 const emptyNote =
   'py-12 text-center text-[13px] text-[var(--text-mid)] font-[var(--font-title)] tracking-[0.1em]';
-const errorToast =
-  'bg-[linear-gradient(135deg,oklch(0.4_0.2_25),oklch(0.55_0.22_25))] border-[oklch(0.7_0.2_25)] shadow-[0_0_40px_oklch(0.6_0.2_25_/_0.5)]';
-const successToast =
-  'fixed top-6 left-1/2 -translate-x-1/2 bg-[linear-gradient(135deg,oklch(0.4_0.18_145),oklch(0.55_0.2_145))] border border-[oklch(0.7_0.18_145)] px-7 py-3.5 rounded-[30px] font-[var(--font-title)] font-bold tracking-[0.15em] text-white z-[1000] flex items-center gap-2.5 shadow-[0_0_40px_oklch(0.6_0.18_145_/_0.5)] animate-[marketplace-toast-in_0.4s_cubic-bezier(0.34,1.56,0.64,1),marketplace-toast-out_0.4s_ease_2.5s_forwards]';
 const redeemFlash =
   'fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,currentColor,transparent_50%)] opacity-0 z-[999] animate-[marketplace-redeem-flash_0.8s_ease]';

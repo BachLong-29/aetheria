@@ -122,6 +122,9 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
             </span>
             <span className={cn(statPill, 'text-[var(--gold)]')}>◉ {char.coins}</span>
             <span className={cn(statPill, 'text-[var(--violet)]')}>◆ {char.gems}</span>
+            <span className={cn(statPill, 'text-[var(--cyan)]')}>
+              🛡 {profile?.streakShields ?? 0}
+            </span>
           </div>
         )}
       </div>
