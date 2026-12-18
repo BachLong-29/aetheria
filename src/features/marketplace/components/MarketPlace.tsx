@@ -403,7 +403,9 @@ const bpTitle =
 const bpProgress =
   'text-[10px] sm:text-[11px] text-[var(--text-mid)] font-[var(--font-title)] tracking-[0.1em]';
 const bpProgressStrong = 'text-[var(--text-hi)] text-[13px] sm:text-[14px]';
-const bpTrack = 'flex gap-1 overflow-x-auto py-1 pb-2 relative [&::-webkit-scrollbar]:h-1';
+// Padded on every side: overflow-x makes the box clip y too, and a hovered or current node
+// lifts and glows past its own edge.
+const bpTrack = 'flex gap-1 overflow-x-auto px-2 pb-4 pt-5 relative [&::-webkit-scrollbar]:h-1';
 
 const marketWrap = 'px-3 pb-10 sm:px-6 sm:pb-12 lg:px-8 lg:pb-[60px] max-w-[1400px] mx-auto';
 const viewTabs = 'flex gap-1.5 mb-4 sm:mb-5';
