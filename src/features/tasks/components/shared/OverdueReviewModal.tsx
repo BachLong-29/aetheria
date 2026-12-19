@@ -286,7 +286,7 @@ function RescheduleAllBar({ items, onRemoveItem, onNeedsScheduleUpdate }: Resche
       <Button
         variant="ghost"
         onClick={() => setOpen(true)}
-        className="min-w-0 flex-1 justify-center"
+        className="w-full min-w-0 justify-center whitespace-nowrap sm:flex-1"
       >
         {t('overdueReview.rescheduleAll')}
       </Button>
@@ -396,7 +396,8 @@ export function OverdueReviewModal({ open, items, onRemoveItem, onDismiss }: Pro
         </ModalBody>
 
         <ModalFoot>
-          <div className="flex w-full flex-wrap items-center gap-2">
+          {/* One button to a row while narrow; side by side once there is room. */}
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {!allDone && items.length > 1 && (
               <RescheduleAllBar
                 items={items}
@@ -412,7 +413,10 @@ export function OverdueReviewModal({ open, items, onRemoveItem, onDismiss }: Pro
             <Button
               variant="ghost"
               onClick={onDismiss}
-              className={cn('min-w-0 justify-center', items.length > 1 ? 'flex-1' : 'ml-auto')}
+              className={cn(
+                'w-full min-w-0 justify-center whitespace-nowrap',
+                items.length > 1 ? 'sm:flex-1' : 'sm:ml-auto sm:w-auto',
+              )}
             >
               {t('overdueReview.dismiss')}
             </Button>
