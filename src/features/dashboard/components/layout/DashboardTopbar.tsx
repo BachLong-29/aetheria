@@ -75,7 +75,7 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
 
   return (
     <>
-      {/* ── Below 1025px: the app's header — who, when, search, bell ──── */}
+      {/* ── Phone layout: the app's header — who, when, search, bell ──── */}
       <div className={mobileHeader} data-app-header>
         <div className="flex items-center gap-3">
           <button
@@ -131,10 +131,10 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
 
       <div className={topBar} data-app-header>
         {/* ── User identity trigger — desktop, returns to dashboard ────────── */}
-        <div className="hidden min-[1025px]:block">
+        <div className="hidden wide:block">
           <button
             type="button"
-            className={cn(userTrigger, 'hidden min-[1025px]:flex')}
+            className={cn(userTrigger, 'hidden wide:flex')}
             onClick={handleUserTriggerClick}
           >
             <span className={avatarBadge}>
@@ -164,7 +164,7 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
         </div>
 
         {/* ── Desktop: centered search bar ───────────────────────────────── */}
-        <div className="hidden min-[1025px]:flex flex-1 justify-center px-4">
+        <div className="hidden wide:flex flex-1 justify-center px-4">
           <button
             type="button"
             onClick={openSearch}
@@ -181,8 +181,8 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
           </button>
         </div>
 
-        {/* ── Desktop nav (1025px+): Streak | Bell | Logout ──────────────── */}
-        <div className="hidden min-[1025px]:flex items-center gap-2">
+        {/* ── Desktop nav: Streak | Bell | Logout ──────────────── */}
+        <div className="hidden wide:flex items-center gap-2">
           <div className={streakPill}>{tDash('streakDays', { count: char.streak })}</div>
           <Link
             href="/plan-week"
@@ -220,11 +220,11 @@ export default DashboardTopbar;
 // ── Top bar ───────────────────────────────────────────────────────────────────
 
 const topBar =
-  'hidden min-[1025px]:flex items-center gap-3 px-5 py-2.5 bg-[var(--panel)] border-b border-[var(--border)] shrink-0 z-10';
+  'hidden wide:flex items-center gap-3 px-5 py-2.5 bg-[var(--panel)] border-b border-[var(--border)] shrink-0 z-10';
 
-// ── Header below 1025px — the app's `HomeHeader` ──────────────────────────────
+// ── Header on the phone layout — the app's `HomeHeader` ──────────────────────────────
 
-const mobileHeader = 'flex min-[1025px]:hidden flex-col gap-2.5 px-4 pt-2 pb-2 shrink-0 z-10';
+const mobileHeader = 'flex wide:hidden flex-col gap-2.5 px-4 pt-2 pb-2 shrink-0 z-10';
 const avatarRing =
   'w-[46px] h-[46px] shrink-0 cursor-pointer rounded-full p-0.5 bg-[linear-gradient(135deg,var(--gold),var(--violet),var(--cyan))] shadow-[0_0_14px_var(--gold-glow)]';
 const avatarInner =

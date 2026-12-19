@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 
+import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePathname } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
 import { useUIStore } from '@/stores/ui.store';
@@ -63,7 +64,8 @@ function useScreen() {
     () => window.innerHeight,
     () => 0,
   );
-  return { vw, vh };
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  return { vw, vh, desktop };
 }
 
 interface DragState {
@@ -299,7 +301,7 @@ export function QuickCreateFab() {
   const edge = layout ?? {
     side: 'right' as const,
     anchor: 'bottom' as const,
-    offset: screen.vw >= 1025 ? 24 : 92,
+    offset: screen.desktop ? 24 : 92,
   };
   // The button is hidden while the menu is open, so the panel takes its place.
   const gap = edge.offset;
@@ -409,7 +411,7 @@ export function QuickCreateFab() {
  * most likely to be open. The wide layout has no such bar, so it sits lower.
  */
 const stack =
-  'fixed right-4 bottom-[calc(92px+env(safe-area-inset-bottom))] z-40 min-[1025px]:right-6 min-[1025px]:bottom-6';
+  'fixed right-4 bottom-[calc(92px+env(safe-area-inset-bottom))] z-40 wide:right-6 wide:bottom-6';
 
 /** The same box once the button has been placed by hand: position comes from inline styles. */
 const stackFree = 'fixed z-40';

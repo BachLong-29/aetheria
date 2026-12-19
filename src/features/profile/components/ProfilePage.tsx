@@ -235,10 +235,7 @@ export function ProfilePage() {
   }
 
   return (
-    <div
-      className="relative min-h-screen max-[1025px]:pb-[76px]"
-      style={{ background: 'var(--bg-0)' }}
-    >
+    <div className="relative min-h-screen narrow:pb-[76px]" style={{ background: 'var(--bg-0)' }}>
       <AmbientBg />
 
       {/* ── Mobile nav drawer overlay ─────────────────────────── */}
@@ -415,7 +412,7 @@ export function ProfilePage() {
       */}
       <div
         className={cn(
-          'fixed bottom-5 max-[1025px]:bottom-[84px] z-10 flex justify-between items-center gap-3 px-4 sm:px-[22px] py-4',
+          'fixed bottom-5 narrow:bottom-[84px] z-10 flex justify-between items-center gap-3 px-4 sm:px-[22px] py-4',
           'border border-border rounded-md',
           'left-4 right-4',
           'md:left-[220px] md:right-0 md:mx-4',

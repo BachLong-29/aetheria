@@ -8,19 +8,23 @@ export interface FabPosition {
 export interface Screen {
   vw: number;
   vh: number;
+  /** The desktop layout is on (no bottom nav). Worked out from the width when not given. */
+  desktop?: boolean;
 }
+
+const isDesktop = ({ vw, desktop }: Screen): boolean => desktop ?? vw >= WIDE_FROM;
 
 export const FAB_SIZE = 48;
 /** Width below which the layout is the phone's, with the floating bottom nav. */
-export const WIDE_FROM = 1025;
+export const WIDE_FROM = 1201;
 /** Centre may not rise above this: the top bar. */
 const TOP_RESERVE = 60;
 
 /** Gap kept between the button and the screen's side edge. */
-export const sideMargin = ({ vw }: Screen): number => (vw >= WIDE_FROM ? 24 : 16);
+export const sideMargin = (screen: Screen): number => (isDesktop(screen) ? 24 : 16);
 
 /** Space the button keeps clear at the bottom: the phone's bottom nav, or a small margin. */
-const bottomReserve = ({ vw }: Screen): number => (vw >= WIDE_FROM ? 24 : 92);
+const bottomReserve = (screen: Screen): number => (isDesktop(screen) ? 24 : 92);
 
 /** Where a centre height may sit: below the top bar, above the bottom nav. */
 export function clampCenterY(y: number, screen: Screen): number {

@@ -61,7 +61,7 @@ export function LandingNav() {
             both are single classes, and globals.css is written after the
             utilities, so it takes the tie. Sizing is restated instead: 32px,
             28px under the 767px breakpoint the rule itself uses. */}
-        <LogoMark className="h-8 w-8 shrink-0 max-[767px]:h-7 max-[767px]:w-7" />
+        <LogoMark className="h-8 w-8 shrink-0 max-md:h-7 max-md:w-7" />
         <div className="lp-nav-name">AETHERIA</div>
       </div>
       <div className="lp-nav-links">

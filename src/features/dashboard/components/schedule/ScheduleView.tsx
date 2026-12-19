@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { narrowerThan, useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/libs/utils';
 import { useUIStore } from '@/stores/ui.store';
 
@@ -61,7 +61,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
   const setPendingNav = useUIStore((s) => s.setPendingScheduleNav);
   // Below `md` there is no Day/Week switch: a strip of seven days picks the day, and the day
   // panel is always what shows — like the app's Quests tab. Wide screens keep both views.
-  const narrow = useMediaQuery('(max-width: 767px)');
+  const narrow = useMediaQuery(narrowerThan(767));
   // Where the day panel's "+ New" lands on a narrow screen: this row, beside the filters.
   useEffect(() => {
     // Narrow screens keep only the day panel; its strip also offers the month.

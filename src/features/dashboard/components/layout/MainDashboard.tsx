@@ -27,7 +27,7 @@ import type { ScheduleSubTabRequest } from '../schedule/ScheduleView';
 import DashboardTopbar from './DashboardTopbar';
 import { DashboardOverlays } from './DashboardOverlays';
 import { LeftColumn } from './LeftColumn';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { MobileNav } from './MobileNav';
 import { RightColumn } from './RightColumn';
 
@@ -83,7 +83,7 @@ export default function MainDashboard() {
 
   // One layout tree is mounted, not both: the hidden one would still run every query of its
   // panels. The first render (and the server) is the mobile tree, then it settles on the real one.
-  const isDesktop = useMediaQuery('(min-width: 1025px)');
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   const { applyGamePatch } = useCharacterProgress(char, setChar);
 
@@ -233,14 +233,14 @@ export default function MainDashboard() {
       <div className="flex flex-col h-screen">
         <DashboardTopbar char={char} dateStr={dateStr} />
 
-        {/* Desktop / Tablet layout (1025px+) */}
-        {/* 1025–1279px: 2 columns [240px + 1fr]. 1280px+: 3 columns [220px + 1fr + 260px] */}
+        {/* Desktop layout (wide, with a real pointer; tablets get the phone one) */}
+        {/* 1201–1279px: 2 columns [240px + 1fr]. 1280px+: 3 columns [220px + 1fr + 260px] */}
         {isDesktop && (
-          <div className="hidden min-[1025px]:grid min-[1025px]:grid-cols-[240px_1fr] xl:grid-cols-[220px_1fr_260px] gap-3 p-3 flex-1 overflow-hidden min-h-0">
+          <div className="hidden wide:grid wide:grid-cols-[240px_1fr] xl:grid-cols-[220px_1fr_260px] gap-3 p-3 flex-1 overflow-hidden min-h-0">
             <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden">
               <LeftColumn char={char} settings={settings} />
               {/* Below 1280px there is no third column, and the bottom nav that
-                would otherwise reach these is already hidden from 1025px — so
+                would otherwise reach these is already hidden on the desktop layout — so
                 they ride along here rather than being unreachable. */}
               <div className="flex flex-col gap-2.5 xl:hidden">
                 <RightColumn settings={settings} quote={quote} onOpenWeek={handleOpenWeekView} />
@@ -259,9 +259,9 @@ export default function MainDashboard() {
           </div>
         )}
 
-        {/* Mobile layout (≤ 1024px) — bottom padding reserves space for the floating nav */}
+        {/* Mobile layout (a tablet is a phone: up to 1200px) — bottom padding reserves space for the floating nav */}
         {!isDesktop && (
-          <div className="flex flex-col min-[1025px]:hidden flex-1 overflow-hidden min-h-0 pb-[calc(76px+env(safe-area-inset-bottom))]">
+          <div className="flex flex-col wide:hidden flex-1 overflow-hidden min-h-0 pb-[calc(76px+env(safe-area-inset-bottom))]">
             {mobilePanel === 'character' && (
               <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3 flex-1">
                 <LeftColumn char={char} settings={settings} />

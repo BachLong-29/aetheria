@@ -3,10 +3,10 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { narrowerThan, useMediaQuery } from '@/hooks/useMediaQuery';
 
 /** Below this width (Tailwind `sm`) a picker opens as a bottom sheet instead of a popover. */
-const PICKER_SHEET_QUERY = '(max-width: 639px)';
+const PICKER_SHEET_QUERY = narrowerThan(639);
 
 /** True on phones and narrow windows, where pickers and selects must open as a bottom sheet. */
 export function usePickerSheet(): boolean {

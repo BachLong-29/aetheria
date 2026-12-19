@@ -27,9 +27,9 @@ import { LeftToSpendCard } from './overview/LeftToSpendCard';
 import { MonthSummaryCard } from './overview/MonthSummaryCard';
 import { RecentTransactionsCard } from './overview/RecentTransactionsCard';
 import { TopSpendingCard } from './overview/TopSpendingCard';
+import { DESKTOP_QUERY } from '@/hooks/useMediaQuery';
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
-const DESKTOP_QUERY = '(min-width: 1024px)';
 
 type MobileGroup = 'budget' | 'spending';
 

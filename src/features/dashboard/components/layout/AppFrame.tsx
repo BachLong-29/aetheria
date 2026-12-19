@@ -7,7 +7,7 @@ import { MobileNav } from './MobileNav';
 import { ProfileSheet } from './ProfileSheet';
 
 /**
- * Gives every signed-in page the dashboard's bottom nav below 1025px. The dashboard renders its
+ * Gives every signed-in page the dashboard's bottom nav on the phone layout (a tablet is a phone). The dashboard renders its
  * own, wired to its panels; anywhere else a tap goes to the dashboard with that panel open.
  */
 export function AppFrame({ children }: { children: React.ReactNode }) {

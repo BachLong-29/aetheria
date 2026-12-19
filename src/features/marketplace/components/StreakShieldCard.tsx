@@ -33,7 +33,7 @@ export function StreakShieldCard({ coins, shields, buying, onBuy }: StreakShield
           <div className={body}>{t('body')}</div>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-3 max-[640px]:w-full max-[640px]:justify-between">
+      <div className="flex shrink-0 items-center gap-3 max-sm:w-full max-sm:justify-between">
         <span className={held}>{t('held', { count: shields, max: STREAK_SHIELD_MAX })}</span>
         <Button
           type="button"
@@ -72,7 +72,7 @@ export function StreakShieldCard({ coins, shields, buying, onBuy }: StreakShield
 }
 
 const card =
-  'mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] px-4 py-3 max-[640px]:flex-col max-[640px]:items-stretch';
+  'mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] px-4 py-3 max-sm:flex-col max-sm:items-stretch';
 const glyph =
   'flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)]/10 text-[20px]';
 const title = 'text-[14px] font-bold text-[var(--text-hi)] [font-family:var(--f-title)]';

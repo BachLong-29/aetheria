@@ -106,7 +106,7 @@ export function EventMarquee() {
       className={cn(
         'relative shrink-0 border-b border-[var(--border)] bg-[var(--panel2)]',
         // Phones and tablets have no strip, like the app: the header stands on its own.
-        'max-[1025px]:hidden',
+        'narrow:hidden',
         // By day the aurora is light on light; a faint violet wash under the
         // strip gives it something to glow against.
         anyLive &&

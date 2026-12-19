@@ -3,6 +3,86 @@
 @config "../../tailwind.config.ts";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * A tablet gets the phone's UI whole, so the breakpoints are redefined here rather than patched
+ * page by page. A tablet is a window up to 1200px wide (an iPad in either orientation, or a
+ * desktop window resized to one), or a touchscreen up to 1400px wide (an iPad Pro 12.9"). Keep
+ * `TABLET_QUERY` in `hooks/useMediaQuery.ts` the same.
+ *
+ * `sm:`..`2xl:` match only on a desktop that is also that wide; `max-sm:`..`max-2xl:` also match
+ * on a tablet. `wide:` is the desktop layout, `narrow:` its opposite; `xs:` is the 540px step the
+ * old code wrote as `min-[540px]:`.
+ */
+@theme {
+  --breakpoint-*: initial;
+}
+
+@custom-variant xs {
+  @media (min-width: 540px) and (min-width: 1201px) and (not ((pointer: coarse) and (max-width: 1400px))) {
+    @slot;
+  }
+}
+@custom-variant sm {
+  @media (min-width: 40rem) and (min-width: 1201px) and (not ((pointer: coarse) and (max-width: 1400px))) {
+    @slot;
+  }
+}
+@custom-variant md {
+  @media (min-width: 48rem) and (min-width: 1201px) and (not ((pointer: coarse) and (max-width: 1400px))) {
+    @slot;
+  }
+}
+@custom-variant lg {
+  @media (min-width: 64rem) and (min-width: 1201px) and (not ((pointer: coarse) and (max-width: 1400px))) {
+    @slot;
+  }
+}
+@custom-variant xl {
+  @media (min-width: 80rem) and (min-width: 1201px) and (not ((pointer: coarse) and (max-width: 1400px))) {
+    @slot;
+  }
+}
+@custom-variant 2xl {
+  @media (min-width: 96rem) and (min-width: 1201px) and (not ((pointer: coarse) and (max-width: 1400px))) {
+    @slot;
+  }
+}
+@custom-variant max-2xl {
+  @media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)), (width < 96rem) {
+    @slot;
+  }
+}
+@custom-variant max-xl {
+  @media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)), (width < 80rem) {
+    @slot;
+  }
+}
+@custom-variant max-lg {
+  @media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)), (width < 64rem) {
+    @slot;
+  }
+}
+@custom-variant max-md {
+  @media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)), (width < 48rem) {
+    @slot;
+  }
+}
+@custom-variant max-sm {
+  @media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)), (width < 40rem) {
+    @slot;
+  }
+}
+@custom-variant wide {
+  @media (min-width: 1201px) and (not ((pointer: coarse) and (max-width: 1400px))) {
+    @slot;
+  }
+}
+@custom-variant narrow {
+  @media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
+    @slot;
+  }
+}
+
 /* ── Light tokens ── */
 :root {
   --background: hsl(0 0% 100%);
@@ -603,7 +683,7 @@ body {
 }
 
 /* On mobile hide reward pills — detail modal shows them */
-@media (max-width: 479px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .reward-pill {
     display: none;
   }
@@ -755,7 +835,7 @@ body {
   margin-left: 4px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .xp-toast {
     flex-direction: column;
     gap: 4px;
@@ -2611,7 +2691,7 @@ body {
 }
 
 /* ── Responsive ──────────────────────────────────────────── */
-@media (max-width: 1100px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .auth-shell {
     grid-template-columns: 1fr 500px;
   }
@@ -2619,7 +2699,7 @@ body {
     display: none;
   }
 }
-@media (max-width: 880px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .auth-shell {
     grid-template-columns: 1fr;
     grid-template-rows: 280px 1fr;
@@ -2935,7 +3015,7 @@ body {
     inset 0 0 6px oklch(1 0 0 / 0.3);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .lp-nav {
     gap: 10px;
     padding: 8px 10px 8px 12px;
@@ -2967,7 +3047,7 @@ body {
 /* The bar is as wide as its content and the content outgrew a 360px phone: the button stuck out
    of the pill. Each step gives up the least useful thing first — the "EN" next to the globe, the
    arrow, then the gaps; the name goes only on the very narrowest screens, the logo still says who. */
-@media (max-width: 420px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .lp-nav {
     gap: 8px;
     max-width: calc(100vw - 24px);
@@ -4908,7 +4988,7 @@ body {
 }
 
 /* ── Responsive ── */
-@media (max-width: 980px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .lp-hero {
     grid-template-columns: 1fr;
     padding: 120px var(--s-5) 80px;
@@ -4951,7 +5031,7 @@ body {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   /* Section scaffold */
   .lp-scene {
     padding: 56px 16px;
@@ -5085,7 +5165,7 @@ body {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .lp-ascent-grid {
     grid-template-columns: 1fr;
   }
@@ -5445,8 +5525,8 @@ body {
   }
 }
 
-/* Pages are one screen tall; below 1025px the floating bottom nav takes the foot of it. */
-@media (width < 1025px) {
+/* Pages are one screen tall; on the phone layout the floating bottom nav takes the foot of it. */
+@media (max-width: 1200px), ((pointer: coarse) and (max-width: 1400px)) {
   .app-with-nav .h-screen {
     height: calc(100dvh - 76px - env(safe-area-inset-bottom));
   }

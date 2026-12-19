@@ -99,7 +99,7 @@ function SheetBody({ visible, close }: { visible: boolean; close: () => void }) 
     <>
       <div
         className={cn(
-          'fixed inset-0 z-40 bg-black/60 min-[1025px]:hidden',
+          'fixed inset-0 z-40 bg-black/60 wide:hidden',
           'transition-opacity duration-300',
           visible ? 'opacity-100' : 'opacity-0',
         )}
@@ -108,7 +108,7 @@ function SheetBody({ visible, close }: { visible: boolean; close: () => void }) 
 
       <div
         className={cn(
-          'fixed bottom-0 left-0 right-0 z-50 min-[1025px]:hidden',
+          'fixed bottom-0 left-0 right-0 z-50 wide:hidden',
           'bg-[var(--panel)] rounded-t-[24px] overflow-hidden',
           'border-t border-[oklch(0.74_0.17_85_/_0.2)]',
           'shadow-[0_-8px_40px_oklch(0_0_0_/_0.5)]',

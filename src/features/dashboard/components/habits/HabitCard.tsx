@@ -3,7 +3,7 @@
 import { Icon } from '@/components/common/Icon';
 import { cn } from '@/libs/utils';
 
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { narrowerThan, useMediaQuery } from '@/hooks/useMediaQuery';
 
 import { ALL_HABIT_DAYS, HABIT_COLORS, HABIT_DAY_SHORT } from '../../constants';
 import type { Habit, HabitColor } from '../../types';
@@ -37,7 +37,7 @@ export function HabitCard({
   onDelete,
   onToggleActive,
 }: HabitCardProps) {
-  const narrow = useMediaQuery('(max-width: 767px)');
+  const narrow = useMediaQuery(narrowerThan(767));
   const colorVal = HABIT_COLORS[habit.color as HabitColor]?.value ?? HABIT_COLORS.gold.value;
   const colorLabel = HABIT_COLORS[habit.color as HabitColor]?.label ?? habit.color;
   const displayTag = tagLabel ?? habit.tagId;

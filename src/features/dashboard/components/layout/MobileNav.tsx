@@ -190,7 +190,7 @@ const hopTiming = { duration: 0.42, ease: 'easeOut' } as const;
 
 // The bar's outline is drawn twice, slightly askew, to read as hand-drawn.
 const nav =
-  'min-[1025px]:hidden fixed left-2 right-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-20 grid h-[58px] grid-cols-5 ' +
+  'wide:hidden fixed left-2 right-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-20 grid h-[58px] grid-cols-5 ' +
   'rounded-[22px_18px_24px_16px] border-2 border-[var(--text-lo)] bg-[var(--panel)] ' +
   "after:pointer-events-none after:absolute after:-inset-[3px] after:rotate-[0.35deg] after:rounded-[18px_26px_16px_24px] after:border after:border-[var(--text-lo)] after:opacity-70 after:content-['']";
 

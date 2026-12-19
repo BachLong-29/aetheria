@@ -255,15 +255,15 @@ function FocusScreen() {
 
         {/* On its side the screen splits in two, as the app does: the timer on the left, all
             about the entry on the right with the completion button on the bottom edge. */}
-        <div className="flex flex-1 flex-col gap-[18px] p-[18px] md:landscape:min-h-0 md:landscape:flex-row md:landscape:pt-1">
+        <div className="flex flex-1 flex-col gap-[18px] p-[18px] landscape:min-h-0 landscape:flex-row landscape:pt-1">
           <div
-            className="focus-enter flex flex-col md:landscape:order-first md:landscape:flex-1 max-md:order-2 portrait:order-2"
+            className="focus-enter flex flex-col landscape:order-first landscape:flex-1 portrait:order-2"
             style={{ animationDelay: '60ms' }}
           >
             <div
               className={cn(
                 'flex flex-1 flex-col items-center justify-between gap-[18px] rounded-[20px] border p-[18px] pt-5 transition-[translate,scale,background-color,border-color] duration-700',
-                live && '-translate-y-1.5 scale-[1.02] md:landscape:scale-100',
+                live && '-translate-y-1.5 scale-[1.02] landscape:scale-100',
                 night && 'border-[#9a6bff59]! bg-[#1c143a8c]',
               )}
               style={
@@ -340,7 +340,7 @@ function FocusScreen() {
           </div>
 
           {/* `contents` upright, so the entry sits above the timer and its facts below it. */}
-          <div className="contents md:landscape:flex md:landscape:min-h-0 md:landscape:flex-1 md:landscape:flex-col md:landscape:gap-4 md:landscape:overflow-y-auto">
+          <div className="contents landscape:flex landscape:min-h-0 landscape:flex-1 landscape:flex-col landscape:gap-4 landscape:overflow-y-auto">
             <div className="focus-enter order-1 flex shrink-0 items-center gap-3.5">
               <span className="relative h-[52px] w-[52px] shrink-0">
                 <span
@@ -524,7 +524,7 @@ function Digits({
 }
 
 const pill =
-  'fixed left-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 flex cursor-pointer items-center gap-2 rounded-full border border-[#9a6bff]! bg-[#0e0a22] px-3.5 py-2 text-[12px] font-bold text-[#f2f0ff] shadow-[var(--sh-3)] min-[1025px]:bottom-6';
+  'fixed left-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 flex cursor-pointer items-center gap-2 rounded-full border border-[#9a6bff]! bg-[#0e0a22] px-3.5 py-2 text-[12px] font-bold text-[#f2f0ff] shadow-[var(--sh-3)] wide:bottom-6';
 const backBtn =
   'flex h-11 w-11 cursor-pointer items-center justify-center text-[32px] text-[var(--gold)] transition-[scale] active:scale-90';
 const chip =
