@@ -16,7 +16,7 @@ const isDesktop = ({ vw, desktop }: Screen): boolean => desktop ?? vw >= WIDE_FR
 
 export const FAB_SIZE = 48;
 /** Width below which the layout is the phone's, with the floating bottom nav. */
-export const WIDE_FROM = 1201;
+export const WIDE_FROM = 1025;
 /** Centre may not rise above this: the top bar. */
 const TOP_RESERVE = 60;
 
