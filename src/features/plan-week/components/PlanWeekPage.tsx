@@ -4,21 +4,25 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { shiftDay, weekDaysOf } from '@/features/dashboard/components/schedule/week-strip';
+import { useTasks } from '@/features/dashboard/hooks/useTasks';
 import { toLocalDate } from '@/features/tasks/utils/date.utils';
 import { cn } from '@/libs/utils';
 
 import { useWeekPlanned } from '../hooks/useWeekPlanned';
+import { isWeekEmpty } from '../utils/starter';
 import { defaultPlanWeek, stepAfterKey, weekStartOf } from '../utils/week-plan';
 import { BudgetStep } from './BudgetStep';
 import { EventsStep } from './EventsStep';
 import { HabitsStep } from './HabitsStep';
 import { OverviewStep } from './OverviewStep';
 import { QuestsStep } from './QuestsStep';
+import { StartStep } from './StartStep';
 import { rowBtn } from './StepShell';
 import { PlanDoneModal } from './PlanDoneModal';
 import { TasksStep } from './TasksStep';
 
-const STEPS = ['events', 'habits', 'tasks', 'quests', 'budget', 'overview'] as const;
+const TOUR_STEPS = ['events', 'habits', 'tasks', 'quests', 'budget', 'overview'] as const;
+type Step = 'start' | (typeof TOUR_STEPS)[number];
 
 export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
   const t = useTranslations('planWeek');
@@ -29,12 +33,20 @@ export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
   const [step, setStep] = useState(0);
   const [planned, setPlanned] = useWeekPlanned(weekStart);
   const [celebrate, setCelebrate] = useState(false);
+  // The week whose Start step has been used, so it does not come back while the new tasks load.
+  const [startedWeek, setStartedWeek] = useState<string | null>(null);
 
   const days = weekDaysOf(weekStart);
   const from = days[0] ?? weekStart;
   const to = days[6] ?? weekStart;
-  const current = STEPS[step] ?? 'events';
-  const last = step === STEPS.length - 1;
+
+  // A week with no task of its own opens with a Start step; any other week goes straight to the tour.
+  const { data: weekTasks, isLoading: weekLoading } = useTasks(from, to);
+  const showStart = !weekLoading && startedWeek !== weekStart && isWeekEmpty(weekTasks ?? []);
+  const steps: readonly Step[] = showStart ? ['start', ...TOUR_STEPS] : TOUR_STEPS;
+  const current = steps[step] ?? 'events';
+  const stepTotal = steps.length;
+  const last = step === stepTotal - 1;
 
   // Left and right arrows walk the steps, unless the key belongs to something else: a field being
   // typed in, a shortcut, or a dialog or sheet open on top of the page.
@@ -45,13 +57,13 @@ export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
       if (document.querySelector('.fixed.inset-0')) return;
       setStep((current) => {
-        const next = stepAfterKey(e.key, current, STEPS.length);
+        const next = stepAfterKey(e.key, current, stepTotal);
         return next ?? current;
       });
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [stepTotal]);
 
   function changeWeek(by: number) {
     setWeekStart((w) => shiftDay(w, by * 7));
@@ -81,7 +93,7 @@ export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
       </header>
 
       <nav className="flex gap-1 overflow-x-auto border-b border-[var(--border)] px-4 py-2">
-        {STEPS.map((s, i) => (
+        {steps.map((s, i) => (
           <button
             key={s}
             type="button"
@@ -99,6 +111,15 @@ export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
       </nav>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        {current === 'start' && (
+          <StartStep
+            weekStart={weekStart}
+            onDone={() => {
+              setStartedWeek(weekStart);
+              setStep(0);
+            }}
+          />
+        )}
         {current === 'events' && <EventsStep from={from} to={to} />}
         {current === 'habits' && <HabitsStep weekStart={weekStart} />}
         {current === 'tasks' && <TasksStep from={from} to={to} />}
@@ -132,7 +153,7 @@ export function PlanWeekPage({ initialWeek }: { initialWeek?: string }) {
           <button
             type="button"
             className={cn(rowBtn, 'border-[var(--gold)] text-[var(--gold)]')}
-            onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+            onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}
           >
             {t('next')}
           </button>
