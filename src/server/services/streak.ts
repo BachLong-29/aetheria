@@ -8,7 +8,8 @@ import { dayKeyIn, hourIn } from '@/server/services/progress';
 import { buildCalendar } from '@/server/services/schedule-engine';
 import { buildStreakRiskNotification } from '@/server/services/streak-notification';
 import {
-  planSettle,
+  canSettle,
+  pendingDay,
   planWarn,
   runBatches,
   settleDay,
@@ -43,8 +44,9 @@ async function dayState(userId: string, day: string): Promise<DayState> {
 }
 
 /**
- * Settles yesterday for one user, once the grace hour has passed: +1 when everything was done,
- * otherwise a Streak Shield is spent if there is one, else the streak goes to 0. Older days are
+ * Settles yesterday for one user: at once when everything was done (+1), and from the grace hour
+ * on whatever its state: a Streak Shield is spent if there is one, else the streak goes to 0.
+ * Before the grace hour a day with work left is left alone. Older days are
  * never counted back. The write only applies while `lastActiveDay` (and, when a shield is
  * spent, the shield) is still what was read, so two runs cannot settle a day twice.
  * Returns the streak after settling.
@@ -60,10 +62,11 @@ export async function syncStreak(
   );
   if (!profile) return 0;
 
-  const plan = planSettle({ today, hour, lastActiveDay: profile.lastActiveDay, createdDay });
+  const plan = pendingDay({ today, lastActiveDay: profile.lastActiveDay, createdDay });
   if (!plan) return profile.streak;
 
   const state = await dayState(userId, plan.day);
+  if (!canSettle({ hour, state })) return profile.streak;
   const next = settleDay({
     streak: profile.streak,
     shields: profile.streakShields ?? 0,
@@ -142,9 +145,9 @@ export interface SettleReport {
 const TIME_BUDGET_MS = 50_000;
 
 /**
- * Hourly job: settles yesterday for every user whose local time has passed the grace hour, and
- * reminds users still inside the window. A user is due while yesterday is not yet settled, so a
- * cut-short run is picked up by the next.
+ * Hourly job: settles yesterday for every user whose day is done or whose local time has passed
+ * the grace hour, and reminds users still inside the window. A user is due while yesterday is
+ * not yet settled, so a cut-short run is picked up by the next.
  */
 export async function settleDueStreaks(): Promise<SettleReport> {
   const deadline = Date.now() + TIME_BUDGET_MS;
@@ -170,17 +173,17 @@ export async function settleDueStreaks(): Promise<SettleReport> {
       const createdDay = p.lastActiveDay ? today : dayKeyIn(zone, p.createdAt);
       const job = { userId, today, hour, createdDay };
       const input = { ...job, lastActiveDay: p.lastActiveDay };
-      if (planSettle(input)) {
-        due.push(job);
-      } else {
-        const day = planWarn({
-          ...input,
-          streak: p.streak,
-          shields: p.streakShields ?? 0,
-          warnDay: p.streakWarnDay,
-        });
-        if (day) warn.push({ ...job, warnDay: day });
-      }
+      // Every user with a pending day is looked at: a day already done settles at once, the
+      // rest wait for the grace hour (see `syncStreak`). Those still inside the window are
+      // also reminded, after the settle pass so a day that just settled is not warned about.
+      if (pendingDay(input)) due.push(job);
+      const day = planWarn({
+        ...input,
+        streak: p.streak,
+        shields: p.streakShields ?? 0,
+        warnDay: p.streakWarnDay,
+      });
+      if (day) warn.push({ ...job, warnDay: day });
     } catch (err) {
       failed += 1;
       console.error('[streak] cannot plan user', userId, err);

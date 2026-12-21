@@ -1,7 +1,7 @@
 import {
   GRACE_HOUR,
   pendingDay,
-  planSettle,
+  canSettle,
   planWarn,
   runBatches,
   settleDay,
@@ -53,15 +53,22 @@ describe('pendingDay', () => {
   });
 });
 
-describe('planSettle', () => {
-  const base = { today: '2026-12-10', createdDay: '2026-01-01', lastActiveDay: '2026-12-08' };
-
-  it('waits until the grace hour has passed', () => {
-    expect(planSettle({ ...base, hour: GRACE_HOUR - 1 })).toBeNull();
+describe('canSettle', () => {
+  it('waits before the grace hour while work is left', () => {
+    expect(canSettle({ hour: GRACE_HOUR - 1, state: 'incomplete' })).toBe(false);
   });
 
-  it('settles yesterday once the grace hour is reached', () => {
-    expect(planSettle({ ...base, hour: GRACE_HOUR })).toEqual({ day: '2026-12-09', gap: false });
+  it('waits before the grace hour when nothing was planned', () => {
+    expect(canSettle({ hour: 0, state: 'none' })).toBe(false);
+  });
+
+  it('settles a finished day at once, before the grace hour', () => {
+    expect(canSettle({ hour: 0, state: 'done' })).toBe(true);
+  });
+
+  it('settles any state once the grace hour is reached', () => {
+    expect(canSettle({ hour: GRACE_HOUR, state: 'incomplete' })).toBe(true);
+    expect(canSettle({ hour: GRACE_HOUR, state: 'none' })).toBe(true);
   });
 });
 
