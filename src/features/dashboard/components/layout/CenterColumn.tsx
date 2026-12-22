@@ -81,7 +81,9 @@ export const CenterColumn = memo(function CenterColumn({
 
 // ── Layout ────────────────────────────────────────────────────────────────────
 
-const centerCol = 'flex flex-col gap-2.5 overflow-hidden min-h-0';
+// flex-1: on the phone layout this sits in a flex column, where without it the column ends at its
+// content and the day list is cut short above an empty page. In the desktop grid it is ignored.
+const centerCol = 'flex flex-col flex-1 gap-2.5 overflow-hidden min-h-0';
 // Desktop only. On the phone layout the bottom nav already carries these same three,
 // and two rows of the same choice is one row of the day list.
 const centerTabs = 'hidden wide:flex gap-1 shrink-0';

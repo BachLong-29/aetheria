@@ -1,6 +1,7 @@
 /**
- * Local hour of the next day from which yesterday is settled. Until then the user can still
- * tick yesterday's work, so a task finished a little late is not punished.
+ * Local hour of the next day from which yesterday is settled whatever its state. Until then the
+ * user can still tick yesterday's work, so a task finished a little late is not punished; a day
+ * already fully done is settled at once (see `canSettle`).
  */
 export const GRACE_HOUR = 12;
 
@@ -39,15 +40,14 @@ export function pendingDay(input: {
   return { day: yesterday, gap: settled < shiftDay(yesterday, -1) };
 }
 
-/** `pendingDay`, but only once the grace hour of today has passed. */
-export function planSettle(input: {
-  today: string;
-  hour: number;
-  lastActiveDay?: string;
-  createdDay: string;
-}): PendingDay | null {
-  if (input.hour < GRACE_HOUR) return null;
-  return pendingDay(input);
+/**
+ * Whether the pending day can be settled now. Once the grace hour of today has passed it always
+ * can. Before that only a day already fully done can: there is nothing left to wait for, so the
+ * +1 does not have to sit until noon. A day with work left (or none planned) waits, so a task
+ * finished late is not punished.
+ */
+export function canSettle(input: { hour: number; state: DayState }): boolean {
+  return input.hour >= GRACE_HOUR || input.state === 'done';
 }
 
 /**

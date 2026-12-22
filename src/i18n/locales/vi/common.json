@@ -1486,6 +1486,7 @@
       "home": "Về trang chủ"
     },
     "steps": {
+      "start": "Bắt đầu",
       "events": "Event",
       "habits": "Habit",
       "tasks": "Task",
@@ -1548,6 +1549,43 @@
       "title": "Cả tuần trong một màn hình",
       "hint": "Mọi thứ đã xếp cho từng ngày. Tìm ngày trống hoặc quá tải.",
       "free": "Chưa có gì"
+    },
+    "starter": {
+      "title": "Bắt đầu tuần",
+      "hint": "Tuần này chưa có task nào. Chọn một cách để bắt đầu; bạn có thể bỏ từng dòng trước khi tạo.",
+      "copy": {
+        "title": "Giống tuần trước",
+        "body": "Chép các task của tuần trước sang đúng thứ trong tuần này.",
+        "empty": "Tuần trước không có task nào để chép."
+      },
+      "suggest": {
+        "title": "Gợi ý cho tôi",
+        "body": "Những task bạn lặp lại cùng thứ trong 4 tuần gần nhất.",
+        "empty": "Chưa đủ lịch sử: một task cần lặp lại ít nhất 2 trong 4 tuần gần nhất."
+      },
+      "light": {
+        "title": "Tuần nhẹ",
+        "body": "Mỗi ngày một task 5 phút, vừa đủ để giữ streak.",
+        "noCategory": "Hãy tạo một danh mục trước, rồi mới dùng được tuần nhẹ.",
+        "items": [
+          "Dọn bàn làm việc 5 phút",
+          "Đi bộ 5 phút",
+          "Uống một ly nước và giãn người",
+          "Ghi 3 việc cho ngày mai",
+          "Đọc một trang sách",
+          "Nhắn một người bạn quý",
+          "Nhìn lại tuần vừa qua"
+        ]
+      },
+      "preview": {
+        "title": "Xem lại trước khi tạo",
+        "back": "Chọn cách khác",
+        "apply": "Tạo {count} task",
+        "applying": "Đang tạo…",
+        "none": "Chưa tick dòng nào.",
+        "failed": "{count} task chưa tạo được. Hãy thử lại.",
+        "retry": "Thử lại"
+      }
     }
   },
   "focus": {

@@ -1486,6 +1486,7 @@
       "home": "Back to home"
     },
     "steps": {
+      "start": "Start",
       "events": "Events",
       "habits": "Routines",
       "tasks": "Tasks",
@@ -1548,6 +1549,43 @@
       "title": "Your week at a glance",
       "hint": "Everything planned for each day. Look for empty or overloaded days.",
       "free": "Nothing planned"
+    },
+    "starter": {
+      "title": "Start your week",
+      "hint": "This week has no tasks yet. Pick a way to get going; you can drop any line before it is created.",
+      "copy": {
+        "title": "Same as last week",
+        "body": "Copy last week's tasks onto the same weekdays.",
+        "empty": "Last week had no tasks to copy."
+      },
+      "suggest": {
+        "title": "Suggest for me",
+        "body": "Tasks you repeated on the same weekday over the last 4 weeks.",
+        "empty": "Not enough history yet: a task needs to repeat in at least 2 of the last 4 weeks."
+      },
+      "light": {
+        "title": "Light week",
+        "body": "One 5-minute task a day, just enough to keep your streak.",
+        "noCategory": "Create a category first, then a light week can be filled in.",
+        "items": [
+          "Tidy your desk for 5 minutes",
+          "Take a 5-minute walk",
+          "Drink a glass of water and stretch",
+          "Write down 3 things for tomorrow",
+          "Read one page",
+          "Message someone you care about",
+          "Look back on your week"
+        ]
+      },
+      "preview": {
+        "title": "Review before creating",
+        "back": "Choose another way",
+        "apply": "Create {count} tasks",
+        "applying": "Creating…",
+        "none": "Nothing is ticked.",
+        "failed": "{count} tasks could not be created. Try again.",
+        "retry": "Try again"
+      }
     }
   },
   "focus": {

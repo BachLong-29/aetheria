@@ -11,12 +11,18 @@ import { sendWithRetry } from '../utils/chat-retry';
 
 const HISTORY_KEY = ['agent', 'history'] as const;
 
-/** The stored conversation. Loaded once per visit; the page keeps it in sync after that. */
+/**
+ * The stored conversation. Loaded once per visit; the chat keeps it in sync after that, in its own
+ * state — not in this cache. So the cache is dropped as soon as the chat unmounts (`gcTime: 0`):
+ * kept, it would hand the next visit the conversation as it was at the first load, minus every
+ * message sent since.
+ */
 export function useAgentHistory() {
   return useQuery({
     queryKey: HISTORY_KEY,
     queryFn: async () => (await agentEndpoints.history()).data.data?.items ?? [],
     staleTime: Infinity,
+    gcTime: 0,
     refetchOnWindowFocus: false,
   });
 }

@@ -234,7 +234,7 @@ export default function MainDashboard() {
         <DashboardTopbar char={char} dateStr={dateStr} />
 
         {/* Desktop layout (wide, with a real pointer; tablets get the phone one) */}
-        {/* 1201–1279px: 2 columns [240px + 1fr]. 1280px+: 3 columns [220px + 1fr + 260px] */}
+        {/* 1025–1279px: 2 columns [240px + 1fr]. 1280px+: 3 columns [220px + 1fr + 260px] */}
         {isDesktop && (
           <div className="hidden wide:grid wide:grid-cols-[240px_1fr] xl:grid-cols-[220px_1fr_260px] gap-3 p-3 flex-1 overflow-hidden min-h-0">
             <div className="flex flex-col gap-2.5 overflow-y-auto overflow-x-hidden">
@@ -259,7 +259,7 @@ export default function MainDashboard() {
           </div>
         )}
 
-        {/* Mobile layout (a tablet is a phone: up to 1200px) — bottom padding reserves space for the floating nav */}
+        {/* Mobile layout (a phone, or a tablet held upright: portrait up to 1200px) — bottom padding reserves space for the floating nav */}
         {!isDesktop && (
           <div className="flex flex-col wide:hidden flex-1 overflow-hidden min-h-0 pb-[calc(76px+env(safe-area-inset-bottom))]">
             {mobilePanel === 'character' && (

@@ -3,15 +3,16 @@
 import { useEffect, useState } from 'react';
 
 /**
- * A tablet gets the phone's UI whole: a window up to 1200px wide (an iPad in either orientation,
- * or a desktop window resized to one), or a touchscreen up to 1400px (an iPad Pro 12.9"). The same
- * rule as the breakpoint variants in `globals.css`.
+ * A tablet gets the phone's UI whole: a portrait window up to 1200px wide (an iPad held upright).
+ * Any window up to 1024px wide is a phone too. The same rule as the breakpoint variants in
+ * `globals.css`.
  */
-export const TABLET_QUERY = '(max-width: 1200px), ((pointer: coarse) and (max-width: 1400px))';
+export const TABLET_QUERY =
+  '(max-width: 1024px), ((orientation: portrait) and (max-width: 1200px))';
 
 /** The desktop layout: everything that is not a tablet. */
 export const DESKTOP_QUERY =
-  '(min-width: 1201px) and (not ((pointer: coarse) and (max-width: 1400px)))';
+  '(min-width: 1025px) and (not ((orientation: portrait) and (max-width: 1200px)))';
 
 /** `max-width: <px>` as the phone-UI rules read it: narrow, or a tablet. */
 export const narrowerThan = (px: number): string => `(max-width: ${px}px), ${TABLET_QUERY}`;
