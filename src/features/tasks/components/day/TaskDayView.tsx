@@ -44,6 +44,8 @@ interface TaskDayViewProps {
   setExpandedId: (id: string | null) => void;
   onToggleDone: (id: string) => void;
   onMoveToSlot: (id: string, slot: UITask['slot'], day?: number) => void;
+  /** Moves a task's start date and sessions to the next day; falls back to `onMoveToSlot`. */
+  onMoveToNextDay?: (task: UITask) => void;
   onRescheduleHabit: (task: UITask, newTime: string) => void;
   onCompleteTask: (id: string) => void;
   onEdit?: (task: UITask) => void;
@@ -86,6 +88,7 @@ export function TaskDayView({
   setExpandedId,
   onToggleDone,
   onMoveToSlot,
+  onMoveToNextDay,
   onRescheduleHabit,
   onCompleteTask,
   onEdit,
@@ -137,7 +140,8 @@ export function TaskDayView({
   }
 
   function handleMoveToNextDay(task: UITask) {
-    onMoveToSlot(task.id, task.slot, selectedOffset + 1);
+    if (onMoveToNextDay) onMoveToNextDay(task);
+    else onMoveToSlot(task.id, task.slot, selectedOffset + 1);
   }
 
   return (

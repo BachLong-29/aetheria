@@ -79,6 +79,7 @@ export function TaskManagement({ initialSearch = '' }: { initialSearch?: string 
     onToggleDone,
     onCompleteTask,
     onMoveToSlot,
+    onMoveToNextDay,
     onRescheduleHabit,
     onEdit,
     onSaveEdit,
@@ -262,6 +263,7 @@ export function TaskManagement({ initialSearch = '' }: { initialSearch?: string 
               setExpandedId={setExpandedId}
               onToggleDone={onToggleDone}
               onMoveToSlot={onMoveToSlot}
+              onMoveToNextDay={onMoveToNextDay}
               onRescheduleHabit={onRescheduleHabit}
               onCompleteTask={onCompleteTask}
               onEdit={onEdit}

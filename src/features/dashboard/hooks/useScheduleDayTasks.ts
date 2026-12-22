@@ -1,5 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 
+import { queryKeys } from '@/constants/query-keys';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import {
   useCreateScheduleBlock,
@@ -15,8 +17,10 @@ import {
   taskToUITask,
 } from '@/features/tasks/data/adapters';
 import { type UITask } from '@/features/tasks/data/mock';
-import { offsetToISO, toLocalDate } from '@/features/tasks/utils/date.utils';
-import type { ScheduleBlock, TaskColor, UpdateTaskPayload } from '@/types';
+import { offsetToISO, shiftDate, toLocalDate } from '@/features/tasks/utils/date.utils';
+import { planSessionMoves } from '@/features/tasks/utils/session-moves';
+import { apiClient } from '@/libs/axios';
+import type { ApiResponse, ScheduleBlock, TaskColor, UpdateTaskPayload } from '@/types';
 
 import { isInWeek, pickDay } from '../utils/week-window';
 import { useCreateTask } from './useCreateTask';
@@ -106,6 +110,8 @@ interface UseScheduleDayTasksResult {
   onToggleDone: (id: string) => void;
   onCompleteTask: (id: string) => void;
   onMoveToSlot: (id: string, slot: UITask['slot'], day?: number) => void;
+  /** Push a task to the day after the one it is shown on: its start date and every session. */
+  onMoveToNextDay: (task: UITask) => void;
   onRescheduleHabit: (habitTask: UITask, newTime: string) => void;
   onEdit: (task: UITask) => void;
   onSaveEdit: (id: string, payload: UpdateTaskPayload, onSuccess: () => void) => void;
@@ -240,6 +246,7 @@ export function useScheduleDayTasks({
   }, [weekTaskBlocks, dayTaskBlocks]);
 
   // ── Mutations ──────────────────────────────────────────────────────────────
+  const queryClient = useQueryClient();
   const updateTask = useUpdateTask();
   const updateQuestStatus = useUpdateQuestStatus();
   const toggleHabitLog = useToggleHabitLog();
@@ -560,6 +567,36 @@ export function useScheduleDayTasks({
     }
   }
 
+  async function onMoveToNextDay(task: UITask) {
+    if (task.source !== 'task' || !task.sourceId) {
+      onMoveToSlot(task.id, task.slot, task.day + 1);
+      return;
+    }
+    const taskId = task.sourceId;
+    // One day later than it starts now, so the whole task moves by exactly one day.
+    const newStart = shiftDate(task.startDate ?? task.date ?? offsetToISO(task.day), 1);
+    setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, day: task.day + 1 } : t)));
+    try {
+      // Every session shifts with the start date, so a task keeps the gaps between its days.
+      const { data } = await apiClient.get<ApiResponse<ScheduleBlock[]>>(
+        `/schedule-blocks?sourceType=task&sourceId=${taskId}`,
+      );
+      const blocks = data.data ?? [];
+      const moves = planSessionMoves(blocks, task.startDate, newStart);
+      await Promise.all(moves.map(({ id, date }) => updateBlock.mutateAsync({ id, date })));
+      await updateTask.mutateAsync({
+        id: taskId,
+        startDate: newStart,
+        ...(task.endDate ? { endDate: shiftDate(task.endDate, 1) } : {}),
+      });
+    } catch {
+      // Part of it may have gone through: refetch so the card shows what the server has.
+      setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, day: task.day } : t)));
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all });
+    }
+  }
+
   function onRescheduleHabit(habitTask: UITask, newTime: string) {
     if (!habitTask.sourceId) return;
     const hour = parseInt(newTime.split(':')[0] ?? '0', 10);
@@ -672,6 +709,7 @@ export function useScheduleDayTasks({
     onToggleDone,
     onCompleteTask,
     onMoveToSlot,
+    onMoveToNextDay,
     onRescheduleHabit,
     onEdit,
     onSaveEdit,

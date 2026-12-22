@@ -57,6 +57,7 @@ export function ScheduleDayViewPanel({
     onToggleDone,
     onCompleteTask,
     onMoveToSlot,
+    onMoveToNextDay,
     onRescheduleHabit,
     onEdit,
     onSaveEdit,
@@ -182,6 +183,7 @@ export function ScheduleDayViewPanel({
           setExpandedId={setExpandedId}
           onToggleDone={onToggleDone}
           onMoveToSlot={onMoveToSlot}
+          onMoveToNextDay={onMoveToNextDay}
           onRescheduleHabit={onRescheduleHabit}
           onCompleteTask={onCompleteTask}
           onEdit={onEdit}
