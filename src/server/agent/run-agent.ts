@@ -35,8 +35,21 @@ export async function runAgent(params: {
   llm?: LlmCall;
   /** Fires when the client stopped waiting; the model call is cut short with it. */
   signal?: AbortSignal;
+  /** Each piece of the reply as the model writes it. Without it the answer comes whole. */
+  onText?: (delta: string) => void;
+  /** The text streamed so far was a lead-in to tool calls, not the answer: drop it. */
+  onReset?: () => void;
 }): Promise<AgentResult> {
-  const { history, userId, today, timezone, llm = chatCompletion, signal } = params;
+  const {
+    history,
+    userId,
+    today,
+    timezone,
+    llm = chatCompletion,
+    signal,
+    onText,
+    onReset,
+  } = params;
 
   const messages: ChatMessage[] = [
     { role: 'system', content: systemPrompt(today, timezone) },
@@ -47,11 +60,22 @@ export async function runAgent(params: {
   const pendingActions: PendingAction[] = [];
 
   for (let step = 0; step < MAX_STEPS; step++) {
-    const reply = await llm(messages, TOOL_SPECS, signal);
+    let streamed = false;
+    const reply = await llm(
+      messages,
+      TOOL_SPECS,
+      signal,
+      onText &&
+        ((delta) => {
+          streamed = true;
+          onText(delta);
+        }),
+    );
 
     if (reply.toolCalls.length === 0) {
       return { reply: reply.content?.trim() || 'Done.', pendingActions };
     }
+    if (streamed) onReset?.();
 
     messages.push({ role: 'assistant', content: reply.content, tool_calls: reply.toolCalls });
 
@@ -114,11 +138,23 @@ export async function runAgent(params: {
       content:
         'Stop calling tools. Answer now, briefly, using only what the tool results above already show. If something is still unknown, say so.',
     });
-    const wrapUp = await llm(messages, [], signal);
+    let streamed = false;
+    const wrapUp = await llm(
+      messages,
+      [],
+      signal,
+      onText &&
+        ((delta) => {
+          streamed = true;
+          onText(delta);
+        }),
+    );
     const text = wrapUp.content?.trim();
     if (text) return { reply: text, pendingActions };
+    if (streamed) onReset?.();
   } catch {
-    // Fall through to the generic message.
+    // Fall through to the generic message. Whatever it had streamed is not the answer.
+    onReset?.();
   }
 
   return {

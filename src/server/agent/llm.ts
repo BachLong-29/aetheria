@@ -1,3 +1,5 @@
+import { readCompletionStream } from './llm-stream';
+
 /**
  * Minimal client for any OpenAI-compatible chat-completions endpoint.
  *
@@ -45,11 +47,16 @@ const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_FALLBACKS: string[] = [];
 const TIMEOUT_MS = 30_000;
 
-/** `signal` aborts the call when the client gave up — stop, or the tab closed. */
+/**
+ * `signal` aborts the call when the client gave up — stop, or the tab closed. With `onText` the
+ * answer is streamed and each piece of the reply goes to it as it arrives; the return value is
+ * the same either way.
+ */
 export type LlmCall = (
   messages: ChatMessage[],
   tools: ToolSpec[],
   signal?: AbortSignal,
+  onText?: (delta: string) => void,
 ) => Promise<LlmReply>;
 
 /** Statuses worth another attempt: the provider is busy, not the request wrong. */
@@ -67,7 +74,13 @@ async function post(
   messages: ChatMessage[],
   tools: ToolSpec[],
   signal?: AbortSignal,
+  stream = false,
 ): Promise<Response> {
+  // A streamed answer can run longer than the limit, so there it only covers the wait for the
+  // first byte; the stream itself is watched for going quiet instead (see `llm-stream.ts`).
+  const headerTimeout = stream ? new AbortController() : null;
+  const timer = headerTimeout ? setTimeout(() => headerTimeout.abort(), TIMEOUT_MS) : null;
+  const limit = headerTimeout ? headerTimeout.signal : AbortSignal.timeout(TIMEOUT_MS);
   try {
     return await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
@@ -76,17 +89,18 @@ async function post(
         model,
         messages,
         ...(tools.length > 0 ? { tools, tool_choice: 'auto' } : {}),
+        ...(stream ? { stream: true } : {}),
       }),
-      signal: signal
-        ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)])
-        : AbortSignal.timeout(TIMEOUT_MS),
+      signal: signal ? AbortSignal.any([signal, limit]) : limit,
     });
   } catch {
     throw new LlmError('The AI assistant did not answer in time. Try again.', 504);
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
-export const chatCompletion: LlmCall = async (messages, tools, signal) => {
+export const chatCompletion: LlmCall = async (messages, tools, signal, onText) => {
   const apiKey = process.env.LLM_API_KEY ?? process.env.GEMINI_API_KEY;
   if (!apiKey) throw new LlmError('The AI assistant is not configured on this server.', 503);
 
@@ -108,7 +122,7 @@ export const chatCompletion: LlmCall = async (messages, tools, signal) => {
       if (attempt > 0) await sleep(BACKOFF_MS[attempt - 1] ?? 1_000);
       // No point trying the next attempt or model once nobody is waiting.
       if (signal?.aborted) throw new LlmError('The request was cancelled.', 499);
-      res = await post(baseUrl, apiKey, model, messages, tools, signal);
+      res = await post(baseUrl, apiKey, model, messages, tools, signal, Boolean(onText));
       if (res.ok || !RETRYABLE.has(res.status)) break;
       console.warn(`[agent] ${model} answered ${res.status}, attempt ${attempt + 1}`);
     }
@@ -125,6 +139,11 @@ export const chatCompletion: LlmCall = async (messages, tools, signal) => {
   if (!res.ok) {
     console.error('[agent] LLM error', res.status, await res.text().catch(() => ''));
     throw new LlmError('The AI assistant is unavailable right now.', 502);
+  }
+
+  // A provider or proxy that ignored `stream: true` answers with plain JSON: read it as such.
+  if (onText && res.body && res.headers.get('content-type')?.includes('text/event-stream')) {
+    return readCompletionStream(res.body, onText);
   }
 
   const json = (await res.json()) as {
