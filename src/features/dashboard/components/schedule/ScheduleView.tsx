@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { narrowerThan, useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/libs/utils';
+import { TabIcon } from '@/components/ui/TabIcon';
+import { Tabs } from '@/components/ui/Tabs';
 import { useUIStore } from '@/stores/ui.store';
 
 import { Link } from '@/i18n/navigation';
@@ -35,6 +37,13 @@ interface ScheduleViewProps {
 
 /** Sub-tabs on offer. `month` is the planner: a calendar over the picked day's list. */
 const SUB_TABS = ['day', 'week', 'month'] as const;
+
+/** Line icons for the sub-tabs: columns, a calendar week, a checklist. */
+const SUB_TAB_ICONS = {
+  day: 'M4 4h16v16H4z M8 8v8 M12 8v5 M16 8v3',
+  week: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4',
+  month: 'M9 6h11 M9 12h11 M9 18h11 M4 6h1 M4 12h1 M4 18h1',
+};
 
 export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps) {
   const tDash = useTranslations('dashboard');
@@ -153,18 +162,17 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
       <div className={controlBar}>
         {/* Narrow screens have no Day/Week switch, so the panel's title takes its place here. */}
         <span className={narrowTitle}>{tDash('schedule.title')}</span>
-        <div className={cn(subTabGroup, 'max-md:hidden')}>
-          {SUB_TABS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={cn(subTab, tab === t && subTabActive)}
-              onClick={() => setTab(t)}
-            >
-              {t === 'month' ? tDash('planner.tab') : t.charAt(0).toUpperCase() + t.slice(1)}
-            </button>
-          ))}
-        </div>
+        {/* Pulled over the bar's padding so the underline sits on its bottom border. */}
+        <Tabs
+          className="-my-2 shrink-0 border-b-0 max-md:hidden"
+          activeKey={tab}
+          onChange={(key) => setTab(key as (typeof SUB_TABS)[number])}
+          tabs={SUB_TABS.map((t) => ({
+            key: t,
+            icon: <TabIcon path={SUB_TAB_ICONS[t]} />,
+            label: t === 'month' ? tDash('planner.tab') : t,
+          }))}
+        />
 
         <div className={rightControls}>
           {/* Below sm the labelled buttons cannot share a row with the sub-tabs, and a second row
@@ -336,12 +344,6 @@ const controlBar =
 // Same face as the "Daily Habits" panel title, so the two tabs head their panels alike.
 const narrowTitle =
   'md:hidden min-w-0 flex-1 truncate [font-family:var(--f-title)] text-[12px] font-bold tracking-[0.05em] text-[var(--text-hi)]';
-const subTabGroup = 'flex gap-1 shrink-0';
-const subTab =
-  'px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] uppercase font-[var(--font-title)] rounded border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-mid)] cursor-pointer transition-all hover:text-[var(--text-hi)] hover:border-[oklch(0.74_0.17_85_/_0.3)]';
-const subTabActive =
-  'text-[var(--gold)] border-[oklch(0.74_0.17_85_/_0.5)] bg-[oklch(0.74_0.17_85_/_0.08)] shadow-[0_0_8px_var(--gold-glow)]';
-
 /**
  * Right-aligned while the controls fit, and a swipeable strip once they do
  * not: the last button sits half-cut against the edge, which is the cue that

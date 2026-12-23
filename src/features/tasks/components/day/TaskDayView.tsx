@@ -185,7 +185,8 @@ export function TaskDayView({
               </button>
 
               {/* DatePicker — shows selected date, opens calendar popup */}
-              <div className="w-[190px] shrink-0">
+              {/* Wide enough for "September 30, 2026"; gives way only when the row is out of room. */}
+              <div className="min-w-0 w-[230px]">
                 <DatePicker value={selectedDate} onChange={setSelectedDate} />
               </div>
 

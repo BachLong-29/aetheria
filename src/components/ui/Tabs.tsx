@@ -1,12 +1,22 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+
+import { motion, useReducedMotion } from 'framer-motion';
+
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
 
 export interface Tab {
   key: string;
   label: ReactNode;
+  /** Drawn before the label (underline variant). */
+  icon?: ReactNode;
+  /** A count beside the label; nothing is drawn for 0 (underline variant). */
+  badge?: number;
   disabled?: boolean;
+  /** Makes the tab a link to a page (underline variant); `onChange` is not needed then. */
+  href?: string;
 }
 
 export interface TabsProps {
@@ -18,6 +28,10 @@ export interface TabsProps {
 }
 
 export function Tabs({ tabs, activeKey, onChange, variant = 'underline', className }: TabsProps) {
+  // Each instance slides its own bar: a shared id would fly it between two tab rows.
+  const barId = useId();
+  const reducedMotion = useReducedMotion();
+
   if (variant === 'pill') {
     return (
       <div
@@ -55,24 +69,56 @@ export function Tabs({ tabs, activeKey, onChange, variant = 'underline', classNa
     <div className={cn('flex gap-1 border-b border-[var(--border)]', className)}>
       {tabs.map((tab) => {
         const active = tab.key === activeKey;
+        const itemClass = cn(
+          'relative flex shrink-0 cursor-pointer items-center gap-1.5 no-underline whitespace-nowrap border-none bg-transparent px-3 py-2.5',
+          '[font-family:var(--f-title)] text-[11px] font-semibold uppercase tracking-[0.1em]',
+          'transition-colors duration-200',
+          active ? 'text-[var(--gold)]' : 'text-[var(--text-md)] hover:text-[var(--text-hi)]',
+          tab.disabled && 'cursor-not-allowed opacity-40',
+        );
+        const content = (
+          <>
+            {tab.icon}
+            {tab.label}
+            {!!tab.badge && (
+              <span className="min-w-4 rounded-full bg-[var(--gold-fill)] px-1 text-center text-[10px] leading-4 text-[var(--on-gold-fill)]">
+                {tab.badge}
+              </span>
+            )}
+            {active && (
+              <motion.span
+                aria-hidden
+                layoutId={barId}
+                transition={
+                  reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }
+                }
+                className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-[var(--gold-fill)] shadow-[0_0_8px_var(--gold-glow)]"
+              />
+            )}
+          </>
+        );
+        if (tab.href && !tab.disabled) {
+          return (
+            <Link
+              key={tab.key}
+              href={tab.href}
+              aria-current={active ? 'page' : undefined}
+              className={itemClass}
+            >
+              {content}
+            </Link>
+          );
+        }
         return (
           <button
             key={tab.key}
             type="button"
             disabled={tab.disabled}
+            aria-current={active ? 'page' : undefined}
             onClick={() => onChange?.(tab.key)}
-            className={cn(
-              'relative px-4 py-[9px] [font-family:var(--f-title)] text-[13px] tracking-[0.12em] font-semibold uppercase',
-              'bg-none border-none rounded-[var(--r-sm)_var(--r-sm)_0_0]',
-              'transition-colors duration-[180ms]',
-              active ? 'text-[var(--gold)]' : 'text-[var(--text-md)] hover:text-[var(--text-hi)]',
-              tab.disabled && 'opacity-40 cursor-not-allowed',
-            )}
+            className={itemClass}
           >
-            {tab.label}
-            {active && (
-              <span className="absolute bottom-[-1px] left-3 right-3 h-0.5 rounded-t bg-[var(--gold)] shadow-[0_0_8px_var(--gold-glow)]" />
-            )}
+            {content}
           </button>
         );
       })}

@@ -2,7 +2,8 @@ import { memo, useMemo } from 'react';
 
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui/Button';
+import { TabIcon } from '@/components/ui/TabIcon';
+import { Tabs } from '@/components/ui/Tabs';
 import { cn } from '@/libs/utils';
 
 import type { CenterTab } from '../../types';
@@ -27,28 +28,35 @@ export const CenterColumn = memo(function CenterColumn({
 
   const tabDefs = useMemo(
     () => [
-      { key: 'schedule' as CenterTab, label: t('tabs.schedule') },
-      { key: 'habits' as CenterTab, label: t('tabs.habits') },
-      { key: 'stats' as CenterTab, label: t('tabs.stats') },
+      {
+        key: 'schedule' as CenterTab,
+        label: t('tabs.schedule'),
+        icon: <TabIcon path="M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4" />,
+      },
+      {
+        key: 'habits' as CenterTab,
+        label: t('tabs.habits'),
+        icon: (
+          <TabIcon path="M4 12a8 8 0 0 1 14-5l2 2 M20 4v5h-5 M20 12a8 8 0 0 1-14 5l-2-2 M4 20v-5h5" />
+        ),
+      },
+      {
+        key: 'stats' as CenterTab,
+        label: t('tabs.stats'),
+        icon: <TabIcon path="M5 20V10 M12 20V4 M19 20v-7" />,
+      },
     ],
     [t],
   );
 
   return (
     <div className={centerCol}>
-      <div className={centerTabs}>
-        {tabDefs.map((tabDef) => (
-          <Button
-            key={tabDef.key}
-            type="button"
-            variant="ghost"
-            className={cn(tabButtonBase, tabButtonHover, tab === tabDef.key && tabButtonActive)}
-            onClick={() => onTabChange(tabDef.key)}
-          >
-            {tabDef.label}
-          </Button>
-        ))}
-      </div>
+      <Tabs
+        className={centerTabs}
+        activeKey={tab}
+        onChange={(key) => onTabChange(key as CenterTab)}
+        tabs={tabDefs}
+      />
 
       {tab === 'habits' && <HabitPanel todayStr={todayDateStr} />}
       {tab === 'schedule' && (
@@ -86,15 +94,7 @@ export const CenterColumn = memo(function CenterColumn({
 const centerCol = 'flex flex-col flex-1 gap-2.5 overflow-hidden min-h-0';
 // Desktop only. On the phone layout the bottom nav already carries these same three,
 // and two rows of the same choice is one row of the day list.
-const centerTabs = 'hidden wide:flex gap-1 shrink-0';
-
-// ── Tab buttons ───────────────────────────────────────────────────────────────
-
-const tabButtonBase =
-  'font-[var(--font-title)] text-[10px] tracking-[0.12em] font-bold text-[var(--text-mid)] bg-[var(--panel)] border border-[var(--border)] rounded-[var(--r-sm)] px-[14px] py-[7px] cursor-pointer transition-all duration-200 uppercase';
-const tabButtonHover = 'hover:text-[var(--text-hi)] hover:border-[oklch(0.74_0.17_85_/_0.3)]';
-const tabButtonActive =
-  'text-[var(--gold)] bg-[oklch(0.74_0.17_85_/_0.08)] border-[oklch(0.74_0.17_85_/_0.5)] shadow-[0_0_12px_var(--gold-glow)]';
+const centerTabs = 'hidden wide:flex shrink-0';
 
 // ── Panel styles ──────────────────────────────────────────────────────────────
 
