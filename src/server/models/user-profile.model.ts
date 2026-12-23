@@ -40,6 +40,8 @@ export interface IUserProfile extends Document {
   streakShields: number;
   /** `YYYY-MM-DD` of the day already checked for the "streak at risk" reminder. */
   streakWarnDay?: string;
+  /** `YYYY-MM-DD` of the last day the "day complete" congratulation was shown. */
+  dayCelebrated?: string;
   coins: number;
   gems: number;
   rank: string;
@@ -89,6 +91,7 @@ const userProfileSchema = new Schema<IUserProfile>(
     lastActiveDay: { type: String, trim: true },
     streakShields: { type: Number, default: 0, min: 0, max: STREAK_SHIELD_MAX },
     streakWarnDay: { type: String, trim: true },
+    dayCelebrated: { type: String, trim: true },
     coins: { type: Number, default: 0, min: 0 },
     gems: { type: Number, default: 0, min: 0 },
     rank: { type: String, default: 'E', trim: true },

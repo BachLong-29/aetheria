@@ -5,6 +5,7 @@ import { connectDB } from '@/libs/mongodb';
 import { getAuthUser } from '@/server/helpers/get-auth-user';
 import { setTaskBlocksDone } from '@/server/helpers/schedule-block.helpers';
 import { TaskLogModel, type ITaskLog } from '@/server/models/task-log.model';
+import { checkDayComplete } from '@/server/services/day-complete';
 import { awardProgress } from '@/server/services/progress';
 import { asyncHandler, successResponse, unauthorizedResponse } from '@/server';
 import { validateBody, validateSearchParams } from '@/server/validate';
@@ -106,8 +107,10 @@ export const POST = asyncHandler(async (req: NextRequest) => {
     coins: TASK_COINS,
   });
 
+  const dayCompleted = await checkDayComplete(user.sub, data.taskId, data.date);
+
   return successResponse(
-    reward ? { ...serialize(log), reward } : serialize(log),
+    { ...serialize(log), ...(reward && { reward }), ...(dayCompleted && { dayCompleted }) },
     'Task log created',
   );
 });

@@ -7,6 +7,7 @@ import { setTaskBlocksDone } from '@/server/helpers/schedule-block.helpers';
 import { releaseUploads } from '@/server/helpers/upload-cleanup';
 import { ScheduleBlockModel } from '@/server/models/schedule-block.model';
 import { TaskModel } from '@/server/models/task.model';
+import { checkDayComplete } from '@/server/services/day-complete';
 import { awardProgress, todayKey } from '@/server/services/progress';
 import {
   asyncHandler,
@@ -183,7 +184,13 @@ export const PATCH = asyncHandler(async (req: NextRequest, ctx) => {
         })
       : null;
 
-  return successResponse(reward ? { ...serialize(task), reward } : serialize(task), 'Task updated');
+  const dayCompleted =
+    data.status === 'done' ? await checkDayComplete(user.sub, task._id.toString()) : null;
+
+  return successResponse(
+    { ...serialize(task), ...(reward && { reward }), ...(dayCompleted && { dayCompleted }) },
+    'Task updated',
+  );
 });
 
 // DELETE /api/v1/tasks/:id

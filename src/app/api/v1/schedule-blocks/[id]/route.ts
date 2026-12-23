@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server';
 import { connectDB } from '@/libs/mongodb';
 import { getAuthUser } from '@/server/helpers/get-auth-user';
 import { ScheduleBlockModel } from '@/server/models/schedule-block.model';
+import { checkDayComplete } from '@/server/services/day-complete';
 import { asyncHandler, notFoundResponse, successResponse, unauthorizedResponse } from '@/server';
 import { validateBody } from '@/server/validate';
 import { serialize } from '../route';
@@ -44,7 +45,13 @@ export const PATCH = asyncHandler(async (req: NextRequest, ctx) => {
 
   if (!block) return notFoundResponse('Schedule block not found');
 
-  return successResponse(serialize(block), 'Schedule block updated');
+  const dayCompleted =
+    data.status === 'done' ? await checkDayComplete(user.sub, block.sourceId.toString()) : null;
+
+  return successResponse(
+    { ...serialize(block), ...(dayCompleted && { dayCompleted }) },
+    'Schedule block updated',
+  );
 });
 
 // DELETE /api/v1/schedule-blocks/:id

@@ -14,3 +14,9 @@ export interface ProgressReward {
   /** Set when this payout moved the hero up a rank. */
   promotedRank?: string;
 }
+
+/** Sent once a day, on the tick that left nothing owed today. */
+export interface DayCompleted {
+  date: string;
+  total: number;
+}

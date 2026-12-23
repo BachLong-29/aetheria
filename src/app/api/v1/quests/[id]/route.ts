@@ -5,6 +5,7 @@ import { connectDB } from '@/libs/mongodb';
 import { getAuthUser } from '@/server/helpers/get-auth-user';
 import { QuestModel } from '@/server/models/quest.model';
 import { ScheduleBlockModel } from '@/server/models/schedule-block.model';
+import { checkDayComplete } from '@/server/services/day-complete';
 import { awardProgress, todayKey } from '@/server/services/progress';
 import { asyncHandler, notFoundResponse, successResponse, unauthorizedResponse } from '@/server';
 import { validateBody } from '@/server/validate';
@@ -84,8 +85,10 @@ export const PATCH = asyncHandler(async (req: NextRequest, ctx) => {
       })
     : null;
 
+  const dayCompleted = data.done ? await checkDayComplete(user.sub, quest._id.toString()) : null;
+
   return successResponse(
-    reward ? { ...serialize(quest), reward } : serialize(quest),
+    { ...serialize(quest), ...(reward && { reward }), ...(dayCompleted && { dayCompleted }) },
     'Quest updated',
   );
 });

@@ -1476,6 +1476,12 @@
       "hint": "Dán URL này vào phần webhook của SePay, kèm API key lấy từ ví."
     }
   },
+  "dayComplete": {
+    "title": "Hoàn tất ngày!",
+    "count": "Xong {total}/{total} việc",
+    "body": "Bạn đã làm xong mọi việc của hôm nay. Nghỉ ngơi thôi.",
+    "close": "Đóng"
+  },
   "planWeek": {
     "title": "Lên kế hoạch tuần",
     "planThisWeek": "Lên kế hoạch tuần này",

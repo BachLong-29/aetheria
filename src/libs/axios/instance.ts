@@ -3,9 +3,11 @@ import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestCo
 import { clientEnv } from '@/configs/env';
 import { TOKEN_KEYS, TOKEN_MAX_AGE } from '@/constants/auth';
 import { deleteCookie, getCookie, setCookie } from '@/libs/cookies';
+import { useDayCompleteStore } from '@/stores/day-complete.store';
 import { useFocusStore } from '@/stores/focus.store';
 import { useRewardStore } from '@/stores/reward.store';
 import type { ProgressReward } from '@/types';
+import type { DayCompleted } from '@/types/progress';
 
 let isRefreshing = false;
 let failedQueue: Array<{ resolve: (value: string) => void; reject: (error: unknown) => void }> = [];
@@ -54,9 +56,13 @@ export function createApiClient(baseURL?: string): AxiosInstance {
   instance.interceptors.response.use(
     (response) => {
       // The API pays xp and coins when something is finished and says so in that response.
-      const reward = (response.data as { data?: { reward?: ProgressReward } } | undefined)?.data
-        ?.reward;
-      if (reward) useRewardStore.getState().announce(reward);
+      const data = (
+        response.data as
+          | { data?: { reward?: ProgressReward; dayCompleted?: DayCompleted } }
+          | undefined
+      )?.data;
+      if (data?.reward) useRewardStore.getState().announce(data.reward);
+      if (data?.dayCompleted) useDayCompleteStore.getState().announce(data.dayCompleted);
       return response;
     },
     async (error: AxiosError) => {

@@ -8,6 +8,7 @@ import { LanguageSync } from '@/components/providers/LanguageSync';
 import { ThemeSync } from '@/components/providers/ThemeSync';
 import { ToastContainer } from '@/components/common/ToastContainer';
 import { FocusSession } from '@/features/focus/components/FocusSession';
+import { DayCompleteModal } from '@/features/day-complete/components/DayCompleteModal';
 import { AppFrame } from '@/features/dashboard/components/layout/AppFrame';
 import { QuickAddTransaction } from '@/features/finance/components/QuickAddTransaction';
 import { QuickCreateFab } from '@/components/common/QuickCreateFab';
@@ -59,6 +60,7 @@ export default async function ProtectedLayout({
       <AssistantSheet />
       <QuickCreateFab />
       <FocusSession />
+      <DayCompleteModal />
       <ToastContainer />
     </>
   );

@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { NotificationModel } from '@/server/models/notification.model';
 import { UserProfileModel } from '@/server/models/user-profile.model';
 import { UserSettingModel } from '@/server/models/user-setting.model';
+import { isOwed } from '@/server/services/day-complete';
 import { enforceNotificationCap } from '@/server/services/notification-cleanup';
 import { dayKeyIn, hourIn } from '@/server/services/progress';
 import { buildCalendar } from '@/server/services/schedule-engine';
@@ -29,9 +30,7 @@ async function dayTally(userId: string, day: string): Promise<{ total: number; l
   const items = await buildCalendar(userId, day, day);
   let total = 0;
   let left = 0;
-  for (const item of items) {
-    if (item.sourceType === 'event') continue;
-    if (item.sourceType === 'task' && item.startTime === null) continue;
+  for (const item of items.filter(isOwed)) {
     total += 1;
     if (item.status !== 'done') left += 1;
   }

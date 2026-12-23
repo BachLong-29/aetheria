@@ -1476,6 +1476,12 @@
       "hint": "Paste this into your SePay webhook settings, with the API key from the wallet."
     }
   },
+  "dayComplete": {
+    "title": "Day complete!",
+    "count": "{total} of {total} done",
+    "body": "Everything for today is finished. Enjoy the rest of your day.",
+    "close": "Close"
+  },
   "planWeek": {
     "title": "Plan your week",
     "planThisWeek": "Plan this week",

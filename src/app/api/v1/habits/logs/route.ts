@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server';
 import { connectDB } from '@/libs/mongodb';
 import { getAuthUser } from '@/server/helpers/get-auth-user';
 import { HabitLogModel } from '@/server/models/habit-log.model';
+import { checkDayComplete } from '@/server/services/day-complete';
 import { awardProgress } from '@/server/services/progress';
 import { asyncHandler, successResponse, unauthorizedResponse } from '@/server';
 import { validateBody, validateSearchParams } from '@/server/validate';
@@ -96,8 +97,12 @@ export const POST = asyncHandler(async (req: NextRequest) => {
       })
     : null;
 
+  const dayCompleted = data.done
+    ? await checkDayComplete(user.sub, data.habitId, data.date.slice(0, 10))
+    : null;
+
   return successResponse(
-    reward ? { ...serialize(log), reward } : serialize(log),
+    { ...serialize(log), ...(reward && { reward }), ...(dayCompleted && { dayCompleted }) },
     'Habit log updated',
   );
 });
