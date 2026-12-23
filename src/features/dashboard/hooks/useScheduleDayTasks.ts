@@ -247,6 +247,8 @@ export function useScheduleDayTasks({
 
   // ── Mutations ──────────────────────────────────────────────────────────────
   const queryClient = useQueryClient();
+  // Tasks being pushed to the next day: shown on the card until the save is done.
+  const [movingIds, setMovingIds] = useState<ReadonlySet<string>>(new Set());
   const updateTask = useUpdateTask();
   const updateQuestStatus = useUpdateQuestStatus();
   const toggleHabitLog = useToggleHabitLog();
@@ -575,7 +577,8 @@ export function useScheduleDayTasks({
     const taskId = task.sourceId;
     // One day later than it starts now, so the whole task moves by exactly one day.
     const newStart = shiftDate(task.startDate ?? task.date ?? offsetToISO(task.day), 1);
-    setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, day: task.day + 1 } : t)));
+    if (movingIds.has(task.id)) return;
+    setMovingIds((s) => new Set(s).add(task.id));
     try {
       // Every session shifts with the start date, so a task keeps the gaps between its days.
       const { data } = await apiClient.get<ApiResponse<ScheduleBlock[]>>(
@@ -589,11 +592,17 @@ export function useScheduleDayTasks({
         startDate: newStart,
         ...(task.endDate ? { endDate: shiftDate(task.endDate, 1) } : {}),
       });
+      setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, day: task.day + 1 } : t)));
     } catch {
       // Part of it may have gone through: refetch so the card shows what the server has.
-      setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, day: task.day } : t)));
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all });
+    } finally {
+      setMovingIds((ids) => {
+        const next = new Set(ids);
+        next.delete(task.id);
+        return next;
+      });
     }
   }
 
@@ -677,13 +686,15 @@ export function useScheduleDayTasks({
   // ── Derived: visible list + selected-day progress ──────────────────────────
   const visibleTasks = useMemo(
     () =>
-      tasks.filter((t) => {
-        if (t.source === 'task' && !showTasks) return false;
-        if (t.source === 'quest' && !showQuests) return false;
-        if (t.source === 'habit' && !showHabits) return false;
-        return true;
-      }),
-    [tasks, showTasks, showQuests, showHabits],
+      tasks
+        .filter((t) => {
+          if (t.source === 'task' && !showTasks) return false;
+          if (t.source === 'quest' && !showQuests) return false;
+          if (t.source === 'habit' && !showHabits) return false;
+          return true;
+        })
+        .map((t) => (movingIds.has(t.id) ? { ...t, moving: true } : t)),
+    [tasks, showTasks, showQuests, showHabits, movingIds],
   );
 
   // Progress counts the selected day's visible items (tasks + quests + habits),

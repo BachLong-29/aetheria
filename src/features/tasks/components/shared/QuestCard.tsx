@@ -121,6 +121,7 @@ export function QuestCard({
         task.saga && cardSaga,
         task.cancelled && cardCancelled,
         late && 'late-card',
+        task.moving && 'moving-card',
         isOverlay && 'shadow-[0_8px_32px_oklch(0_0_0_/_0.5)] scale-[1.02] cursor-grabbing',
         'group',
       )}
@@ -234,7 +235,7 @@ export function QuestCard({
                     onMoveToNextDay?.(task);
                   }}
                 >
-                  →
+                  {task.moving ? <span className="inline-block animate-spin">◌</span> : '→'}
                 </button>
               )}
               {canClone && (
@@ -745,7 +746,8 @@ function ExpandedPanel({
                     onMoveToNextDay(task);
                   }}
                 >
-                  → {t('questCard.moveToNextDay')}
+                  {task.moving ? <span className="inline-block animate-spin">◌</span> : '→'}{' '}
+                  {t('questCard.moveToNextDay')}
                 </button>
               )}
             </>

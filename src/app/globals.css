@@ -1023,6 +1023,49 @@ body {
   }
 }
 
+/* A task on its way to the next day: the card dims and a gold bar runs along its foot, left to
+   right, the direction it is being sent. */
+@keyframes move-next-day {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(260%);
+  }
+}
+
+.moving-card {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.moving-card > * {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.moving-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 38%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: move-next-day 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving-card::after {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
 @keyframes late-glow {
   0%,
   100% {

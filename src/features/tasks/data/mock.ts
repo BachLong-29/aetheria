@@ -26,6 +26,8 @@ export interface UITask {
   subtasks: number;
   subtasksDone: number;
   day: number; // offset from today (0 = today)
+  /** Being pushed to the next day: its start date and sessions are saving. */
+  moving?: boolean;
   slot: TaskSlot;
   tags: string[];
   streak: number;
