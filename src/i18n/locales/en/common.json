@@ -15,6 +15,7 @@
     "placeholder": "Ask or describe a task…",
     "send": "Send",
     "thinking": "Thinking…",
+    "writing": "Writing…",
     "retrying": "Assistant is busy — trying again ({attempt}/{max})…",
     "stop": "Stop",
     "emptyTitle": "What should we plan?",
@@ -31,6 +32,12 @@
     "savePartial": "Some changes could not be saved",
     "saveFailed": "Could not save. Try again.",
     "failed": "The assistant could not answer. Check your connection and try again.",
+    "templates": {
+      "task": { "label": "Task", "text": "Create a task \"…\" for today at …:00" },
+      "event": { "label": "Event", "text": "Create an event \"…\" on … at …:00" },
+      "habit": { "label": "Habit", "text": "Create a habit \"…\" every day at …:00" },
+      "note": { "label": "Note", "text": "Note: …" }
+    },
     "newChat": "New chat",
     "newChatTitle": "Start a new chat?",
     "newChatMessage": "This clears the conversation on all your devices. Tasks already saved stay as they are.",

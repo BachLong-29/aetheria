@@ -19,6 +19,7 @@ import {
   useDecideProposal,
 } from '../hooks/useAssistant';
 import { isChatCancelled } from '../utils/chat-retry';
+import { BLANK, TEMPLATE_KEYS, nextBlank } from '../utils/templates';
 import { ChatBubble } from './ChatBubble';
 import { QuickReplies } from './QuickReplies';
 import { ProposalCard, type ProposalState } from './ProposalCard';
@@ -81,12 +82,15 @@ export function AssistantChat({
   const [confirmingClear, setConfirmingClear] = useState(false);
 
   const history = useAgentHistory();
-  const { mutate: sendChat, isPending: thinking, stop, retrying } = useAgentChat();
+  const { mutate: sendChat, isPending: thinking, stop, retrying, streamingText } = useAgentChat();
   const { mutate: decide } = useDecideProposal();
   const { mutate: clearChat, isPending: clearing } = useClearAgentChat();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // The box holds a quick-start sentence being filled in: Tab walks its blanks, and it is not
+  // sent while one is left. Ends with the text, so a plain "…" in a message is left alone.
+  const [inUseTemplate, setInUseTemplate] = useState(false);
   const hydrated = useRef(false);
   const takeHandoffRef = useRef<() => void>(() => {});
   const timezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
@@ -103,8 +107,9 @@ export function AssistantChat({
   // Keep the newest message in view as the chat grows.
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-  }, [entries, thinking]);
+    // Smooth scrolling restarts on every piece of a streamed reply and falls behind; jump instead.
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: streamingText ? 'auto' : 'smooth' });
+  }, [entries, thinking, streamingText]);
 
   // Grow the box with its text, up to a cap. `scrollHeight` leaves the border out, so it is
   // added back: sized without it the box sits 2 px short of its content and shows a scrollbar
@@ -118,6 +123,24 @@ export function AssistantChat({
     el.style.height = `${Math.min(wanted, MAX_INPUT_HEIGHT)}px`;
     el.style.overflowY = wanted > MAX_INPUT_HEIGHT ? 'auto' : 'hidden';
   }, [draft]);
+
+  /** Puts `text` in the box and selects its first blank, so typing fills it in. */
+  const fillTemplate = (template: string) => {
+    // Typed text is kept: a template replaces only another, unfinished template.
+    const keep = draft.trim() !== '' && !draft.includes(BLANK);
+    const text = keep ? `${draft.trimEnd()}\n${template}` : template;
+    setInUseTemplate(true);
+    setDraft(text);
+    setNotice(null);
+    // After the box has the new text, or the selection lands on the old one.
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      const blank = nextBlank(text, keep ? draft.trimEnd().length : 0);
+      if (blank) el.setSelectionRange(blank[0], blank[1]);
+    });
+  };
 
   const patchProposal = (id: string, state: ProposalState, targets?: AgentTarget[]) =>
     setEntries((prev) =>
@@ -163,6 +186,9 @@ export function AssistantChat({
   const send = (text: string): boolean => {
     const message = text.trim();
     if (!message || thinking || history.isLoading) return false;
+    // A quick-start sentence still has a blank to fill: send it only when it is complete.
+    if (inUseTemplate && message.includes(BLANK)) return false;
+    setInUseTemplate(false);
 
     const pendingId = newLocalId();
     setEntries((prev) => [...prev, { id: pendingId, kind: 'user', text: message }]);
@@ -250,22 +276,35 @@ export function AssistantChat({
 
   const loading = history.isLoading;
   const empty = !loading && entries.length === 0;
-  const canSend = draft.trim().length > 0 && !thinking && !loading;
+  const blanksLeft = inUseTemplate && draft.includes(BLANK);
+  const canSend = draft.trim().length > 0 && !thinking && !loading && !blanksLeft;
 
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
-      {(heading || entries.length > 0) && (
-        <div className="shrink-0 px-4 pt-4">
-          <div className="mx-auto flex w-full max-w-2xl items-center gap-3">
-            <div className="min-w-0 flex-1">{heading}</div>
-            {entries.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={() => setConfirmingClear(true)}>
-                {t('newChat')}
+      <div className="shrink-0 px-4 pt-4">
+        <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-x-3 gap-y-2">
+          {heading && <div className="min-w-0 flex-1">{heading}</div>}
+          {/* Quick starts: fill the box with a sentence to complete, caret on the first blank. */}
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            {TEMPLATE_KEYS.map((key) => (
+              <Button
+                key={key}
+                variant="ghost"
+                size="sm"
+                disabled={thinking}
+                onClick={() => fillTemplate(t(`templates.${key}.text`))}
+              >
+                {t(`templates.${key}.label`)}
               </Button>
-            )}
+            ))}
           </div>
+          {entries.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => setConfirmingClear(true)}>
+              {t('newChat')}
+            </Button>
+          )}
         </div>
-      )}
+      </div>
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
@@ -336,6 +375,8 @@ export function AssistantChat({
             return <ChatBubble key={entry.id} role={entry.kind} text={entry.text} />;
           })}
 
+          {thinking && streamingText && <ChatBubble role="assistant" text={streamingText} />}
+
           {thinking && (
             <div
               role="status"
@@ -350,7 +391,9 @@ export function AssistantChat({
               <span className="min-w-0 flex-1">
                 {retrying
                   ? t('retrying', { attempt: retrying.attempt, max: retrying.max })
-                  : t('thinking')}
+                  : streamingText
+                    ? t('writing')
+                    : t('thinking')}
               </span>
               <Button variant="ghost" size="sm" onClick={stop}>
                 ■ {t('stop')}
@@ -379,6 +422,15 @@ export function AssistantChat({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
+                // Tab walks the blanks of a template; with none left it is an ordinary Tab.
+                if (event.key === 'Tab' && !event.shiftKey && inUseTemplate) {
+                  const blank = nextBlank(draft, event.currentTarget.selectionEnd);
+                  if (blank) {
+                    event.preventDefault();
+                    event.currentTarget.setSelectionRange(blank[0], blank[1]);
+                    return;
+                  }
+                }
                 // Enter sends; Shift+Enter keeps writing on a new line.
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();

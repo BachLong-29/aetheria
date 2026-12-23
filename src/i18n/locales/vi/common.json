@@ -15,6 +15,7 @@
     "placeholder": "Hỏi hoặc mô tả một công việc…",
     "send": "Gửi",
     "thinking": "Đang suy nghĩ…",
+    "writing": "Đang viết…",
     "retrying": "Trợ lý đang bận — tự thử lại ({attempt}/{max})…",
     "stop": "Dừng",
     "emptyTitle": "Hôm nay lên kế hoạch gì?",
@@ -31,6 +32,12 @@
     "savePartial": "Một số thay đổi chưa lưu được",
     "saveFailed": "Không lưu được. Thử lại nhé.",
     "failed": "Trợ lý chưa trả lời được. Kiểm tra kết nối và thử lại.",
+    "templates": {
+      "task": { "label": "Task", "text": "Tạo task \"…\" vào hôm nay lúc …h" },
+      "event": { "label": "Sự kiện", "text": "Tạo sự kiện \"…\" vào ngày … lúc …h" },
+      "habit": { "label": "Thói quen", "text": "Tạo thói quen \"…\" mỗi ngày lúc …h" },
+      "note": { "label": "Ghi chú", "text": "Ghi chú: …" }
+    },
     "newChat": "Cuộc trò chuyện mới",
     "newChatTitle": "Bắt đầu cuộc trò chuyện mới?",
     "newChatMessage": "Thao tác này xoá cuộc trò chuyện trên mọi thiết bị. Các task đã lưu vẫn giữ nguyên.",
