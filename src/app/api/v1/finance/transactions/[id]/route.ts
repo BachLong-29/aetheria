@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { NextRequest } from 'next/server';
+import { isValidObjectId } from 'mongoose';
 
 import { connectDB } from '@/libs/mongodb';
 import { getAuthUser } from '@/server/helpers/get-auth-user';
@@ -37,6 +38,22 @@ const updateSchema = z.object({
 function balanceDelta(type: 'income' | 'expense', amount: number): number {
   return type === 'income' ? amount : -amount;
 }
+
+// GET /api/v1/finance/transactions/:id
+export const GET = asyncHandler(async (req: NextRequest, ctx) => {
+  const user = getAuthUser(req);
+  if (!user) return unauthorizedResponse();
+
+  const { id } = await ctx.params;
+  if (!isValidObjectId(id)) return notFoundResponse('Transaction not found');
+
+  await connectDB();
+
+  const transaction = await TransactionModel.findOne({ _id: id, userId: user.sub });
+  if (!transaction) return notFoundResponse('Transaction not found');
+
+  return successResponse(serialize(transaction));
+});
 
 // PATCH /api/v1/finance/transactions/:id
 export const PATCH = asyncHandler(async (req: NextRequest, ctx) => {

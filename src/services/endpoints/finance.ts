@@ -90,6 +90,9 @@ export const financeEndpoints = {
   listTransactions: (filters?: TransactionFilters) =>
     apiClient.get<ApiResponse<Transaction[]>>(`/finance/transactions${toQueryString(filters)}`),
 
+  getTransaction: (id: string) =>
+    apiClient.get<ApiResponse<Transaction>>(`/finance/transactions/${id}`),
+
   createTransaction: (payload: CreateTransactionPayload) =>
     apiClient.post<ApiResponse<Transaction>>('/finance/transactions', payload),
 

@@ -10,6 +10,7 @@ import { ToastContainer } from '@/components/common/ToastContainer';
 import { FocusSession } from '@/features/focus/components/FocusSession';
 import { DayCompleteModal } from '@/features/day-complete/components/DayCompleteModal';
 import { AppFrame } from '@/features/dashboard/components/layout/AppFrame';
+import { EditTransactionHost } from '@/features/finance/components/EditTransactionHost';
 import { QuickAddTransaction } from '@/features/finance/components/QuickAddTransaction';
 import { QuickCreateFab } from '@/components/common/QuickCreateFab';
 import { QuickAddHabit, QuickAddQuest } from '@/features/dashboard/components/QuickCreateModals';
@@ -56,6 +57,7 @@ export default async function ProtectedLayout({
       <QuickAddQuest />
       <QuickAddHabit />
       <QuickAddTransaction />
+      <EditTransactionHost />
       <QuickNotes />
       <AssistantSheet />
       <QuickCreateFab />

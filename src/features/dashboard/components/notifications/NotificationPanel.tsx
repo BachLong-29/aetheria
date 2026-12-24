@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal, ModalHead } from '@/components/ui/Modal';
 import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
+import { useEditTransactionStore } from '@/stores/edit-transaction.store';
 import { useUIStore } from '@/stores/ui.store';
 import { toLocalDate } from '@/features/tasks/utils/date.utils';
 import {
@@ -82,6 +83,7 @@ interface NotificationPanelProps {
 
 export function NotificationPanel({ onClose }: NotificationPanelProps) {
   const router = useRouter();
+  const editTransaction = useEditTransactionStore((s) => s.open);
   const setPendingRestoreTaskId = useUIStore((s) => s.setPendingRestoreTaskId);
   const setPendingScheduleNav = useUIStore((s) => s.setPendingScheduleNav);
   const { data: notifications = [], isLoading } = useNotifications();
@@ -131,10 +133,11 @@ export function NotificationPanel({ onClose }: NotificationPanelProps) {
       return;
     }
 
-    // A bank transaction waiting for a category: the Transactions page is where it gets one.
+    // A bank transaction waiting for a category: open it for editing, right here.
     if (n.type === 'uncategorized-tx') {
       onClose();
-      router.push('/finance/transactions');
+      if (n.entityId) editTransaction(n.entityId);
+      else router.push('/finance/transactions');
       return;
     }
 
