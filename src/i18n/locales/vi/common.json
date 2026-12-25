@@ -33,10 +33,22 @@
     "saveFailed": "Không lưu được. Thử lại nhé.",
     "failed": "Trợ lý chưa trả lời được. Kiểm tra kết nối và thử lại.",
     "templates": {
-      "task": { "label": "Task", "text": "Tạo task \"…\" vào hôm nay lúc …h" },
-      "event": { "label": "Sự kiện", "text": "Tạo sự kiện \"…\" vào ngày … lúc …h" },
-      "habit": { "label": "Thói quen", "text": "Tạo thói quen \"…\" mỗi ngày lúc …h" },
-      "note": { "label": "Ghi chú", "text": "Ghi chú: …" }
+      "task": {
+        "label": "Task",
+        "text": "Tạo task \"…\" vào hôm nay lúc …h"
+      },
+      "event": {
+        "label": "Sự kiện",
+        "text": "Tạo sự kiện \"…\" vào ngày … lúc …h"
+      },
+      "habit": {
+        "label": "Thói quen",
+        "text": "Tạo thói quen \"…\" mỗi ngày lúc …h"
+      },
+      "note": {
+        "label": "Ghi chú",
+        "text": "Ghi chú: …"
+      }
     },
     "newChat": "Cuộc trò chuyện mới",
     "newChatTitle": "Bắt đầu cuộc trò chuyện mới?",
@@ -133,6 +145,32 @@
       "creedText": "\"Mỗi bình minh là một nhiệm vụ mới.<br></br>Mỗi hoàng hôn là một huyền thoại được viết nên.\"",
       "companionPrompt": "Sẵn sàng rèn nên huyền thoại của bạn?",
       "subtitle": "BẢNG ĐIỀU KHIỂN SỐNG ĐỘNG"
+    },
+    "otp": {
+      "title": "Kiểm tra email",
+      "sentTo": "Chúng tôi đã gửi email tới {email}. Nhập mã 6 số trong đó.",
+      "code": "Mã xác nhận",
+      "verify": "Tạo tài khoản",
+      "verifying": "Đang tạo...",
+      "sending": "Đang gửi...",
+      "resend": "Gửi mã mới",
+      "resendIn": "Gửi mã mới sau {seconds}s",
+      "back": "Sửa email",
+      "codeFormat": "Nhập đủ mã 6 số"
+    },
+    "passwordRules": {
+      "length": "Ít nhất 8 ký tự",
+      "upper": "Một chữ hoa",
+      "digit": "Một chữ số"
+    },
+    "errors": {
+      "invalid_code": "Mã không đúng.",
+      "code_expired": "Mã đã hết hạn. Hãy quay lại và đăng ký lại.",
+      "too_many_attempts": "Nhập sai quá nhiều lần. Hãy gửi mã mới.",
+      "too_many_requests": "Thử quá nhiều lần. Vui lòng đợi một lúc.",
+      "email_taken": "Email này đã có tài khoản. Hãy đăng nhập.",
+      "mail_unavailable": "Hiện chưa gửi được email. Vui lòng thử lại sau.",
+      "generic": "Đã có lỗi. Vui lòng thử lại."
     }
   },
   "common": {

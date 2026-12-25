@@ -33,10 +33,22 @@
     "saveFailed": "Could not save. Try again.",
     "failed": "The assistant could not answer. Check your connection and try again.",
     "templates": {
-      "task": { "label": "Task", "text": "Create a task \"…\" for today at …:00" },
-      "event": { "label": "Event", "text": "Create an event \"…\" on … at …:00" },
-      "habit": { "label": "Habit", "text": "Create a habit \"…\" every day at …:00" },
-      "note": { "label": "Note", "text": "Note: …" }
+      "task": {
+        "label": "Task",
+        "text": "Create a task \"…\" for today at …:00"
+      },
+      "event": {
+        "label": "Event",
+        "text": "Create an event \"…\" on … at …:00"
+      },
+      "habit": {
+        "label": "Habit",
+        "text": "Create a habit \"…\" every day at …:00"
+      },
+      "note": {
+        "label": "Note",
+        "text": "Note: …"
+      }
     },
     "newChat": "New chat",
     "newChatTitle": "Start a new chat?",
@@ -133,6 +145,32 @@
       "creedText": "\"Every dawn is a new quest.<br></br>Every dusk, a legend written.\"",
       "companionPrompt": "Ready to forge your legend?",
       "subtitle": "THE LIVING DASHBOARD"
+    },
+    "otp": {
+      "title": "Check your email",
+      "sentTo": "We sent an email to {email}. Enter the 6-digit code in it.",
+      "code": "Code",
+      "verify": "Create account",
+      "verifying": "Creating...",
+      "sending": "Sending...",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {seconds}s",
+      "back": "Change email",
+      "codeFormat": "Enter the 6-digit code"
+    },
+    "passwordRules": {
+      "length": "At least 8 characters",
+      "upper": "One uppercase letter",
+      "digit": "One number"
+    },
+    "errors": {
+      "invalid_code": "That code is not right.",
+      "code_expired": "The code has expired. Go back and start again.",
+      "too_many_attempts": "Too many wrong codes. Send a new one.",
+      "too_many_requests": "Too many tries. Please wait a while.",
+      "email_taken": "This email already has an account. Please sign in.",
+      "mail_unavailable": "We cannot send email right now. Please try later.",
+      "generic": "Something went wrong. Please try again."
     }
   },
   "common": {

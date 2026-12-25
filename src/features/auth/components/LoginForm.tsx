@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useLogin } from '../hooks/useLogin';
+import { registrationErrorKey } from '../registration-error';
 import { loginSchema, type LoginFormValues } from '../schemas';
 import { AuthInput } from './AuthInput';
 
@@ -76,7 +77,11 @@ export function LoginForm() {
         {error && (
           <div className="auth-alert kind-error" role="alert">
             <div className="auth-alert-icon">⚠</div>
-            <div className="auth-alert-msg">{t('loginError')}</div>
+            <div className="auth-alert-msg">
+              {registrationErrorKey(error) === 'too_many_requests'
+                ? t('errors.too_many_requests')
+                : t('loginError')}
+            </div>
           </div>
         )}
 

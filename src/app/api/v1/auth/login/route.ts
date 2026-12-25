@@ -2,9 +2,11 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 
 import { connectDB } from '@/libs/mongodb';
-import { signAccessToken, signRefreshToken } from '@/libs/jwt';
 import { UserModel } from '@/server/models/user.model';
-import { asyncHandler, successResponse, unauthorizedResponse } from '@/server';
+import { getRequestIp } from '@/server/libs/rate-limit';
+import { hitLimit } from '@/server/services/rate-limit-db';
+import { issueSession } from '@/server/services/session';
+import { asyncHandler, errorResponse, successResponse, unauthorizedResponse } from '@/server';
 import { validateBody } from '@/server/validate';
 
 const loginSchema = z.object({
@@ -12,38 +14,28 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+const LOGIN_LIMIT = 10;
+/** A cost-12 hash of nothing anyone types. */
+const NO_ACCOUNT_HASH = bcrypt.hashSync('no-such-account', 12);
+const LOGIN_WINDOW_MS = 15 * 60_000;
+
 export const POST = asyncHandler(async (req) => {
   const { data, error } = await validateBody(req, loginSchema);
   if (error) return error;
 
   await connectDB();
 
-  const user = await UserModel.findOne({ email: data.email.toLowerCase() });
-  if (!user || !user.password) return unauthorizedResponse('Invalid credentials');
+  const email = data.email.toLowerCase();
+  // Every try counts, right or wrong: that is what slows password guessing down.
+  const key = `login:${getRequestIp(req)}:${email}`;
+  if (!(await hitLimit(key, LOGIN_LIMIT, LOGIN_WINDOW_MS))) {
+    return errorResponse('too_many_requests', 429);
+  }
 
-  const isValid = await bcrypt.compare(data.password, user.password);
-  if (!isValid) return unauthorizedResponse('Invalid credentials');
+  const user = await UserModel.findOne({ email });
+  // Compared even with no account, so the response time does not tell which emails exist.
+  const isValid = await bcrypt.compare(data.password, user?.password ?? NO_ACCOUNT_HASH);
+  if (!user?.password || !isValid) return unauthorizedResponse('Invalid credentials');
 
-  const accessToken = signAccessToken({
-    sub: user._id.toString(),
-    email: user.email,
-    role: user.role,
-  });
-  const refreshToken = signRefreshToken({ sub: user._id.toString() });
-
-  return successResponse(
-    {
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        avatar: user.avatar,
-        createdAt: user.createdAt.toISOString(),
-        updatedAt: user.updatedAt.toISOString(),
-      },
-      tokens: { accessToken, refreshToken },
-    },
-    'Login successful',
-  );
+  return successResponse(issueSession(user), 'Login successful');
 });

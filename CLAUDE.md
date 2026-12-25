@@ -42,7 +42,7 @@ npm run type-check   # tsc --noEmit
 
 Environment lives in `.env`: `MONGODB_URI`, `AUTH_SECRET`, `ACCESS_TOKEN_EXPIRY`,
 `REFRESH_TOKEN_EXPIRY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`,
-`CLOUDINARY_*`, `LLM_API_KEY` (+ optional `LLM_MODEL`, `LLM_FALLBACK_MODEL`), `SEPAY_WEBHOOK_BASE_URL`.
+`CLOUDINARY_*`, `SMTP_USER` + `SMTP_PASS` (sign-up mail; optional `SMTP_HOST`, `SMTP_PORT`), `LLM_API_KEY` (+ optional `LLM_MODEL`, `LLM_FALLBACK_MODEL`), `SEPAY_WEBHOOK_BASE_URL`.
 
 ## Architecture Summary
 

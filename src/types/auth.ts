@@ -31,3 +31,10 @@ export interface RegisterCredentials {
   password: string;
   confirmPassword: string;
 }
+
+/** Answer to starting or resending a sign-up. Both times are in seconds. */
+export interface RegistrationStart {
+  registrationId: string;
+  resendAfter: number;
+  expiresIn: number;
+}

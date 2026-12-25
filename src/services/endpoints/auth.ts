@@ -4,6 +4,7 @@ import type {
   AuthSession,
   LoginCredentials,
   RegisterCredentials,
+  RegistrationStart,
   User,
 } from '@/types';
 
@@ -11,8 +12,14 @@ export const authEndpoints = {
   login: (credentials: LoginCredentials) =>
     apiClient.post<ApiResponse<AuthSession>>('/auth/login', credentials),
 
-  register: (credentials: RegisterCredentials) =>
-    apiClient.post<ApiResponse<User>>('/auth/register', credentials),
+  registerStart: (credentials: RegisterCredentials & { locale: string }) =>
+    apiClient.post<ApiResponse<RegistrationStart>>('/auth/register/start', credentials),
+
+  registerResend: (registrationId: string) =>
+    apiClient.post<ApiResponse<RegistrationStart>>('/auth/register/resend', { registrationId }),
+
+  registerVerify: (registrationId: string, code: string) =>
+    apiClient.post<ApiResponse<AuthSession>>('/auth/register/verify', { registrationId, code }),
 
   google: (credential: string) =>
     apiClient.post<ApiResponse<AuthSession>>('/auth/google', { credential }),
