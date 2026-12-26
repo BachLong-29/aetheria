@@ -65,9 +65,9 @@ export function AddQuestModal({ onAdd, onClose }: AddQuestModalProps) {
   }
 
   return (
-    <Modal open onClose={onClose}>
+    <Modal open onClose={onClose} maxWidth="540px" scrollable bottomSheet>
       <ModalHead tag="✦" title={t('addQuest.title')} />
-      <ModalBody>
+      <ModalBody scrollable>
         <div className="modal-field">
           <div className="modal-label">{t('addQuest.fields.questName')}</div>
           <Input
