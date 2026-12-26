@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/common/Icon';
 import { IconPickerSheet } from '@/components/common/IconPickerSheet';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui';
+import { Input, Select } from '@/components/ui';
+import { ShowMoreButton } from '@/components/ui/ShowMoreButton';
 import { Switch } from '@/components/ui/Switch';
 import { Modal, ModalBody, ModalFoot, ModalHead } from '@/components/ui/Modal';
 import { cn } from '@/libs/utils';
@@ -46,6 +47,7 @@ interface AddHabitModalProps {
 export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps) {
   const tDash = useTranslations('dashboard');
   const tCommon = useTranslations('common');
+  const tTasks = useTranslations('tasks');
   const { data: categories = [], isLoading: catsLoading } = useCategories();
 
   // ── Form state ──────────────────────────────────────────────────────────────
@@ -67,6 +69,11 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
   const [color, setColor] = useState<HabitColor>(editing?.color ?? 'gold');
   const [icon, setIcon] = useState(editing?.icon ?? '');
   const [showPicker, setShowPicker] = useState(false);
+  // Create opens with only what a routine needs to be saved. Editing one that already has optional
+  // fields filled in starts open, so nothing is tucked out of sight.
+  const [expanded, setExpanded] = useState(
+    () => !!(editing && (editing.duration || editing.busy || editing.note)),
+  );
 
   // Quick-add category inline
   const [showAddCat, setShowAddCat] = useState(false);
@@ -193,18 +200,52 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
         title={editing ? tDash('addHabitModal.titleEdit') : tDash('addHabitModal.titleCreate')}
       />
       <ModalBody scrollable>
-        {/* Name */}
-        <div className="modal-field">
-          <div className="modal-label">{tDash('addHabitModal.fields.habitName')} *</div>
-          <Input
-            className="modal-input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={tDash('addHabitModal.placeholders.name')}
-            autoFocus
-            disabled={isPending}
-            onKeyDown={(e) => e.key === 'Enter' && canSave && handleSave()}
-          />
+        {/* Icon + name, side by side like the task form. Bottom-aligned, so the icon sits level
+            with the name box. */}
+        <div className="modal-field flex items-end gap-3">
+          <div className="flex shrink-0 flex-col">
+            <div className="modal-label">{tDash('addHabitModal.fields.icon')} *</div>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => setShowPicker(true)}
+              aria-haspopup="dialog"
+              title={
+                icon
+                  ? tDash('addHabitModal.hints.changeIcon')
+                  : tDash('addHabitModal.hints.pickIcon')
+              }
+              className={cn(iconBtn, icon && iconBtnSelected)}
+            >
+              {icon ? (
+                <span style={{ fontSize: 22, lineHeight: 1 }}>
+                  <Icon icon={icon} />
+                </span>
+              ) : (
+                <span style={{ fontSize: 18, opacity: 0.4 }}>+</span>
+              )}
+            </button>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="modal-label">{tDash('addHabitModal.fields.habitName')} *</div>
+            <Input
+              className="modal-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={tDash('addHabitModal.placeholders.name')}
+              autoFocus
+              disabled={isPending}
+              onKeyDown={(e) => e.key === 'Enter' && canSave && handleSave()}
+            />
+          </div>
+          {showPicker && (
+            <IconPickerSheet
+              title={tDash('addHabitModal.fields.icon')}
+              value={icon}
+              onChange={setIcon}
+              onClose={() => setShowPicker(false)}
+            />
+          )}
         </div>
 
         {/* Schedule builder */}
@@ -280,77 +321,33 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
           </div>
         </div>
 
-        {/* Duration (optional) */}
-        <div className="modal-field">
-          <div className="modal-label">{tDash('addHabitModal.fields.duration')}</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Input
-              className="modal-input"
-              type="number"
-              min="1"
-              max="1440"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              placeholder={tDash('addHabitModal.placeholders.duration')}
-              disabled={isPending}
-              style={{ width: 120 }}
-            />
-            {duration && (
-              <span style={{ fontSize: 10, color: 'var(--text-mid)' }}>
-                ≈{' '}
-                {Math.floor(parseInt(duration, 10) / 60) > 0
-                  ? `${Math.floor(parseInt(duration, 10) / 60)}h `
-                  : ''}
-                {parseInt(duration, 10) % 60}m
-              </span>
-            )}
-          </div>
-        </div>
-
-        <Switch checked={busy} onChange={setBusy} disabled={isPending}>
-          {tDash('addHabitModal.fields.busy')}
-        </Switch>
-        <p className="-mt-1 mb-2 text-[10px] text-[var(--text-lo)]">
-          {tDash('addHabitModal.fields.busyHint')}
-        </p>
-
         {/* Category */}
         <div className="modal-field">
-          <div className="modal-label">{tDash('addHabitModal.fields.category')} *</div>
+          <div className="flex items-center justify-between">
+            <div className="modal-label">{tDash('addHabitModal.fields.category')} *</div>
+            {!catsLoading && (
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => {
+                  setShowAddCat((v) => !v);
+                  setNewCatName('');
+                }}
+                className={addCatBtn}
+                title={tDash('addHabitModal.hints.addCategory')}
+              >
+                {showAddCat ? tCommon('cancel') : `+ ${tDash('addHabitModal.actions.newCategory')}`}
+              </button>
+            )}
+          </div>
           {catsLoading ? (
             <div style={{ fontSize: 11, color: 'var(--text-lo)', padding: '6px 0' }}>
               {tDash('addHabitModal.hints.loadingCategories')}
             </div>
           ) : (
             <>
-              <div className={catList}>
-                {categories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => setTagId(cat.id)}
-                    className={cn(catChip, resolvedTagId === cat.id && catChipActive)}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-
-                {!showAddCat && (
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => setShowAddCat(true)}
-                    className={addCatBtn}
-                    title={tDash('addHabitModal.hints.addCategory')}
-                  >
-                    + {tDash('addHabitModal.actions.newCategory')}
-                  </button>
-                )}
-              </div>
-
               {showAddCat && (
-                <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
                   <input
                     className="modal-input"
                     style={{ flex: 1 }}
@@ -378,18 +375,18 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
                   >
                     {isAddingCat ? '...' : '✓'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddCat(false);
-                      setNewCatName('');
-                    }}
-                    className={inlineCancelBtn}
-                  >
-                    ✕
-                  </button>
                 </div>
               )}
+              {/* A dropdown rather than a wrap of chips: the list keeps growing, and rows of
+                  pills were pushing the rest of the form off screen. */}
+              <Select
+                value={resolvedTagId}
+                onValueChange={setTagId}
+                options={categories.map((cat) => ({ value: cat.id, label: cat.name }))}
+                disabled={isPending}
+                searchable
+                selectedFirst
+              />
             </>
           )}
         </div>
@@ -424,50 +421,59 @@ export function AddHabitModal({ editing, onClose, onSaved }: AddHabitModalProps)
           </div>
         </div>
 
-        {/* Icon */}
-        <div className="modal-field">
-          <div className="modal-label">{tDash('addHabitModal.fields.icon')} *</div>
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={() => setShowPicker(true)}
-            aria-haspopup="dialog"
-            className={cn(iconPreviewBtn, icon && iconPreviewBtnSelected)}
-          >
-            {icon ? (
-              <span style={{ fontSize: 22, lineHeight: 1 }}>
-                <Icon icon={icon} />
-              </span>
-            ) : (
-              <span style={{ fontSize: 18, opacity: 0.4 }}>+</span>
-            )}
-            <span style={{ fontSize: 10, color: 'var(--text-mid)', letterSpacing: '0.06em' }}>
-              {icon
-                ? tDash('addHabitModal.hints.changeIcon')
-                : tDash('addHabitModal.hints.pickIcon')}
-            </span>
-          </button>
-          {showPicker && (
-            <IconPickerSheet
-              title={tDash('addHabitModal.fields.icon')}
-              value={icon}
-              onChange={setIcon}
-              onClose={() => setShowPicker(false)}
-            />
-          )}
-        </div>
+        {/* Optional fields stay behind one tap. */}
+        {expanded && (
+          <>
+            {/* Duration (optional) */}
+            <div className="modal-field">
+              <div className="modal-label">{tDash('addHabitModal.fields.duration')}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Input
+                  className="modal-input"
+                  type="number"
+                  min="1"
+                  max="1440"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                  placeholder={tDash('addHabitModal.placeholders.duration')}
+                  disabled={isPending}
+                  style={{ width: 120 }}
+                />
+                {duration && (
+                  <span style={{ fontSize: 10, color: 'var(--text-mid)' }}>
+                    ≈{' '}
+                    {Math.floor(parseInt(duration, 10) / 60) > 0
+                      ? `${Math.floor(parseInt(duration, 10) / 60)}h `
+                      : ''}
+                    {parseInt(duration, 10) % 60}m
+                  </span>
+                )}
+              </div>
+            </div>
 
-        {/* Note */}
-        <div className="modal-field">
-          <div className="modal-label">{tDash('addHabitModal.fields.note')}</div>
-          <Input
-            className="modal-input"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder={tDash('addHabitModal.placeholders.note')}
-            disabled={isPending}
-          />
-        </div>
+            <Switch checked={busy} onChange={setBusy} disabled={isPending}>
+              {tDash('addHabitModal.fields.busy')}
+            </Switch>
+            <p className="-mt-1 mb-2 text-[10px] text-[var(--text-lo)]">
+              {tDash('addHabitModal.fields.busyHint')}
+            </p>
+
+            {/* Note */}
+            <div className="modal-field">
+              <div className="modal-label">{tDash('addHabitModal.fields.note')}</div>
+              <Input
+                className="modal-input"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={tDash('addHabitModal.placeholders.note')}
+                disabled={isPending}
+              />
+            </div>
+          </>
+        )}
+        <ShowMoreButton expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+          {expanded ? tTasks('taskForm.showLess') : tTasks('taskForm.showMore')}
+        </ShowMoreButton>
 
         {error && (
           <div style={{ color: 'var(--danger)', fontSize: 11, textAlign: 'center', marginTop: 6 }}>
@@ -521,20 +527,12 @@ const timeLabel =
 const addSlotBtn =
   'flex items-center px-3 h-[34px] rounded-[var(--r-sm)] text-[11px] font-[var(--font-body)] border border-dashed border-[var(--border)] text-[var(--text-lo)] cursor-pointer transition-all hover:border-[oklch(0.74_0.17_85_/_0.4)] hover:text-[var(--gold)] w-full';
 
-const catList = 'flex flex-wrap gap-[6px]';
-const catChip =
-  'px-[10px] py-[5px] rounded-[var(--r-sm)] text-[11px] font-[var(--font-body)] border border-[var(--border)] bg-[var(--panel2)] text-[var(--text-mid)] cursor-pointer transition-all duration-150 hover:border-[var(--border-hi)] hover:text-[var(--text-hi)]';
-const catChipActive =
-  'bg-[oklch(0.74_0.17_85_/_0.15)] border-[oklch(0.74_0.17_85_/_0.6)] text-[var(--gold)]';
 const addCatBtn =
-  'px-[10px] py-[5px] rounded-[var(--r-sm)] text-[11px] font-[var(--font-body)] border border-dashed border-[var(--border)] text-[var(--text-lo)] cursor-pointer transition-all hover:border-[oklch(0.74_0.17_85_/_0.4)] hover:text-[var(--gold)]';
+  'text-[9px] font-bold tracking-[0.08em] uppercase font-[var(--font-title)] text-[var(--text-lo)] hover:text-[var(--gold)] transition-colors cursor-pointer';
 
 const inlineSaveBtn =
   'w-[34px] h-[34px] rounded-[var(--r-sm)] flex items-center justify-center text-[13px] bg-[oklch(0.74_0.17_85_/_0.15)] border border-[oklch(0.74_0.17_85_/_0.5)] text-[var(--gold)] cursor-pointer hover:bg-[oklch(0.74_0.17_85_/_0.25)] transition-all shrink-0';
-const inlineCancelBtn =
-  'w-[34px] h-[34px] rounded-[var(--r-sm)] flex items-center justify-center text-[13px] bg-[var(--panel2)] border border-[var(--border)] text-[var(--text-mid)] cursor-pointer hover:border-[var(--border-hi)] hover:text-[var(--text-hi)] transition-all shrink-0';
 
-const iconPreviewBtn =
-  'flex items-center gap-2.5 px-3 h-[44px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--panel2)] cursor-pointer transition-all duration-150 hover:border-[var(--border-hi)] w-full';
-const iconPreviewBtnSelected =
-  'border-[oklch(0.74_0.17_85_/_0.5)] shadow-[0_0_8px_var(--gold-glow)]';
+const iconBtn =
+  'flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--panel2)] cursor-pointer transition-all duration-150 hover:border-[var(--border-hi)]';
+const iconBtnSelected = 'border-[oklch(0.74_0.17_85_/_0.5)] shadow-[0_0_8px_var(--gold-glow)]';
