@@ -35,6 +35,8 @@ interface ScheduleViewProps {
   subTabRequest?: ScheduleSubTabRequest | null;
   /** Told when everything the panel shows has landed, so the frame around it can appear. */
   onEntered?: (entered: boolean) => void;
+  /** Keep what is inside hidden even once it is ready: the frame around it is not showing yet. */
+  hold?: boolean;
 }
 
 /** Sub-tabs on offer. `month` is the planner: a calendar over the picked day's list. */
@@ -47,7 +49,12 @@ const SUB_TAB_ICONS = {
   month: 'M9 6h11 M9 12h11 M9 18h11 M4 6h1 M4 12h1 M4 18h1',
 };
 
-export function ScheduleView({ onNavigateTab, subTabRequest, onEntered }: ScheduleViewProps) {
+export function ScheduleView({
+  onNavigateTab,
+  subTabRequest,
+  onEntered,
+  hold = false,
+}: ScheduleViewProps) {
   const tDash = useTranslations('dashboard');
   const tShare = useTranslations('share');
   const {
@@ -115,6 +122,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest, onEntered }: Schedu
   useEffect(() => {
     onEntered?.(entered);
   }, [entered, onEntered]);
+  const show = entered && !hold;
   const load = dayLoad(stripItems, dayDate, profile?.settings.dailyCapacityMinutes ?? 600, {
     tasks: display.showTasks,
     quests: display.showQuests,
@@ -178,7 +186,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest, onEntered }: Schedu
   return (
     <div className={outerWrap}>
       {/* Sub-tab bar + display toggles */}
-      <div className={cn(controlBar, entered ? 'enter-up enter-i-2' : 'opacity-0')}>
+      <div className={cn(controlBar, show ? 'enter-up enter-i-2' : 'opacity-0')}>
         {/* Narrow screens have no Day/Week switch, so the panel's title takes its place here. */}
         <span className={narrowTitle}>{tDash('schedule.title')}</span>
         {/* Pulled over the bar's padding so the underline sits on its bottom border. */}
@@ -305,7 +313,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest, onEntered }: Schedu
       <div className={contentArea}>
         {tab === 'day' && narrow && (
           <WeekDayStrip
-            entered={entered}
+            entered={show}
             weekStart={weekStart}
             selected={dayDate}
             today={todayISO()}
@@ -324,7 +332,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest, onEntered }: Schedu
         )}
         {tab === 'day' && (
           <ScheduleDayViewPanel
-            entered={entered}
+            entered={show}
             onReady={setDayReady}
             date={dayDate}
             onDateChange={changeDay}

@@ -355,7 +355,8 @@
       }
     },
     "schedule": {
-      "title": "Today's Schedule"
+      "title": "Today's Schedule",
+      "loading": "Gathering your quests"
     },
     "habitPeek": {
       "habit": "Routine",

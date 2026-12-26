@@ -1210,6 +1210,10 @@ body {
   --enter-i: 4;
 }
 
+.loading-dot {
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+
 .enter-fade {
   animation: enter-fade 0.5s ease-out backwards;
 }
@@ -1253,6 +1257,7 @@ body {
   .enter-up,
   .enter-zoom,
   .enter-fade,
+  .loading-dot,
   .enter-tilt,
   .enter-pop,
   .enter-nav,

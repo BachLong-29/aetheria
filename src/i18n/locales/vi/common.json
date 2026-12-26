@@ -355,7 +355,8 @@
       }
     },
     "schedule": {
-      "title": "Lịch hôm nay"
+      "title": "Lịch hôm nay",
+      "loading": "Đang gom danh sách việc"
     },
     "habitPeek": {
       "habit": "Thói quen",

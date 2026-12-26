@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -17,6 +17,8 @@ interface Props {
   todayDateStr: string;
   scheduleSubTabRequest?: ScheduleSubTabRequest | null;
 }
+
+const MIN_LOADING_MS = 2000;
 
 export const CenterColumn = memo(function CenterColumn({
   tab,
@@ -53,6 +55,14 @@ export const CenterColumn = memo(function CenterColumn({
   const [scheduleEntered, setScheduleEntered] = useState(false);
   // Back on the tab it waits for its data again, rather than showing an empty frame first.
   if (tab !== 'schedule' && scheduleEntered) setScheduleEntered(false);
+  // The loading indicator runs at least this long on the first visit, so a fast load does not
+  // flick it on and off, and the list does not jump in the moment it arrives.
+  const [minLoadingDone, setMinLoadingDone] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setMinLoadingDone(true), MIN_LOADING_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const scheduleShown = scheduleEntered && minLoadingDone;
 
   return (
     <div className={centerCol}>
@@ -63,6 +73,30 @@ export const CenterColumn = memo(function CenterColumn({
         tabs={tabDefs}
       />
 
+      {/* While the schedule's frame is held back, say what is coming. */}
+      {tab === 'schedule' && !scheduleShown && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="enter-fade pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4"
+        >
+          <div className="flex items-center gap-2.5" aria-hidden>
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className="loading-dot text-[18px] leading-none text-[var(--gold)]"
+                style={{ animationDelay: `${i * 0.16}s` }}
+              >
+                ◆
+              </span>
+            ))}
+          </div>
+          <span className="font-[var(--f-title)] text-[12px] uppercase tracking-[0.18em] text-[var(--text-mid)]">
+            {t('schedule.loading')}
+          </span>
+        </div>
+      )}
+
       {tab === 'habits' && <HabitPanel todayStr={todayDateStr} />}
       {tab === 'schedule' && (
         <div
@@ -70,8 +104,10 @@ export const CenterColumn = memo(function CenterColumn({
             panelBase,
             panelGold,
             'flex-1 overflow-hidden min-h-0 flex flex-col',
-            scheduleEntered ? 'enter-fade' : 'opacity-0',
+            scheduleShown ? 'enter-fade' : 'opacity-0',
           )}
+          inert={!scheduleShown}
+          aria-hidden={!scheduleShown}
         >
           <div className={cornerTL} />
           <div className={cornerTR} />
@@ -87,6 +123,7 @@ export const CenterColumn = memo(function CenterColumn({
             onNavigateTab={onTabChange}
             subTabRequest={scheduleSubTabRequest}
             onEntered={setScheduleEntered}
+            hold={!minLoadingDone}
           />
         </div>
       )}
@@ -107,7 +144,7 @@ export const CenterColumn = memo(function CenterColumn({
 
 // flex-1: on the phone layout this sits in a flex column, where without it the column ends at its
 // content and the day list is cut short above an empty page. In the desktop grid it is ignored.
-const centerCol = 'flex flex-col flex-1 gap-2.5 overflow-hidden min-h-0';
+const centerCol = 'relative flex flex-col flex-1 gap-2.5 overflow-hidden min-h-0';
 // Desktop only. On the phone layout the bottom nav already carries these same three,
 // and two rows of the same choice is one row of the day list.
 const centerTabs = 'hidden wide:flex shrink-0';
