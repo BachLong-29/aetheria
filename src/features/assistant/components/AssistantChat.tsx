@@ -281,11 +281,20 @@ export function AssistantChat({
 
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
-      <div className="shrink-0 px-4 pt-4">
+      <div className="relative z-10 shrink-0 px-4 pt-2 pb-2 shadow-[0_6px_10px_-4px_oklch(0.32_0.03_270_/_0.7)]">
         <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-x-3 gap-y-2">
-          {heading && <div className="min-w-0 flex-1">{heading}</div>}
-          {/* Quick starts: fill the box with a sentence to complete, caret on the first blank. */}
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          {heading && <div className="order-1 min-w-0 flex-1">{heading}</div>}
+          {/* Quick starts: fill the box with a sentence to complete, caret on the first blank.
+              Under a heading they take a row of their own, in one line that scrolls sideways,
+              rather than wrapping into the space between the title and the button. */}
+          <div
+            className={cn(
+              'flex min-w-0 items-center gap-1.5',
+              heading
+                ? 'order-3 basis-full flex-nowrap overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0'
+                : 'flex-1 flex-wrap',
+            )}
+          >
             {TEMPLATE_KEYS.map((key) => (
               <Button
                 key={key}
@@ -299,7 +308,12 @@ export function AssistantChat({
             ))}
           </div>
           {entries.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => setConfirmingClear(true)}>
+            <Button
+              variant="default"
+              size="sm"
+              className="order-2"
+              onClick={() => setConfirmingClear(true)}
+            >
               {t('newChat')}
             </Button>
           )}
