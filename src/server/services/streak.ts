@@ -7,7 +7,10 @@ import { isOwed } from '@/server/services/day-complete';
 import { enforceNotificationCap } from '@/server/services/notification-cleanup';
 import { dayKeyIn, hourIn } from '@/server/services/progress';
 import { buildCalendar } from '@/server/services/schedule-engine';
-import { buildStreakRiskNotification } from '@/server/services/streak-notification';
+import {
+  buildShieldUsedNotification,
+  buildStreakRiskNotification,
+} from '@/server/services/streak-notification';
 import {
   canSettle,
   pendingDay,
@@ -40,6 +43,20 @@ async function dayTally(userId: string, day: string): Promise<{ total: number; l
 async function dayState(userId: string, day: string): Promise<DayState> {
   const { total, left } = await dayTally(userId, day);
   return stateOf(total, left);
+}
+
+/** Puts a notification in the user's bell once: a second call with the same `dedupeKey` adds nothing. */
+async function notifyOnce(
+  userId: string,
+  fields: { dedupeKey: string } & Record<string, unknown>,
+): Promise<void> {
+  const uid = new mongoose.Types.ObjectId(userId);
+  await NotificationModel.updateOne(
+    { userId: uid, dedupeKey: fields.dedupeKey },
+    { $setOnInsert: { userId: uid, ...fields } },
+    { upsert: true },
+  );
+  await enforceNotificationCap(uid);
 }
 
 /**
@@ -84,7 +101,26 @@ export async function syncStreak(
       ...(next.shieldUsed ? { $inc: { streakShields: -1 } } : {}),
     },
   );
-  if (written.matchedCount > 0) return next.streak;
+  if (written.matchedCount > 0) {
+    // The shield went without the user doing anything, so say so: once, in the bell. The write
+    // above ran once for this day, and the key keeps a repeat from adding a second.
+    if (next.shieldUsed) {
+      try {
+        await notifyOnce(
+          userId,
+          buildShieldUsedNotification({
+            day: plan.day,
+            streak: next.streak,
+            shields: next.shields,
+          }),
+        );
+      } catch (err) {
+        // The day is settled and cannot be settled again, so a failure here is only logged.
+        console.error('[streak] cannot notify shield use', userId, err);
+      }
+    }
+    return next.streak;
+  }
   // Another run settled this day first; use what it wrote.
   const latest = await UserProfileModel.findOne({ userId }).select('streak');
   return latest?.streak ?? next.streak;
@@ -115,13 +151,7 @@ export async function warnStreakRisk(userId: string, day: string): Promise<void>
       streak: profile.streak,
       shields: profile.streakShields ?? 0,
     });
-    const uid = new mongoose.Types.ObjectId(userId);
-    await NotificationModel.updateOne(
-      { userId: uid, dedupeKey: fields.dedupeKey },
-      { $setOnInsert: { userId: uid, ...fields } },
-      { upsert: true },
-    );
-    await enforceNotificationCap(uid);
+    await notifyOnce(userId, fields);
   } catch (err) {
     // Give the day back so the next hourly run tries again.
     await UserProfileModel.updateOne({ userId }, { $unset: { streakWarnDay: '' } });

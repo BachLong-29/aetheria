@@ -20,3 +20,18 @@ export function buildStreakRiskNotification(input: {
     dedupeKey: `streak-at-risk:${input.day}`,
   };
 }
+
+/** Fields of the notice that a Streak Shield was spent because `day` was not finished. */
+export function buildShieldUsedNotification(input: {
+  day: string;
+  streak: number;
+  shields: number;
+}) {
+  return {
+    type: 'system' as const,
+    title: 'Streak Shield used',
+    message: `${input.day} was not finished, so one Streak Shield kept your streak at ${input.streak}. Shields left: ${input.shields}.`,
+    entityId: input.day,
+    dedupeKey: `streak-shield-used:${input.day}`,
+  };
+}
