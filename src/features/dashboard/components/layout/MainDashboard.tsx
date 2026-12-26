@@ -230,7 +230,7 @@ export default function MainDashboard() {
       />
 
       {/* h-screen flex-col: establishes the flex context so flex-1/min-h-0 work on children */}
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-col h-screen overflow-clip">
         <DashboardTopbar char={char} dateStr={dateStr} />
 
         {/* Desktop layout (wide, with a real pointer; tablets get the phone one) */}
