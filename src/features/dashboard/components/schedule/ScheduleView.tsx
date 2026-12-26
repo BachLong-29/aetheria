@@ -118,7 +118,12 @@ export function ScheduleView({
   }, []);
   // The day panel is the only one that reports ready, so only the day tab waits on it.
   const dayTab = tab === 'day';
-  const entered = gaveUp || (!!profile && (!dayTab || (dayReady && (!narrow || calendarLoaded))));
+  const ready = gaveUp || (!!profile && (!dayTab || (dayReady && (!narrow || calendarLoaded))));
+  // Once in, it stays in: moving to another week asks the calendar for new data, which must not
+  // take the bar, strip and list away and play their entrance again.
+  const [latched, setLatched] = useState(false);
+  if (ready && !latched) setLatched(true);
+  const entered = latched || ready;
   useEffect(() => {
     onEntered?.(entered);
   }, [entered, onEntered]);
