@@ -1,11 +1,22 @@
 # Settles streaks for users whose day has just ended. Vercel Hobby only allows daily crons, so
-# the hourly schedule lives here and calls the route, which checks the shared secret.
+# the schedule lives here and calls the route, which checks the shared secret.
+#
+# GitHub does not promise when a scheduled run starts: under load it delays or drops runs, and
+# an hourly schedule was seen to fire only every 4-9 hours. The route is safe to call any number
+# of times (a day is settled once), so it is called every 10 minutes at off-peak minutes: some of
+# them are dropped, but the gap between two that run stays short. The repo is public, so the
+# minutes cost nothing.
 name: Settle streaks
 
 on:
   schedule:
-    - cron: '5 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+
+# A slow run is not piled on by the next one.
+concurrency:
+  group: settle-streaks
+  cancel-in-progress: false
 
 jobs:
   settle:
