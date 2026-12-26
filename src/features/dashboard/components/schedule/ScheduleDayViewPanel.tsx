@@ -31,6 +31,10 @@ interface Props {
   showEvents?: boolean;
   /** Phone only: told when the list is read down far enough that its headers fold away. */
   onFoldChange?: (folded: boolean) => void;
+  /** The surrounding bar is ready to play its entrance, so the progress block does too. */
+  entered?: boolean;
+  /** Told once the day's list has loaded. */
+  onReady?: (ready: boolean) => void;
 }
 
 export function ScheduleDayViewPanel({
@@ -42,6 +46,8 @@ export function ScheduleDayViewPanel({
   load,
   showEvents = false,
   onFoldChange,
+  entered = true,
+  onReady,
 }: Props) {
   const t = useTranslations('dashboard');
 
@@ -50,6 +56,7 @@ export function ScheduleDayViewPanel({
     visibleTasks,
     selectedDate,
     isFetchingDayTasks,
+    isDayReady,
     isRescheduling,
     progress,
     editingTask,
@@ -75,6 +82,21 @@ export function ScheduleDayViewPanel({
   const { mutate: deleteQuest, isPending: deletingQuestPending } = useDeleteQuest();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  // The first load only: the list stays empty until it is in (and the bar around it is ready),
+  // then it rises in. A later day change keeps the list where it is and shows the thin loading
+  // bar. If the list never becomes ready (a failed request), it gives way after a while.
+  const [everReady, setEverReady] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
+  if (isDayReady && !everReady) setEverReady(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setGaveUp(true), 8000);
+    return () => clearTimeout(timer);
+  }, []);
+  const initialLoading = !everReady && !isDayReady && !gaveUp;
+  useEffect(() => {
+    if (everReady) onReady?.(true);
+  }, [everReady, onReady]);
+
   // ── Events (phone) ─────────────────────────────────────────────────────────
   // They share the slots with tasks, but are not tickable and never count in the day's progress.
   const { data: dayEvents = [] } = useEventOccurrences(date, date, showEvents);
@@ -94,7 +116,7 @@ export function ScheduleDayViewPanel({
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
       {/* Quest header + progress */}
       {showQuests && (
-        <div className={questHeaderWrap}>
+        <div className={cn(questHeaderWrap, entered ? 'enter-up enter-i-4' : 'opacity-0')}>
           {/* The schedule's own title is already on screen below `md`, so the progress leads there. */}
           <div className={cn(questTitleRow, 'max-md:hidden')}>
             <span className={questSparkle}>✦</span>
@@ -179,6 +201,7 @@ export function ScheduleDayViewPanel({
           selectedDate={selectedDate}
           setSelectedDate={(d) => onDateChange(toLocalDate(d))}
           isLoadingDay={isFetchingDayTasks}
+          initialLoading={initialLoading || !entered}
           expandedId={expandedId}
           setExpandedId={setExpandedId}
           onToggleDone={onToggleDone}

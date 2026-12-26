@@ -40,6 +40,8 @@ interface TaskDayViewProps {
   setSelectedDate: (date: Date) => void;
   /** True while the day-specific API query is in-flight */
   isLoadingDay?: boolean;
+  /** The list is not shown yet: it stays empty until everything is ready, then rises in. */
+  initialLoading?: boolean;
   expandedId: string | null;
   setExpandedId: (id: string | null) => void;
   onToggleDone: (id: string) => void;
@@ -84,6 +86,7 @@ export function TaskDayView({
   selectedDate,
   setSelectedDate,
   isLoadingDay,
+  initialLoading = false,
   expandedId,
   setExpandedId,
   onToggleDone,
@@ -238,28 +241,29 @@ export function TaskDayView({
           <div
             onScroll={onListScroll}
             className={cn(
-              'flex-1 overflow-y-auto flex flex-col divide-y divide-[var(--border)] max-md:pb-20',
+              'list-reveal flex-1 overflow-y-auto flex flex-col divide-y divide-[var(--border)] max-md:pb-20',
               hideDateNavOnMobile && 'max-md:divide-y-0',
             )}
           >
-            {SLOTS.map((slot) => (
-              <SlotColumn
-                key={slot.id}
-                slot={slot}
-                tasks={selectedTasks.filter((t) => t.slot === slot.id)}
-                expandedId={expandedId}
-                setExpandedId={setExpandedId}
-                onToggleDone={onToggleDone}
-                onReschedule={setRescheduleTarget}
-                onCompleteTask={onCompleteTask}
-                onEdit={onEdit}
-                onDeleteQuest={onDeleteQuest}
-                onClone={onClone}
-                onMoveToNextDay={handleMoveToNextDay}
-                draggingId={activeId}
-                flatOnMobile={hideDateNavOnMobile}
-              />
-            ))}
+            {!initialLoading &&
+              SLOTS.map((slot) => (
+                <SlotColumn
+                  key={slot.id}
+                  slot={slot}
+                  tasks={selectedTasks.filter((t) => t.slot === slot.id)}
+                  expandedId={expandedId}
+                  setExpandedId={setExpandedId}
+                  onToggleDone={onToggleDone}
+                  onReschedule={setRescheduleTarget}
+                  onCompleteTask={onCompleteTask}
+                  onEdit={onEdit}
+                  onDeleteQuest={onDeleteQuest}
+                  onClone={onClone}
+                  onMoveToNextDay={handleMoveToNextDay}
+                  draggingId={activeId}
+                  flatOnMobile={hideDateNavOnMobile}
+                />
+              ))}
           </div>
         </section>
 

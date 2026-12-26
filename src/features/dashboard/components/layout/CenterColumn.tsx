@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -49,6 +49,11 @@ export const CenterColumn = memo(function CenterColumn({
     [t],
   );
 
+  // The schedule's frame stays hidden until what is inside it has landed, then fades in.
+  const [scheduleEntered, setScheduleEntered] = useState(false);
+  // Back on the tab it waits for its data again, rather than showing an empty frame first.
+  if (tab !== 'schedule' && scheduleEntered) setScheduleEntered(false);
+
   return (
     <div className={centerCol}>
       <Tabs
@@ -60,7 +65,14 @@ export const CenterColumn = memo(function CenterColumn({
 
       {tab === 'habits' && <HabitPanel todayStr={todayDateStr} />}
       {tab === 'schedule' && (
-        <div className={cn(panelBase, panelGold, 'flex-1 overflow-hidden min-h-0 flex flex-col')}>
+        <div
+          className={cn(
+            panelBase,
+            panelGold,
+            'flex-1 overflow-hidden min-h-0 flex flex-col',
+            scheduleEntered ? 'enter-fade' : 'opacity-0',
+          )}
+        >
           <div className={cornerTL} />
           <div className={cornerTR} />
           <div className={cornerBL} />
@@ -71,7 +83,11 @@ export const CenterColumn = memo(function CenterColumn({
             <span className={panelHeaderTitle}>{t('schedule.title')}</span>
             <span className={panelHeaderOrnament}>◆ ◆ ◆</span>
           </div>
-          <ScheduleView onNavigateTab={onTabChange} subTabRequest={scheduleSubTabRequest} />
+          <ScheduleView
+            onNavigateTab={onTabChange}
+            subTabRequest={scheduleSubTabRequest}
+            onEntered={setScheduleEntered}
+          />
         </div>
       )}
       {tab === 'stats' && (

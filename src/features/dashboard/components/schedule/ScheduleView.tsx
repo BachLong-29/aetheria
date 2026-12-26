@@ -33,6 +33,8 @@ export interface ScheduleSubTabRequest {
 interface ScheduleViewProps {
   onNavigateTab?: (tab: CenterTab) => void;
   subTabRequest?: ScheduleSubTabRequest | null;
+  /** Told when everything the panel shows has landed, so the frame around it can appear. */
+  onEntered?: (entered: boolean) => void;
 }
 
 /** Sub-tabs on offer. `month` is the planner: a calendar over the picked day's list. */
@@ -45,7 +47,7 @@ const SUB_TAB_ICONS = {
   month: 'M9 6h11 M9 12h11 M9 18h11 M4 6h1 M4 12h1 M4 18h1',
 };
 
-export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps) {
+export function ScheduleView({ onNavigateTab, subTabRequest, onEntered }: ScheduleViewProps) {
   const tDash = useTranslations('dashboard');
   const tShare = useTranslations('share');
   const {
@@ -90,12 +92,29 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
   const stripDays = weekDaysOf(weekStart);
   // The month grid is padded with the neighbouring months' days; the week always sits inside it.
   const monthWeeks = stripMode === 'month' ? monthGrid(dayDate) : null;
-  const { data: stripItems = [] } = useCalendar(
+  const { data: stripItems = [], isSuccess: calendarLoaded } = useCalendar(
     monthWeeks?.[0]?.[0] ?? stripDays[0] ?? weekStart,
     monthWeeks?.at(-1)?.[6] ?? stripDays[6] ?? weekStart,
     narrow,
   );
   const { data: profile } = useProfile();
+
+  // The bar, the week strip and the progress block come in together, and only once everything
+  // they show has landed (the week's dots, the day's counts, the capacity). Played earlier they
+  // would arrive half-empty and fill in unannounced. A request that never lands gives way after
+  // eight seconds.
+  const [dayReady, setDayReady] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setGaveUp(true), 8000);
+    return () => clearTimeout(timer);
+  }, []);
+  // The day panel is the only one that reports ready, so only the day tab waits on it.
+  const dayTab = tab === 'day';
+  const entered = gaveUp || (!!profile && (!dayTab || (dayReady && (!narrow || calendarLoaded))));
+  useEffect(() => {
+    onEntered?.(entered);
+  }, [entered, onEntered]);
   const load = dayLoad(stripItems, dayDate, profile?.settings.dailyCapacityMinutes ?? 600, {
     tasks: display.showTasks,
     quests: display.showQuests,
@@ -159,7 +178,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
   return (
     <div className={outerWrap}>
       {/* Sub-tab bar + display toggles */}
-      <div className={controlBar}>
+      <div className={cn(controlBar, entered ? 'enter-up enter-i-2' : 'opacity-0')}>
         {/* Narrow screens have no Day/Week switch, so the panel's title takes its place here. */}
         <span className={narrowTitle}>{tDash('schedule.title')}</span>
         {/* Pulled over the bar's padding so the underline sits on its bottom border. */}
@@ -286,6 +305,7 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
       <div className={contentArea}>
         {tab === 'day' && narrow && (
           <WeekDayStrip
+            entered={entered}
             weekStart={weekStart}
             selected={dayDate}
             today={todayISO()}
@@ -304,6 +324,8 @@ export function ScheduleView({ onNavigateTab, subTabRequest }: ScheduleViewProps
         )}
         {tab === 'day' && (
           <ScheduleDayViewPanel
+            entered={entered}
+            onReady={setDayReady}
             date={dayDate}
             onDateChange={changeDay}
             load={narrow ? load : undefined}

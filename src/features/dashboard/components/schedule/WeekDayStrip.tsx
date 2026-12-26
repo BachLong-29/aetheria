@@ -29,6 +29,8 @@ interface Props {
   onToday: () => void;
   /** The list below is being read downward: the chips fold away and the row names the day. */
   folded?: boolean;
+  /** The week's data has landed: the strip plays its entrance now, and stays hidden until then. */
+  entered?: boolean;
   /** Folded arrows step one day, since the row names a day rather than a week. */
   onShiftDay: (delta: -1 | 1) => void;
   /** `month` swaps the seven chips for the whole month's grid, and the arrows step months. */
@@ -54,6 +56,7 @@ export function WeekDayStrip({
   onShiftWeek,
   onToday,
   folded = false,
+  entered = true,
   onShiftDay,
   mode,
   plannedWeeks = [],
@@ -83,7 +86,7 @@ export function WeekDayStrip({
     folded ? onShiftDay(delta) : month ? onShiftMonth(delta) : onShiftWeek(delta);
 
   return (
-    <div className="shrink-0 px-3 pt-2">
+    <div className={cn(entered ? 'enter-up enter-i-3' : 'opacity-0', 'shrink-0 px-3 pt-2')}>
       <div className="flex items-center gap-2">
         <button
           type="button"

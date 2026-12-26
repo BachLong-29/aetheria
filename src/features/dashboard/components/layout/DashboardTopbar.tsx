@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { CoinIcon } from '@/components/common/CoinIcon';
 import { Icon } from '@/components/common/Icon';
@@ -59,6 +59,16 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
     () => true,
     () => false,
   );
+  // The entrance waits for the header's real content (name, avatar, counters): playing it over
+  // placeholders would show the empty shell first and fill it in unannounced. A request that
+  // never lands gives way after two seconds, so the header cannot stay hidden.
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setGaveUp(true), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+  const ready = mounted && (!!profile || gaveUp);
+  const enter = (cls: string) => (ready ? cls : 'opacity-0');
   const shortDate = now.toLocaleDateString(locale, {
     weekday: 'short',
     month: 'short',
@@ -76,11 +86,11 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
   return (
     <>
       {/* ── Phone layout: the app's header — who, when, search, bell ──── */}
-      <div className={mobileHeader} data-app-header>
+      <div className={cn(mobileHeader, 'enter-stage', enter('enter-zoom'))} data-app-header>
         <div className="flex items-center gap-3">
           <button
             type="button"
-            className={avatarRing}
+            className={cn(avatarRing, enter('enter-pop'))}
             onClick={openProfileSheet}
             aria-label={displayName}
           >
@@ -93,7 +103,7 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
             </span>
           </button>
 
-          <div className="min-w-0 flex-1">
+          <div className={cn(enter('enter-tilt enter-i-1'), 'min-w-0 flex-1')}>
             <div className={headerDate}>{mounted ? shortDate : '\u00a0'}</div>
             <div className={headerGreeting}>
               {mounted
@@ -109,20 +119,29 @@ const DashboardTopbar = (props: DashboardTopbarProps) => {
             </div>
           </div>
 
-          <button type="button" className={roundBtn} onClick={openSearch} aria-label="Search">
+          <button
+            type="button"
+            className={cn(roundBtn, enter('enter-pop enter-i-2'))}
+            onClick={openSearch}
+            aria-label="Search"
+          >
             <span className="text-[20px] leading-none text-[var(--gold)]">⌕</span>
           </button>
-          <NotificationBell className={roundBtn} />
+          <NotificationBell className={cn(roundBtn, enter('enter-pop enter-i-3'))} />
         </div>
 
         {onHome && (
           <div className="flex flex-wrap gap-2">
-            <span className={cn(statPill, 'text-[var(--gold)]')}>
+            <span className={cn(statPill, enter('enter-tilt enter-i-2'), 'text-[var(--gold)]')}>
               {tDash('streakDays', { count: char.streak })}
             </span>
-            <span className={cn(statPill, 'text-[var(--gold)]')}>◉ {char.coins}</span>
-            <span className={cn(statPill, 'text-[var(--violet)]')}>◆ {char.gems}</span>
-            <span className={cn(statPill, 'text-[var(--cyan)]')}>
+            <span className={cn(statPill, enter('enter-tilt enter-i-3'), 'text-[var(--gold)]')}>
+              ◉ {char.coins}
+            </span>
+            <span className={cn(statPill, enter('enter-tilt enter-i-4'), 'text-[var(--violet)]')}>
+              ◆ {char.gems}
+            </span>
+            <span className={cn(statPill, enter('enter-tilt enter-i-5'), 'text-[var(--cyan)]')}>
               🛡 {profile?.streakShields ?? 0}
             </span>
           </div>
