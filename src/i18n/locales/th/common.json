@@ -314,7 +314,11 @@
     "streakDays": "🔥 {count} วันติดต่อกัน",
     "achievements": "ความสำเร็จ",
     "questLog": "บันทึกภารกิจ",
+    "livingClose": "ออกจากโหมดใช้ชีวิต",
+    "livingError": "โหลดข้อมูลของคุณไม่สำเร็จ",
+    "livingRetry": "ลองอีกครั้ง",
     "quickAddMenu": {
+      "living": "โหมดใช้ชีวิต",
       "assistant": "ผู้ช่วย",
       "ariaLabel": "เพิ่มด่วน",
       "quest": "เควสต์ใหม่",

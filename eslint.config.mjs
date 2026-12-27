@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     'node_modules/**',
     'temp/**', // scratch prototype files, not part of the app build
+    'public/living-world/**', // a self-contained page with its own vendored libraries
   ]),
   {
     rules: {

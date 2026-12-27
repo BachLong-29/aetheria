@@ -1,0 +1,53 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Where the data comes from. The rest of the world only talks to this file.
+//
+// Inside the app (in its frame) the app sends the person's own data, already in the shape of
+// sampleState(), over postMessage:
+//   world → app   living-world:hello          the world is ready to receive
+//   world → app   living-world:day  { day }   another day is being looked at, load the weeks around it
+//   world → app   living-world:open { id }    an item was opened (null: closed), send what is known of it
+//   app → world   living-world:details { id, details }  its rows, note, sessions and photos; null when they
+//                                             could not be loaded (see features/living/utils/item-details.ts)
+//   app → world   living-world:data { data }  the whole state, sent again whenever something changes
+// The world is read-only there (see state/store.js).
+//
+// Opened on its own it keeps the sample data in this browser.
+// ─────────────────────────────────────────────────────────────────────────────
+import { sampleState } from './sample-data.js';
+import { dayKey } from '../state/clock.js';
+
+const KEY = 'aetheria.living-world.v1', PREFS = 'aetheria.living-world.prefs';
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: keep going in memory */ } };
+const framed = window.parent !== window;
+const tellApp = (msg) => window.parent.postMessage(msg, window.location.origin);
+
+export const adapter = {
+  live: framed,
+
+  async load() {
+    if (framed) return new Promise((resolve) => {
+      let first = true;
+      addEventListener('message', (e) => { if (e.source !== window.parent || e.origin !== window.location.origin) return; if (e.data?.type === 'living-world:details') this.onDetails?.(e.data.id, e.data.details); if (e.data?.type !== 'living-world:data') return; if (first) { first = false; resolve(e.data.data); } else this.onData?.(e.data.data); });
+      tellApp({ type: 'living-world:hello' });
+    });
+    const today = dayKey(), saved = read(KEY);
+    if (saved?.version === 1 && saved.days) { // an old visit: keep everything and open a fresh sample day if today is empty
+      if (!saved.days[today] && saved.sample) { const next = sampleState(today); saved.days[today] = next.days[today].map((q) => ({ ...q, id: `${today}-${q.id}` })); }
+      return saved;
+    }
+    return sampleState(today);
+  },
+
+  /** Set by main.js: takes every later version of the data. */
+  onData: null,
+  /** Set by main.js: takes the details of an item. */
+  onDetails: null,
+  opened(id) { if (framed) tellApp({ type: 'living-world:open', id }); },
+  lookingAt(day) { if (framed) tellApp({ type: 'living-world:day', day }); },
+
+  async push(type, payload, whole) { if (framed) return; clearTimeout(this.t); this.t = setTimeout(() => write(KEY, whole()), 250); },
+
+  reset() { try { localStorage.removeItem(KEY); } catch { /* nothing stored */ } return sampleState(dayKey()); },
+  prefs: { load: () => read(PREFS) || {}, save: (p) => write(PREFS, p) },
+};

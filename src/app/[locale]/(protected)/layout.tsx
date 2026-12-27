@@ -12,6 +12,7 @@ import { DayCompleteModal } from '@/features/day-complete/components/DayComplete
 import { AppFrame } from '@/features/dashboard/components/layout/AppFrame';
 import { EditTransactionHost } from '@/features/finance/components/EditTransactionHost';
 import { QuickAddTransaction } from '@/features/finance/components/QuickAddTransaction';
+import { LivingMode } from '@/features/living/components/LivingMode';
 import { QuickCreateFab } from '@/components/common/QuickCreateFab';
 import { QuickAddHabit, QuickAddQuest } from '@/features/dashboard/components/QuickCreateModals';
 import { AssistantSheet } from '@/features/assistant/components/AssistantSheet';
@@ -61,6 +62,7 @@ export default async function ProtectedLayout({
       <QuickNotes />
       <AssistantSheet />
       <QuickCreateFab />
+      <LivingMode />
       <FocusSession />
       <DayCompleteModal />
       <ToastContainer />

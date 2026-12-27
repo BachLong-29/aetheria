@@ -100,7 +100,14 @@ describe('menuCells', () => {
     ]);
   });
 
-  it.each([0, 1, 2, 3, 4, 7, 9])(
+  it('puts seven entries around the middle, which is left to the button', () => {
+    const cells = menuCells(7);
+    expect(cells).toHaveLength(7);
+    expect(cells).not.toContainEqual({ row: 2, col: 2 });
+    expect(new Set(cells.map((c) => `${c.row}:${c.col}`)).size).toBe(7);
+  });
+
+  it.each([0, 1, 2, 3, 4, 8, 9])(
     'gives %i entries one distinct cell each inside the 3x3 grid',
     (n) => {
       const cells = menuCells(n);

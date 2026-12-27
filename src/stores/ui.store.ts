@@ -29,6 +29,8 @@ interface UIState {
   searchOpen: boolean;
   quickAddTaskOpen: boolean;
   quickAddTransactionOpen: boolean;
+  /** The Living World: the 3D view of the day, full screen over the app. */
+  livingModeOpen: boolean;
   quickAddQuestOpen: boolean;
   quickAddHabitOpen: boolean;
   shareAgendaOpen: boolean;
@@ -59,6 +61,8 @@ interface UIState {
   closeQuickAddTask: () => void;
   toggleQuickAddTask: () => void;
   openQuickAddTransaction: () => void;
+  openLivingMode: () => void;
+  closeLivingMode: () => void;
   closeQuickAddTransaction: () => void;
   openQuickAddQuest: () => void;
   closeQuickAddQuest: () => void;
@@ -86,6 +90,7 @@ export const useUIStore = create<UIState>()(
       searchOpen: false,
       quickAddTaskOpen: false,
       quickAddTransactionOpen: false,
+      livingModeOpen: false,
       quickAddQuestOpen: false,
       quickAddHabitOpen: false,
       shareAgendaOpen: false,
@@ -105,6 +110,8 @@ export const useUIStore = create<UIState>()(
       closeQuickAddTask: () => set({ quickAddTaskOpen: false }),
       toggleQuickAddTask: () => set((state) => ({ quickAddTaskOpen: !state.quickAddTaskOpen })),
       openQuickAddTransaction: () => set({ quickAddTransactionOpen: true }),
+      openLivingMode: () => set({ livingModeOpen: true }),
+      closeLivingMode: () => set({ livingModeOpen: false }),
       closeQuickAddTransaction: () => set({ quickAddTransactionOpen: false }),
       openQuickAddQuest: () => set({ quickAddQuestOpen: true }),
       closeQuickAddQuest: () => set({ quickAddQuestOpen: false }),

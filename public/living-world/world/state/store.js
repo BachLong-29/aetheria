@@ -1,0 +1,90 @@
+// Application state. One small observable store: UI and world both listen, neither owns the data.
+import { adapter } from '../data/adapter.js';
+import { dayKey, addDays, landOf, toHours, nowHours } from './clock.js';
+import { rewardOf, rankFor, gain, daySummary, quests } from './rules.js';
+
+let state = { ready: false, place: 'day', day: dayKey(), today: dayKey(), live: true, land: landOf(Math.max(6, nowHours())).id, openQuest: null, openProject: null, openRelic: null, details: {}, hoverQuest: null, dialog: null, toasts: [], focus: null, moment: null, minute: 0, sheet: 'peek', engine: 'loading', loadNote: '', loadPct: 0, prefs: { motion: 'full', detail: 'auto' } };
+const subs = new Set();
+export const get = () => state;
+export const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); };
+export function set(patch) { const prev = state; state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) }; for (const fn of [...subs]) fn(state, prev); }
+
+/** One-off happenings (rewards, unlocks) that the world animates. They are not state. */
+const ears = new Set();
+export const onMoment = (fn) => { ears.add(fn); return () => ears.delete(fn); };
+const tell = (m) => { for (const fn of ears) fn(m); };
+
+const whole = () => { const { profile, days, projects, relics, market, wisdom, sample, seededOn } = state; return { version: 1, profile, days, projects, relics, market, wisdom, sample, seededOn }; };
+const push = (type, payload) => adapter.push(type, payload, whole);
+let tid = 0;
+export const toast = (t) => { const id = ++tid; set({ toasts: [{ id, ...t }] }); /* one at a time, so there is only ever one Undo */ setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), t.undo ? 5600 : 3200); };
+
+const editDay = (key, fn) => set((s) => ({ days: { ...s.days, [key]: fn(s.days[key] || []) } }));
+export const findQuest = (id) => { for (const k in state.days) { const q = state.days[k].find((x) => x.id === id); if (q) return q; } return null; };
+export const today = () => state.days?.[state.day] || [];
+
+export const actions = {
+  async boot() { const data = await adapter.load(), prefs = { ...state.prefs, ...adapter.prefs.load() }; set({ ...data, prefs, ready: true }); },
+  /** Runs all the time the page is open. Carries you over midnight if you were looking at today. */
+  tick() { const t = dayKey(), was = state.today; if (t !== was) { set({ today: t }); if (state.day === was) actions.selectDay(t); } const minute = Math.floor(Date.now() / 6e4); if (minute !== state.minute) set({ minute }); },
+
+  // ── Moving around ─────────────────────────────────────────────────────────
+  go(place, extra = {}) { set({ place, openQuest: place === 'day' ? state.openQuest : null, openProject: null, ...extra }); },
+  setLand: (land) => { if (land !== state.land) set({ land }); },
+  setLive: (live) => { if (live !== state.live) set({ live }); },
+  selectDay(day) { if (day !== state.day) set({ day, openQuest: null, place: 'day' }); },
+  stepDay: (n) => actions.selectDay(addDays(state.day, n)),
+  openQuest(id) { set({ openQuest: id, place: 'day' }); },
+  openProject(id) { set({ place: id ? 'island' : 'projects', openProject: id }); },
+  openRelic(id) { set({ place: 'relics', openRelic: id }); },
+  hoverQuest: (id) => { if (id !== state.hoverQuest) set({ hoverQuest: id }); },
+  dialog: (dialog) => set({ dialog }),
+
+  // ── Quests ────────────────────────────────────────────────────────────────
+  toggleQuest(id) {
+    const q = findQuest(id); if (!q || q.kind === 'event') return; const r = rewardOf(q), done = !q.done; const before = daySummary(state.days[q.date]);
+    editDay(q.date, (d) => d.map((x) => (x.id === id ? { ...x, done } : x))); const { profile, levelled } = gain(state.profile, r, done ? 1 : -1); set({ profile });
+    push('quest.update', { id, done }); push('profile.update', profile);
+    if (!done) { toast({ text: 'Quest reopened' }); tell({ type: 'reopen', id }); return; }
+    tell({ type: 'clear', id, reward: r, levelled }); toast({ text: 'Quest cleared', exp: r.exp, coins: r.coins, undo: () => actions.toggleQuest(id) });
+    if (levelled) tell({ type: 'level', level: profile.level });
+    if (!before.perfect && daySummary(state.days[q.date]).perfect && q.date === dayKey()) actions.unlockRelic('perfect');
+  },
+  addQuest({ title, time, mins, icon, date }) {
+    const q = { id: `q${Date.now().toString(36)}`, kind: 'quest', title: title.trim(), time, mins, icon, rank: rankFor(mins), done: false, date };
+    if (date !== state.day) set({ day: date }); editDay(date, (d) => [...d, q]); push('quest.create', q); toast({ text: 'Quest added' }); set({ place: 'day', openQuest: q.id, dialog: null }); return q;
+  },
+  moveQuest(id, patch) { // new time or another day
+    const q = findQuest(id); if (!q) return; const next = { ...q, ...patch }, back = { time: q.time, date: q.date };
+    if (next.date !== q.date) { editDay(q.date, (d) => d.filter((x) => x.id !== id)); editDay(next.date, (d) => [...d, next]); set({ openQuest: null }); toast({ text: `Moved to ${next.date === addDays(dayKey(), 1) ? 'tomorrow' : 'another day'}`, undo: () => actions.moveQuest(id, back) }); } else { editDay(q.date, (d) => d.map((x) => (x.id === id ? next : x))); toast({ text: `Moved to ${next.time}`, undo: () => actions.moveQuest(id, back) }); }
+    push('quest.update', { id, ...patch });
+  },
+  deleteQuest(id) { const q = findQuest(id); if (!q) return; editDay(q.date, (d) => d.filter((x) => x.id !== id)); set({ openQuest: null }); push('quest.delete', { id }); toast({ text: 'Quest deleted', undo: () => { editDay(q.date, (d) => [...d, q]); push('quest.create', q); } }); },
+
+  // ── Projects and relics ───────────────────────────────────────────────────
+  projectTask(id, kind) {
+    const p = state.projects.find((x) => x.id === id); if (!p || (kind === 'finish' && p.done >= p.total)) return; const next = kind === 'finish' ? { ...p, done: p.done + 1 } : { ...p, total: p.total + 1 }, undo = p;
+    set((s) => ({ projects: s.projects.map((x) => (x.id === id ? next : x)) })); push('project.update', { id, done: next.done, total: next.total }); const built = next.total > 0 && next.done === next.total && kind === 'finish';
+    tell({ type: 'project', id, built, kind }); toast({ text: built ? `${p.name} is complete` : kind === 'finish' ? 'Task finished' : 'Task added', undo: () => { set((s) => ({ projects: s.projects.map((x) => (x.id === id ? undo : x)) })); push('project.update', undo); } });
+  },
+  unlockRelic(id) { const r = state.relics.find((x) => x.id === id); if (!r || r.earned) return; set((s) => ({ relics: s.relics.map((x) => (x.id === id ? { ...x, earned: true } : x)) })); push('relic.unlock', { id }); tell({ type: 'relic', id }); if (state.engine !== 'on') toast({ text: `Relic unlocked: ${r.name}` }); },
+
+  // ── Focus ─────────────────────────────────────────────────────────────────
+  startFocus(id) { const q = findQuest(id); if (!q) return; const total = Math.min(q.mins || 25, 90) * 60; set({ focus: { id, total, left: total, running: true, since: Date.now() }, dialog: null }); },
+  toggleFocus: () => set((s) => (s.focus ? { focus: s.focus.running ? { ...s.focus, left: actions.focusLeft(), running: false } : { ...s.focus, running: true, since: Date.now(), total: s.focus.total } } : {})),
+  focusLeft: () => { const f = state.focus; if (!f) return 0; return Math.max(0, f.running ? f.left - (Date.now() - f.since) / 1000 : f.left); },
+  endFocus(cleared) { const f = state.focus; set({ focus: null }); if (cleared && f && !findQuest(f.id)?.done) actions.toggleQuest(f.id); },
+
+  // ── Profile and settings ──────────────────────────────────────────────────
+  setPortrait(url) { set((s) => ({ profile: { ...s.profile, portrait: url } })); push('profile.update', { portrait: url }); },
+  setPrefs(patch) { set((s) => ({ prefs: { ...s.prefs, ...patch } })); adapter.prefs.save(state.prefs); },
+  reset() { set({ ...adapter.reset(), day: dayKey(), openQuest: null, dialog: null }); toast({ text: 'Sample data restored' }); },
+};
+// The person's real data is read-only here: anything that would change it is done on the dashboard.
+if (adapter.live) {
+  for (const k of ['toggleQuest', 'addQuest', 'moveQuest', 'deleteQuest', 'projectTask', 'setPortrait']) actions[k] = () => toast({ text: 'View only here. Change it on the dashboard.' });
+  actions.unlockRelic = () => {};
+  const { dialog } = actions; actions.dialog = (d) => (d === 'add' || d?.type === 'add' ? toast({ text: 'View only here. Add it on the dashboard.' }) : dialog(d));
+}
+export const clearedThisWeek = (days, keys) => keys.reduce((n, k) => n + quests(days[k]).filter((q) => q.done).length, 0);
+export { toHours };

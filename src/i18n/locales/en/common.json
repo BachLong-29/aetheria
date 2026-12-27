@@ -314,7 +314,11 @@
     "streakDays": "🔥 {count} Day Streak",
     "achievements": "Achievements",
     "questLog": "Quest Log",
+    "livingClose": "Leave Living mode",
+    "livingError": "Your day could not be loaded.",
+    "livingRetry": "Try again",
     "quickAddMenu": {
+      "living": "Living mode",
       "assistant": "Assistant",
       "ariaLabel": "Quick add",
       "quest": "New quest",

@@ -314,7 +314,11 @@
     "streakDays": "🔥 {count} ngày liên tiếp",
     "achievements": "Thành tích",
     "questLog": "Nhật ký nhiệm vụ",
+    "livingClose": "Thoát chế độ sống",
+    "livingError": "Không tải được dữ liệu của bạn.",
+    "livingRetry": "Thử lại",
     "quickAddMenu": {
+      "living": "Chế độ sống",
       "assistant": "Trợ lý",
       "ariaLabel": "Thêm nhanh",
       "quest": "Quest mới",

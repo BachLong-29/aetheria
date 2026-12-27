@@ -84,6 +84,16 @@ const SIX: MenuCell[] = [
   { row: 3, col: 3 },
 ];
 
+const SEVEN: MenuCell[] = [
+  { row: 1, col: 1 },
+  { row: 1, col: 2 },
+  { row: 2, col: 1 },
+  { row: 2, col: 3 },
+  { row: 3, col: 1 },
+  { row: 3, col: 2 },
+  { row: 3, col: 3 },
+];
+
 const FIVE: MenuCell[] = [
   { row: 1, col: 2 },
   { row: 2, col: 1 },
@@ -93,11 +103,12 @@ const FIVE: MenuCell[] = [
 ];
 
 /**
- * Where each of `count` menu entries sits in the panel. Six and five follow the iOS AssistiveTouch
- * layout (top middle, the sides, then the bottom); any other count just fills the grid row by row,
- * up to nine.
+ * Where each of `count` menu entries sits in the panel. Six, five and seven follow the iOS
+ * AssistiveTouch layout (the middle is left for the button; the rest sit around it); any other count
+ * just fills the grid row by row, up to nine.
  */
 export function menuCells(count: number): MenuCell[] {
+  if (count === 7) return SEVEN;
   if (count === 6) return SIX;
   if (count === 5) return FIVE;
   return Array.from({ length: Math.min(Math.max(count, 0), 9) }, (_, i) => ({

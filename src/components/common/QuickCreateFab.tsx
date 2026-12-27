@@ -143,6 +143,7 @@ export function QuickCreateFab() {
   const openQuickAddQuest = useUIStore((s) => s.openQuickAddQuest);
   const openQuickAddHabit = useUIStore((s) => s.openQuickAddHabit);
   const openQuickAddTransaction = useUIStore((s) => s.openQuickAddTransaction);
+  const openLivingMode = useUIStore((s) => s.openLivingMode);
 
   // Profile keeps a fixed save bar along the bottom edge (ProfilePage.tsx),
   // and the button would land on top of its right-hand button. That bar is
@@ -151,6 +152,13 @@ export function QuickCreateFab() {
   if (pathname.startsWith('/profile')) return null;
 
   const actions = [
+    {
+      key: 'living',
+      icon: '🏡',
+      label: t('quickAddMenu.living'),
+      run: openLivingMode,
+      shortcut: undefined,
+    },
     // On /assistant the page already is the chat, so the entry is left out there.
     ...(pathname.startsWith('/assistant')
       ? []

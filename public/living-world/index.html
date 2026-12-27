@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aetheria — Living World</title>
+<meta name="theme-color" content="#e7e3f8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Playfair+Display+SC:wght@700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="world/world.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./world/vendor/three.module.min.js",
+  "gsap": "./world/vendor/gsap.min.js",
+  "htm": "./world/vendor/htm.module.js",
+  "react": "./world/vendor/react.js",
+  "react-dom/client": "./world/vendor/react-dom-client.js"
+} }
+</script>
+</head>
+<body data-world="loading">
+<section id="stage" aria-label="The isle"><canvas id="world" role="img" aria-label="A floating isle shaped like a sundial. The ring of land around its lagoon is your day, from 6 in the morning to midnight, and every quest stands at its own hour. The list on this page holds the same information."></canvas></section>
+<div id="labels"></div>
+<div id="space"></div>
+<div id="app"><div class="loader" role="status"><div><p class="loader-hi">Aetheria</p><small>Opening your day</small></div></div></div>
+<div id="fx" aria-hidden="true"></div>
+<noscript>This page needs JavaScript to show your day.</noscript>
+<script src="world/vendor/react.production.min.js"></script>
+<script src="world/vendor/react-dom.production.min.js"></script>
+<script type="module" src="world/main.js" onerror="document.querySelector('.loader small').textContent='The page could not load completely. Check your connection and reload.'"></script>
+</body>
+</html>
