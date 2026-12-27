@@ -15,7 +15,7 @@ export async function uploadAvatarToCloudinary(buffer: Buffer, userId: string): 
           public_id: userId,
           overwrite: true,
           resource_type: 'image',
-          transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face' }],
+          transformation: [{ width: 800, height: 800, crop: 'fill', gravity: 'face' }],
         },
         (error, result) => {
           if (error || !result) return reject(error ?? new Error('Upload failed'));
