@@ -21,6 +21,8 @@ export function useUpdateTask() {
       queryClient.invalidateQueries({ queryKey: ['task', id] });
       queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all });
+      // A project's progress counts its finished tasks.
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
       // The server pays xp and coins when this lands, so the hero panel is stale until it reloads.
       queryClient.invalidateQueries({ queryKey: queryKeys.profile.all });
     },
