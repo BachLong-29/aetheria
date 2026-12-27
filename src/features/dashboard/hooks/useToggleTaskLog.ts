@@ -6,7 +6,7 @@ import { queryKeys } from '@/constants/query-keys';
 import { apiClient } from '@/libs/axios';
 import type { ApiResponse, TaskLog, ToggleTaskLogPayload } from '@/types';
 
-/** Toggles a TaskLog entry: creates if absent, deletes if present (same as HabitLog toggle). */
+/** Toggles a TaskLog entry: creates if absent, deletes if present, or sets it to `done` if given. */
 export function useToggleTaskLog() {
   const queryClient = useQueryClient();
 

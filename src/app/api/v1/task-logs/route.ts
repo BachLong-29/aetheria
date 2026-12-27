@@ -55,11 +55,14 @@ export const GET = asyncHandler(async (req: NextRequest) => {
 });
 
 // ─── POST /api/v1/task-logs — toggle ─────────────────────────────────────────
-// Creates a log if none exists for the day; deletes it if one already exists.
+// Creates a log if none exists for the day; deletes it if one already exists. With `done` the day
+// ends up in that state whatever it was, its sessions included (they can disagree with the log
+// after a session is moved to another day).
 
 const toggleSchema = z.object({
   taskId: z.string().min(1),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD'),
+  done: z.boolean().optional(),
   note: z.string().max(200).optional(),
 });
 
@@ -82,11 +85,17 @@ export const POST = asyncHandler(async (req: NextRequest) => {
     date: { $gte: start, $lt: end },
   });
 
-  // Toggle: remove if exists, create if not
-  if (existing) {
-    await existing.deleteOne();
+  const done = data.done ?? !existing;
+
+  if (!done) {
+    await existing?.deleteOne();
     await setTaskBlocksDone(user.sub, data.taskId, false, data.date);
     return successResponse(null, 'Task log removed');
+  }
+
+  if (existing) {
+    await setTaskBlocksDone(user.sub, data.taskId, true, data.date);
+    return successResponse(serialize(existing), 'Task log kept');
   }
 
   const log = await TaskLogModel.create({
