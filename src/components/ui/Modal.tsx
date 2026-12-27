@@ -12,6 +12,9 @@ import { cn } from '@/libs/utils';
  */
 const openModals: string[] = [];
 
+/** For a full-screen layer under the modals: an Escape meant for them must not close it as well. */
+export const isModalOpen = () => openModals.length > 0;
+
 export interface ModalProps {
   open: boolean;
   onClose: () => void;
@@ -110,6 +113,8 @@ export function Modal({
   useEffect(() => {
     if (!open) return;
     openModals.push(id);
+    // Keys pressed in a frame never reach this page, so Escape could not close the modal.
+    if (document.activeElement instanceof HTMLIFrameElement) document.activeElement.blur();
     const handleKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape' && openModals[openModals.length - 1] === id) onCloseRef.current();
     };

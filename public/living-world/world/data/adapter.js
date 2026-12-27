@@ -6,10 +6,13 @@
 //   world → app   living-world:hello          the world is ready to receive
 //   world → app   living-world:day  { day }   another day is being looked at, load the weeks around it
 //   world → app   living-world:open { id }    an item was opened (null: closed), send what is known of it
+//   world → app   living-world:tick { id, done }  an item was ticked or reopened, save it
+//   app → world   living-world:ticked { id, done, ok, reward, reason }  how that went. The tick itself shows
+//                                             through living-world:data, at once and before it is saved
 //   app → world   living-world:details { id, details }  its rows, note, sessions and photos; null when they
 //                                             could not be loaded (see features/living/utils/item-details.ts)
 //   app → world   living-world:data { data }  the whole state, sent again whenever something changes
-// The world is read-only there (see state/store.js).
+// Nothing else can be changed there (see state/store.js).
 //
 // Opened on its own it keeps the sample data in this browser.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -28,7 +31,7 @@ export const adapter = {
   async load() {
     if (framed) return new Promise((resolve) => {
       let first = true;
-      addEventListener('message', (e) => { if (e.source !== window.parent || e.origin !== window.location.origin) return; if (e.data?.type === 'living-world:details') this.onDetails?.(e.data.id, e.data.details); if (e.data?.type !== 'living-world:data') return; if (first) { first = false; resolve(e.data.data); } else this.onData?.(e.data.data); });
+      addEventListener('message', (e) => { if (e.source !== window.parent || e.origin !== window.location.origin) return; if (e.data?.type === 'living-world:details') this.onDetails?.(e.data.id, e.data.details); if (e.data?.type === 'living-world:ticked') this.onTicked?.(e.data); if (e.data?.type !== 'living-world:data') return; if (first) { first = false; resolve(e.data.data); } else this.onData?.(e.data.data); });
       tellApp({ type: 'living-world:hello' });
     });
     const today = dayKey(), saved = read(KEY);
@@ -43,6 +46,9 @@ export const adapter = {
   onData: null,
   /** Set by main.js: takes the details of an item. */
   onDetails: null,
+  /** Set by main.js: takes how saving a tick went. */
+  onTicked: null,
+  tick(id, done) { tellApp({ type: 'living-world:tick', id, done }); },
   opened(id) { if (framed) tellApp({ type: 'living-world:open', id }); },
   lookingAt(day) { if (framed) tellApp({ type: 'living-world:day', day }); },
 

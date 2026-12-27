@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { isModalOpen } from '@/components/ui/Modal';
 import { toLocalDate } from '@/features/tasks/utils/date.utils';
 import { useUIStore } from '@/stores/ui.store';
 import type { CalendarItem } from '@/types';
 
 import { useItemDetails } from '../hooks/useItemDetails';
+import { useItemTicks } from '../hooks/useItemTicks';
 import { useWorldState } from '../hooks/useWorldState';
 import { worldId } from '../utils/world-state';
 
@@ -16,8 +18,9 @@ import { worldId } from '../utils/world-state';
  *
  * The world is a self-contained page (`public/living-world/`: Three.js, GSAP and its own UI, with
  * no build step), so it runs in a frame of its own and cannot disturb the app's styles or state.
- * It shows the person's own data, read-only: this side loads it with the app's hooks and hands it
- * over by `postMessage` (the messages are listed in `world/data/adapter.js`).
+ * It shows the person's own data: this side loads it with the app's hooks and hands it over by
+ * `postMessage` (the messages are listed in `world/data/adapter.js`). The one thing the world can
+ * change is whether an item is done, and that is saved here too.
  * The frame is only mounted while open, so nothing of it loads (or draws) until it is asked for.
  */
 export function LivingMode() {
@@ -33,7 +36,8 @@ function LivingWorldFrame() {
   /** Counts the times the world booted and asked for its data: again after a reload of the frame. */
   const [boots, setBoots] = useState(0);
   const [day, setDay] = useState(() => toLocalDate(new Date()));
-  const { state, items, failed, retry } = useWorldState(day);
+  const { ticks, tick } = useItemTicks();
+  const { state, items, failed, retry } = useWorldState(day, ticks);
   /** The item opened in the world, by its id there. */
   const [openId, setOpenId] = useState<string | null>(null);
   const openItem = openId ? items.find((item) => worldId(item) === openId) : undefined;
@@ -48,7 +52,7 @@ function LivingWorldFrame() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape' && !isModalOpen()) close();
     };
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
@@ -61,16 +65,28 @@ function LivingWorldFrame() {
       }
       if (e.data?.type === 'living-world:day') setDay(e.data.day);
       if (e.data?.type === 'living-world:open') setOpenId(e.data.id);
+      if (e.data?.type === 'living-world:tick') {
+        const { id, done } = e.data as { id: string; done: boolean };
+        const item = items.find((i) => worldId(i) === id);
+        if (!item) {
+          send({ type: 'living-world:ticked', id, done, ok: false, reason: 'failed' });
+          return;
+        }
+        void tick(item, done).then((result) => {
+          if (result) send({ type: 'living-world:ticked', id, done, ...result });
+        });
+      }
       if (e.data?.type === 'living-world:ready') setReady(true);
       if (e.data?.type === 'living-world:exit') close();
     };
-    window.addEventListener('keydown', onKey);
+    // Captured: a modal on top has closed itself by the time the key would bubble up to here.
+    window.addEventListener('keydown', onKey, true);
     window.addEventListener('message', onMessage);
     return () => {
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('message', onMessage);
     };
-  }, [close]);
+  }, [close, items, send, tick]);
 
   return (
     <div

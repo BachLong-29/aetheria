@@ -80,9 +80,18 @@ export const actions = {
   setPrefs(patch) { set((s) => ({ prefs: { ...s.prefs, ...patch } })); adapter.prefs.save(state.prefs); },
   reset() { set({ ...adapter.reset(), day: dayKey(), openQuest: null, dialog: null }); toast({ text: 'Sample data restored' }); },
 };
-// The person's real data is read-only here: anything that would change it is done on the dashboard.
+// The person's real data: ticking is saved by the app, anything else that would change it is done on the dashboard.
 if (adapter.live) {
-  for (const k of ['toggleQuest', 'addQuest', 'moveQuest', 'deleteQuest', 'projectTask', 'setPortrait']) actions[k] = () => toast({ text: 'View only here. Change it on the dashboard.' });
+  actions.toggleQuest = (id) => { const q = findQuest(id); if (q && q.kind !== 'event') adapter.tick(id, !q.done); };
+  /** The app's answer. Only what was really paid is shown: a second tick on the same day pays nothing. */
+  actions.ticked = ({ id, done, ok, reward, reason }) => {
+    if (!ok) { toast({ text: reason === 'finished' ? 'The whole task is finished. Reopen it on the dashboard.' : 'That was not saved. Check your connection and try again.' }); return; }
+    if (!done) { toast({ text: 'Quest reopened' }); tell({ type: 'reopen', id }); return; }
+    const paid = reward && (reward.xp > 0 || reward.coins > 0) ? { exp: reward.xp, coins: reward.coins } : null;
+    tell({ type: 'clear', id, reward: paid }); toast({ text: 'Quest cleared', exp: paid?.exp || null, coins: paid?.coins || null, undo: () => { if (findQuest(id)?.done) actions.toggleQuest(id); } });
+    if (reward?.leveledUp) tell({ type: 'level', level: reward.level });
+  };
+  for (const k of ['addQuest', 'moveQuest', 'deleteQuest', 'projectTask', 'setPortrait']) actions[k] = () => toast({ text: 'View only here. Change it on the dashboard.' });
   actions.unlockRelic = () => {};
   const { dialog } = actions; actions.dialog = (d) => (d === 'add' || d?.type === 'add' ? toast({ text: 'View only here. Add it on the dashboard.' }) : dialog(d));
 }

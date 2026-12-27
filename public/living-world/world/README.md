@@ -20,7 +20,7 @@ Data flows one way: an action changes the store, the UI and the world both react
 
 ## Data
 
-The messages between the app and this page are listed at the top of `data/adapter.js`. In the app the world is read-only.
+The messages between the app and this page are listed at the top of `data/adapter.js`. In the app the world can tick a quest done or open again; everything else is view only.
 Everything here is public: never put personal data in it.
 
 ## Performance

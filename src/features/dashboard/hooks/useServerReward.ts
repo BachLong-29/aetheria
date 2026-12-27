@@ -34,7 +34,11 @@ export function useServerReward({ onPaid, onLevelUp }: Handlers) {
       if (reward.capped) {
         addToast({ type: 'info', message: 'Daily XP limit reached — more tomorrow.' });
       }
-      if (reward.xp > 0 || reward.coins > 0 || reward.gems > 0) handlers.current.onPaid?.(reward);
+      // Living mode covers the page and says what was paid itself.
+      const covered = useUIStore.getState().livingModeOpen;
+      if (!covered && (reward.xp > 0 || reward.coins > 0 || reward.gems > 0)) {
+        handlers.current.onPaid?.(reward);
+      }
       if (reward.leveledUp) handlers.current.onLevelUp?.(reward.level, reward.promotedRank);
     });
   }, [addToast]);

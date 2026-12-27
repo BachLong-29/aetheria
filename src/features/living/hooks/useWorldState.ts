@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useGoals } from '@/features/achievements/hooks/useGoals';
 import { useAuthStore } from '@/features/auth/stores/auth.store';
@@ -12,6 +12,7 @@ import { useCalendar } from '@/features/schedule/hooks/useCalendar';
 
 import type { CalendarItem } from '@/types';
 
+import { withTicks, type Ticks } from '../utils/item-ticks';
 import { toWorldState, type WorldState } from '../utils/world-state';
 
 const NO_ITEMS: readonly CalendarItem[] = [];
@@ -24,11 +25,14 @@ function datesAround(day: string): string[] {
 }
 
 /**
- * The person's data in the shape the 3D world reads, with the three weeks around `day`.
+ * The person's data (with `ticks` over it) in the shape the 3D world reads, with the three weeks around `day`.
  * `state` is null until everything has answered. Projects, goals and the gold price are extras:
  * when one fails the world opens without it. The profile and the schedule are what it is about.
  */
-export function useWorldState(day: string): {
+export function useWorldState(
+  day: string,
+  ticks: Ticks,
+): {
   state: WorldState | null;
   /** The calendar items behind `state.days`. */
   items: readonly CalendarItem[];
@@ -44,25 +48,32 @@ export function useWorldState(day: string): {
   const gold = useGoldPrice();
 
   const waiting = projects.isPending || goals.isPending || gold.isPending;
+  // The weeks last loaded stay in use while the next ones load: the world still shows them, and what
+  // is on show can be ticked.
+  const [loaded, setLoaded] = useState<{ dates: string[]; items: CalendarItem[] } | null>(null);
+  if (calendar.data && (loaded?.items !== calendar.data || loaded.dates !== dates)) {
+    setLoaded({ dates, items: calendar.data });
+  }
+  const items = useMemo(() => withTicks(loaded?.items ?? NO_ITEMS, ticks), [loaded, ticks]);
   const state = useMemo(
     () =>
-      waiting || !profile.data || !calendar.data
+      waiting || !profile.data || !loaded
         ? null
         : toWorldState({
             profile: profile.data.profile,
             avatar,
-            items: calendar.data,
-            dates,
+            items,
+            dates: loaded.dates,
             projects: projects.data ?? [],
             goals: goals.data ?? [],
             gold: gold.data,
           }),
-    [waiting, profile.data, calendar.data, projects.data, goals.data, gold.data, avatar, dates],
+    [waiting, profile.data, loaded, items, projects.data, goals.data, gold.data, avatar],
   );
 
   return {
     state,
-    items: calendar.data ?? NO_ITEMS,
+    items,
     failed: (!profile.data && profile.isError) || (!calendar.data && calendar.isError),
     retry: () => {
       if (profile.isError) void profile.refetch();
