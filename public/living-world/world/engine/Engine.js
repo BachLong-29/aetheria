@@ -44,7 +44,7 @@ export class Engine {
       ['Lighting the landmarks', () => { this.lands = makeLands(this.tier); s.add(this.lands.group); up(this.lands.update); }],
       ['Waking the sanctuary', () => { this.hero = makeSanctuary(); s.add(this.hero.group); up((dt, t) => this.hero.update(dt, t, this.director.now.a || 0)); }],
       ['Hanging the relics', () => { this.crown = makeReliquary(relics); s.add(this.crown.group); up((dt, t) => { this.spin += (this.spinWant - this.spin) * (1 - Math.exp(-dt * 5)); this.crown.update(dt, t, this.spin); }); }],
-      ['Placing your quests', () => { this.shrines = makeShrines(); this.shrines.setCalm(this.calm); s.add(this.shrines.group); up((dt, t) => this.shrines.update(dt, t)); }],
+      ['Placing your quests', () => { this.shrines = makeShrines({ onArt: () => this.touchShadows(0.4) }); this.shrines.setCalm(this.calm); s.add(this.shrines.group); up((dt, t) => this.shrines.update(dt, t)); }],
       ['Raising your projects', () => { this.isles = makeArchipelago(projects); s.add(this.isles.group); up((dt, t) => this.isles.update(dt, t, this.camera.position, this.dayMix, this.director.portrait ? 0.78 : 0.84)); }],
       ['Letting the lanterns fly', () => { this.fx = makeEffects(this.tier); s.add(this.fx.group); up((dt, t) => this.fx.update(dt, t, this.director.now.a || 0, this.dayMix, this.camera.position)); }],
       ['Setting the signposts', () => { // things you can walk up to

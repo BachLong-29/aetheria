@@ -30,5 +30,5 @@ Everything here is public: never put personal data in it.
 ## Adding things
 
 - A project shape: add a builder to the list at the top of `engine/archipelago.js` and use its name as `shape` in the project data.
-- A quest emblem: add the same id to `engine/emblems.js` (3D) and `PICS` in `ui/kit.js` (list).
+- A quest emblem: add the same id to `engine/emblems.js` (3D) and `PICS` in `ui/kit.js` (list), and the icons it stands for to `src/features/living/utils/emblems.ts`. Icons without an emblem are cut out of their picture by `engine/art.js`.
 - A relic: add it to `relics` in the data and a shape in `engine/reliquary.js`.

@@ -14,6 +14,7 @@ import type {
   TaskColor,
   UserProfileData,
 } from '@/types';
+import { toEmblem, type Emblem } from './emblems';
 
 /** The icon as the 3D world draws it: an emoji, or artwork that may be painted in one colour. */
 export type WorldArt = { text: string } | { src: string; mask: boolean; color: string };
@@ -27,8 +28,8 @@ export interface WorldQuest {
   time: string;
   mins: number;
   done: boolean;
-  /** The world's built-in emblem, only used when there is no `art`. */
-  icon: string;
+  /** The world's modelled emblem for this icon; without one, `art` itself is given depth. */
+  icon: Emblem | null;
   art: WorldArt;
   tone: 'rose' | 'violet' | 'cyan' | 'cream';
 }
@@ -109,7 +110,7 @@ export function toWorldDays(
       time: item.startTime,
       mins: item.duration,
       done: item.status === 'done',
-      icon: 'star',
+      icon: toEmblem(item.icon),
       art: toWorldArt(item.icon),
       tone: EVENT_TONES[item.color] ?? 'cream',
     });
