@@ -14,6 +14,7 @@ export const queryKeys = {
     all: ['quests'] as const,
     list: (dateFrom?: string, dateTo?: string) =>
       [...queryKeys.quests.all, 'list', dateFrom ?? 'today', dateTo] as const,
+    detail: (id: string | null) => [...queryKeys.quests.all, 'detail', id] as const,
   },
   profile: {
     all: ['profile'] as const,

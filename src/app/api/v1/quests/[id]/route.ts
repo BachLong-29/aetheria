@@ -45,6 +45,21 @@ function serialize(q: IQuest): Quest {
   };
 }
 
+// GET /api/v1/quests/:id
+export const GET = asyncHandler(async (req: NextRequest, ctx) => {
+  const user = getAuthUser(req);
+  if (!user) return unauthorizedResponse();
+
+  const { id } = await ctx.params;
+
+  await connectDB();
+
+  const quest = await QuestModel.findOne({ _id: id, userId: user.sub });
+  if (!quest) return notFoundResponse('Quest not found');
+
+  return successResponse(serialize(quest));
+});
+
 // PATCH /api/v1/quests/:id
 export const PATCH = asyncHandler(async (req: NextRequest, ctx) => {
   const user = getAuthUser(req);
