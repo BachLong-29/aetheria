@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { queryKeys } from '@/constants/query-keys';
 import { apiClient } from '@/libs/axios';
 import type { ApiResponse, CreateHabitPayload, Habit } from '@/types';
 
@@ -15,6 +16,7 @@ export function useCreateHabit() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['habits'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all });
     },
   });
 }
