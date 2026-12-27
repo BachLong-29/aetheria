@@ -15,6 +15,16 @@ const openModals: string[] = [];
 /** For a full-screen layer under the modals: an Escape meant for them must not close it as well. */
 export const isModalOpen = () => openModals.length > 0;
 
+const closedListeners = new Set<() => void>();
+
+/** Calls `listener` whenever the last open modal has closed. Returns the unsubscribe. */
+export function onModalsClosed(listener: () => void): () => void {
+  closedListeners.add(listener);
+  return () => {
+    closedListeners.delete(listener);
+  };
+}
+
 export interface ModalProps {
   open: boolean;
   onClose: () => void;
@@ -122,6 +132,7 @@ export function Modal({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       openModals.splice(openModals.lastIndexOf(id), 1);
+      if (openModals.length === 0) closedListeners.forEach((listener) => listener());
     };
   }, [id, open]);
 

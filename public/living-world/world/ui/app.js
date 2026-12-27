@@ -2,6 +2,7 @@
 //   space  - tablets float in the world (desktop, 3D on)
 //   phone  - the world above, one sheet below, thumb navigation
 //   flat   - no 3D: an ordinary, complete dashboard
+import { adapter } from '../data/adapter.js';
 import { html, useStore, useState, useEffect, useLayoutEffect, useRef, Icon, cx, world } from './kit.js';
 import { actions, get, set } from '../state/store.js';
 import { greeting, dayKey } from '../state/clock.js';
@@ -55,7 +56,7 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.motion = calm ? 'calm' : 'full'; }, [calm]);
   useEffect(() => { if (!space) return; const r = rem(), side = focus ? 0 : r * 29; world.current?.setInsets({ left: focus ? 0 : place === 'day' ? r * (ultra ? 12 : 7) : place === 'projects' ? r * 3 : 0, right: side, top: r * (focus ? 0 : place === 'hero' ? 4 : 3), bottom: r * (focus ? 17 : 5.4) }); }, [space, ultra, focus, place, w, h]);
   useEffect(() => { // keys: the same turn / approach / step back as the pointer
-    const key = (e) => { const t = e.target, typing = t.closest?.('input,textarea,select,[contenteditable],dialog'); if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); actions.dialog(get().dialog === 'search' ? null : 'search'); return; } if (typing || e.metaKey || e.ctrlKey || e.altKey || get().dialog) return; const k = e.key.toLowerCase(), go = { 1: 'day', 2: 'hero', 3: 'projects', 4: 'relics' }[k];
+    const key = (e) => { const t = e.target, typing = t.closest?.('input,textarea,select,[contenteditable],dialog'); if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); actions.dialog(get().dialog === 'search' ? null : 'search'); return; } if (adapter.live && !t.closest?.('input,textarea') && (e.metaKey || e.ctrlKey) && e.shiftKey && ['q', 'e'].includes(e.key.toLowerCase())) { e.preventDefault(); actions.dialog(null); adapter.shortcut(e.key.toLowerCase()); return; } if (typing || e.metaKey || e.ctrlKey || e.altKey || get().dialog) return; const k = e.key.toLowerCase(), go = { 1: 'day', 2: 'hero', 3: 'projects', 4: 'relics' }[k];
       if (go) actions.go(go); else if (k === 'n') { e.preventDefault(); actions.dialog('add'); } else if (k === '/') { e.preventDefault(); actions.dialog('search'); } else if (k === 't') { actions.go('day', { openQuest: null }); world.current?.now(); } else if (k === 'escape') { const s = get(); if (s.moment) return; if (s.focus) actions.endFocus(false); else if (s.openQuest) actions.openQuest(null); else if (s.place === 'island') actions.openProject(null); else if (s.place !== 'day') actions.go('day'); } else if ((k === 'arrowleft' || k === 'arrowright') && !t.closest?.('[role=region],.lands')) { e.preventDefault(); world.current?.nudge(k === 'arrowright' ? 1 : -1); } };
     addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, []);
   if (!ready) return null; const mode = layout === 'phone' ? 'phone' : on ? 'space' : 'flat', is = (...p) => p.includes(place);

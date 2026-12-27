@@ -7,6 +7,8 @@
 //   world → app   living-world:day  { day }   another day is being looked at, load the weeks around it
 //   world → app   living-world:open { id }    an item was opened (null: closed), send what is known of it
 //   world → app   living-world:tick { id, done }  an item was ticked or reopened, save it
+//   world → app   living-world:create { what }  open the app's dialog for: assistant, note, task, quest, habit, transaction
+//   world → app   living-world:shortcut { key }  Ctrl/⌘ + Shift + key, which the app listens for
 //   app → world   living-world:ticked { id, done, ok, reward, reason }  how that went. The tick itself shows
 //                                             through living-world:data, at once and before it is saved
 //   app → world   living-world:details { id, details }  its rows, note, sessions and photos; null when they
@@ -49,6 +51,8 @@ export const adapter = {
   /** Set by main.js: takes how saving a tick went. */
   onTicked: null,
   tick(id, done) { tellApp({ type: 'living-world:tick', id, done }); },
+  create(what) { tellApp({ type: 'living-world:create', what }); },
+  shortcut(key) { tellApp({ type: 'living-world:shortcut', key }); },
   opened(id) { if (framed) tellApp({ type: 'living-world:open', id }); },
   lookingAt(day) { if (framed) tellApp({ type: 'living-world:day', day }); },
 

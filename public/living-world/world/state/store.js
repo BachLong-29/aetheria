@@ -93,7 +93,7 @@ if (adapter.live) {
   };
   for (const k of ['addQuest', 'moveQuest', 'deleteQuest', 'projectTask', 'setPortrait']) actions[k] = () => toast({ text: 'View only here. Change it on the dashboard.' });
   actions.unlockRelic = () => {};
-  const { dialog } = actions; actions.dialog = (d) => (d === 'add' || d?.type === 'add' ? toast({ text: 'View only here. Add it on the dashboard.' }) : dialog(d));
+  const { dialog } = actions; actions.dialog = (d) => (d === 'add' || d?.type === 'add' ? dialog('create') : dialog(d));
 }
 export const clearedThisWeek = (days, keys) => keys.reduce((n, k) => n + quests(days[k]).filter((q) => q.done).length, 0);
 export { toHours };
