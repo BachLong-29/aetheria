@@ -11,6 +11,7 @@ import { makeSanctuary } from './sanctuary.js';
 import { makeReliquary } from './reliquary.js';
 import { makeShrines } from './shrines.js';
 import { makeArchipelago } from './archipelago.js';
+import { makeBazaar } from './bazaar.js';
 import { makeEffects } from './effects.js';
 import { PostFX } from './postfx.js';
 import { Director } from '../motion/camera.js';
@@ -36,7 +37,7 @@ export class Engine {
   }
 
   /** Builds the world in slices, handing the main thread back between them so the page stays responsive. */
-  async build({ relics, projects }, progress = () => {}) {
+  async build({ relics, projects, shop }, progress = () => {}) {
     const s = this.scene, up = (f) => this.updaters.push(f), steps = [
       ['Raising the sky', () => { this.sky = makeSky(this.tier); s.add(this.sky.group); }],
       ['Shaping the isle', () => { this.isle = makeIsle(this.tier); s.add(this.isle.group); }],
@@ -46,6 +47,7 @@ export class Engine {
       ['Hanging the relics', () => { this.crown = makeReliquary(relics); s.add(this.crown.group); up((dt, t) => { this.spin += (this.spinWant - this.spin) * (1 - Math.exp(-dt * 5)); this.crown.update(dt, t, this.spin); }); }],
       ['Placing your quests', () => { this.shrines = makeShrines({ onArt: () => this.touchShadows(0.4) }); this.shrines.setCalm(this.calm); s.add(this.shrines.group); up((dt, t) => this.shrines.update(dt, t)); }],
       ['Raising your projects', () => { this.isles = makeArchipelago(projects); s.add(this.isles.group); up((dt, t) => this.isles.update(dt, t, this.camera.position, this.dayMix, this.director.portrait ? 0.78 : 0.84)); }],
+      ['Opening the market', () => { this.bazaar = makeBazaar(shop, { onArt: () => this.touchShadows(0.4) }); s.add(this.bazaar.group); up((dt, t) => this.bazaar.update(dt, t)); }],
       ['Letting the lanterns fly', () => { this.fx = makeEffects(this.tier); s.add(this.fx.group); up((dt, t) => this.fx.update(dt, t, this.director.now.a || 0, this.dayMix, this.camera.position)); }],
       ['Setting the signposts', () => { // things you can walk up to
         const sign = (type, geo, x, y, z) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.visible = false; m.userData = { type }; s.add(m); return m; }, g = this.lands.gate.position;
@@ -55,11 +57,12 @@ export class Engine {
     for (let i = 0; i < steps.length; i++) { progress(i / steps.length, steps[i][0]); await breathe(); await steps[i][1](); }
     progress(1, 'Ready');
   }
-  pickables() { const p = this.director.place; return p === 'projects' || p === 'island' ? this.isles.pick : p === 'relics' ? this.crown.items.map((x) => x.proxy) : [...this.shrines.pick, ...this.fx.pick, ...this.signs, ...this.isles.pick]; }
+  pickables() { const p = this.director.place; return p === 'projects' || p === 'island' ? this.isles.pick : p === 'relics' ? this.crown.items.map((x) => x.proxy) : p === 'shop' ? this.bazaar.pick : [...this.shrines.pick, ...this.bazaar.pick, ...this.fx.pick, ...this.signs, ...this.isles.pick]; }
   /** The list itself changed (not only its progress): build the new one and let the old one go. */
   swap(old, next) { this.scene.remove(old); old.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); this.scene.add(next); }
   rebuildIsles(projects) { const old = this.isles.group; this.isles = makeArchipelago(projects); this.isles.set(projects, false); this.swap(old, this.isles.group); }
   rebuildCrown(relics) { const old = this.crown.group; this.crown = makeReliquary(relics); this.swap(old, this.crown.group); }
+  rebuildBazaar(shop) { const old = this.bazaar.group; this.bazaar = makeBazaar(shop, { onArt: () => this.touchShadows(0.4) }); this.swap(old, this.bazaar.group); }
   islandSpot(id) { return this.isles.spot(id); }
   shrineSpot(id) { return this.shrines.spot(id); }
   touchShadows(sec) { this.shadowFor = Math.max(this.shadowFor, sec); }

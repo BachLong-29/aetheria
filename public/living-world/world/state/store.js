@@ -3,7 +3,7 @@ import { adapter } from '../data/adapter.js';
 import { dayKey, addDays, landOf, toHours, nowHours } from './clock.js';
 import { rewardOf, rankFor, gain, daySummary, quests } from './rules.js';
 
-let state = { ready: false, place: 'day', day: dayKey(), today: dayKey(), live: true, land: landOf(Math.max(6, nowHours())).id, openQuest: null, openProject: null, openRelic: null, details: {}, hoverQuest: null, dialog: null, toasts: [], focus: null, moment: null, minute: 0, sheet: 'peek', engine: 'loading', loadNote: '', loadPct: 0, prefs: { motion: 'full', detail: 'auto' } };
+let state = { ready: false, place: 'day', day: dayKey(), today: dayKey(), live: true, land: landOf(Math.max(6, nowHours())).id, openQuest: null, openProject: null, openRelic: null, openReward: null, redeeming: null, details: {}, hoverQuest: null, dialog: null, toasts: [], focus: null, moment: null, minute: 0, sheet: 'peek', engine: 'loading', loadNote: '', loadPct: 0, prefs: { motion: 'full', detail: 'auto' } };
 const subs = new Set();
 export const get = () => state;
 export const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); };
@@ -14,7 +14,7 @@ const ears = new Set();
 export const onMoment = (fn) => { ears.add(fn); return () => ears.delete(fn); };
 const tell = (m) => { for (const fn of ears) fn(m); };
 
-const whole = () => { const { profile, days, projects, relics, market, wisdom, sample, seededOn } = state; return { version: 1, profile, days, projects, relics, market, wisdom, sample, seededOn }; };
+const whole = () => { const { profile, days, projects, relics, market, shop, wisdom, sample, seededOn } = state; return { version: 1, profile, days, projects, relics, market, shop, wisdom, sample, seededOn }; };
 const push = (type, payload) => adapter.push(type, payload, whole);
 let tid = 0;
 export const toast = (t) => { const id = ++tid; set({ toasts: [{ id, ...t }] }); /* one at a time, so there is only ever one Undo */ setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), t.undo ? 5600 : 3200); };
@@ -37,6 +37,14 @@ export const actions = {
   openQuest(id) { set({ openQuest: id, place: 'day' }); },
   openProject(id) { set({ place: id ? 'island' : 'projects', openProject: id }); },
   openRelic(id) { set({ place: 'relics', openRelic: id }); },
+  openReward(id) { set({ place: 'shop', openReward: id }); },
+  /** Opened on its own, the sample coins are spent here; in the app see below. */
+  redeem(id) {
+    const r = state.shop?.find((x) => x.id === id), p = state.profile; if (!r || r.lock || p.coins < r.coins || p.gems < r.gems) return;
+    const profile = { ...p, coins: p.coins - r.coins, gems: p.gems - r.gems }, stock = r.stock === null ? null : r.stock - 1;
+    const shop = state.shop.map((x) => { const next = x.id === id ? { ...x, stock } : x; return { ...next, lock: next.stock === 0 ? 'soldOut' : next.lock === 'level' || next.lock === 'rank' ? next.lock : profile.coins < next.coins || profile.gems < next.gems ? 'funds' : null }; });
+    set({ profile, shop }); push('reward.redeem', { id }); toast({ text: `${r.name} acquired` }); tell({ type: 'redeem', id, rarity: r.rarity });
+  },
   hoverQuest: (id) => { if (id !== state.hoverQuest) set({ hoverQuest: id }); },
   dialog: (dialog) => set({ dialog }),
 
@@ -93,6 +101,13 @@ if (adapter.live) {
   };
   for (const k of ['addQuest', 'moveQuest', 'deleteQuest', 'projectTask', 'setPortrait']) actions[k] = () => toast({ text: 'View only here. Change it on the dashboard.' });
   actions.unlockRelic = () => {};
+  actions.redeem = (id) => { if (state.redeeming) return; set({ redeeming: id }); adapter.redeem(id); };
+  /** The app's answer. The new balance and stock arrive with the data. */
+  actions.redeemed = ({ id, ok, reason }) => {
+    set({ redeeming: null }); const r = state.shop?.find((x) => x.id === id);
+    if (!ok) { toast({ text: reason || 'That was not redeemed. Check your connection and try again.' }); return; }
+    toast({ text: r ? `${r.name} acquired` : 'Reward acquired' }); tell({ type: 'redeem', id, rarity: r?.rarity });
+  };
   const { dialog } = actions; actions.dialog = (d) => (d === 'add' || d?.type === 'add' ? dialog('create') : dialog(d));
 }
 export const clearedThisWeek = (days, keys) => keys.reduce((n, k) => n + quests(days[k]).filter((q) => q.done).length, 0);

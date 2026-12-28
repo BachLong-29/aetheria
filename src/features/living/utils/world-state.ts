@@ -1,23 +1,18 @@
-import {
-  cleanIconText,
-  isNameLike,
-  isUploadedIcon,
-  resolveIconColor,
-  resolveIconSrc,
-} from '@/components/common/icon-registry';
 import { profileToCharacter } from '@/features/dashboard/utils/character.utils';
 import type {
   CalendarItem,
   GoalDTO,
   GoldPriceResponse,
   ProjectDTO,
+  Reward,
   TaskColor,
   UserProfileData,
 } from '@/types';
 import { toEmblem, type Emblem } from './emblems';
+import { toWorldArt, type WorldArt } from './world-art';
+import { toWorldShop } from './world-shop';
 
-/** The icon as the 3D world draws it: an emoji, or artwork that may be painted in one colour. */
-export type WorldArt = { text: string } | { src: string; mask: boolean; color: string };
+export { toWorldArt, type WorldArt };
 
 export interface WorldQuest {
   id: string;
@@ -33,18 +28,6 @@ export interface WorldQuest {
   art: WorldArt;
   tone: 'rose' | 'violet' | 'cyan' | 'cream';
 }
-
-const UNKNOWN_GLYPH = '◆';
-const INK = '#6d4fc2';
-
-/** The registry's colours are app tokens; the world has a light theme and draws on a canvas. */
-const TOKEN_COLORS: Record<string, string> = {
-  'var(--gold)': '#b9820f',
-  'var(--violet)': '#6d4fc2',
-  'var(--cyan)': '#0f8a93',
-  'var(--rose)': '#c94f82',
-  'var(--warning)': '#d9731a',
-};
 
 const PROJECT_TONES: Record<TaskColor, string> = {
   gold: '#e0a21f',
@@ -68,17 +51,6 @@ const MONUMENTS = ['orb', 'rocket', 'atom', 'castle', 'strux', 'forge', 'piano']
 const RELICS = ['master', 'love', 'update', 'vibe', 'senior', 'cooking', 'perfect'];
 /** The sky holds this many project islands and relics before they crowd each other. */
 const MAX_PLACES = 7;
-
-/** Same rules as `<Icon>`: known artwork, then an uploaded image, then the emoji itself. */
-export function toWorldArt(icon: string | null | undefined): WorldArt {
-  const src = resolveIconSrc(icon);
-  if (src) {
-    const mask = !isUploadedIcon(icon) && !src.toLowerCase().endsWith('.png');
-    return { src, mask, color: TOKEN_COLORS[resolveIconColor(icon) ?? ''] ?? INK };
-  }
-  const text = icon ? cleanIconText(icon) : '';
-  return { text: !text || isNameLike(text) ? UNKNOWN_GLYPH : (icon as string).trim() };
-}
 
 /** Google hands out a 96px avatar by default; the size is part of its URL. */
 export function largeAvatar(url: string | null | undefined): string | null {
@@ -165,6 +137,8 @@ interface WorldSource {
   projects: readonly ProjectDTO[];
   goals: readonly GoalDTO[];
   gold: GoldPriceResponse | null | undefined;
+  /** null: they could not be loaded. */
+  rewards: readonly Reward[] | null;
 }
 
 /** The whole state the 3D world opens on: the shape of its `data/sample-data.js`. */
@@ -193,6 +167,14 @@ export function toWorldState(source: WorldSource) {
     projects: toWorldProjects(source.projects),
     relics: toWorldRelics(source.goals),
     market: toWorldMarket(source.gold),
+    shop:
+      source.rewards &&
+      toWorldShop(source.rewards, {
+        level: char.level,
+        rank: char.rank,
+        coins: char.coins,
+        gems: char.gems,
+      }),
     wisdom: {
       text: 'Every quest completed is a step toward the hero you’re becoming.',
       by: 'The Oracle',

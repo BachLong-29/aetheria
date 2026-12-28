@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { isModalOpen, onModalsClosed } from '@/components/ui/Modal';
+import { useRedeemReward } from '@/features/marketplace/hooks/useRedeemReward';
 import { toLocalDate } from '@/features/tasks/utils/date.utils';
 import { usePathname } from '@/i18n/navigation';
 import { useUIStore } from '@/stores/ui.store';
@@ -21,9 +22,9 @@ import { worldId } from '../utils/world-state';
  * The world is a self-contained page (`public/living-world/`: Three.js, GSAP and its own UI, with
  * no build step), so it runs in a frame of its own and cannot disturb the app's styles or state.
  * It shows the person's own data: this side loads it with the app's hooks and hands it over by
- * `postMessage` (the messages are listed in `world/data/adapter.js`). The one thing the world can
- * change is whether an item is done, and that is saved here too. Creating is done in the app's own
- * dialogs, which open over the world.
+ * `postMessage` (the messages are listed in `world/data/adapter.js`). The world can change two
+ * things, whether an item is done and which reward is redeemed, and both are saved here. Creating is
+ * done in the app's own dialogs, which open over the world.
  * The frame is only mounted while open, so nothing of it loads (or draws) until it is asked for.
  */
 export function LivingMode() {
@@ -50,6 +51,7 @@ function LivingWorldFrame() {
   const [boots, setBoots] = useState(0);
   const [day, setDay] = useState(() => toLocalDate(new Date()));
   const { ticks, tick } = useItemTicks();
+  const { mutateAsync: redeem } = useRedeemReward();
   const { state, items, failed, retry } = useWorldState(day, ticks);
   /** The item opened in the world, by its id there. */
   const [openId, setOpenId] = useState<string | null>(null);
@@ -123,6 +125,19 @@ function LivingWorldFrame() {
           if (result) send({ type: 'living-world:ticked', id, done, ...result });
         });
       }
+      if (e.data?.type === 'living-world:redeem') {
+        const { id } = e.data as { id: string };
+        redeem(id).then(
+          () => send({ type: 'living-world:redeemed', id, ok: true }),
+          (err: { response?: { data?: { message?: string } } }) =>
+            send({
+              type: 'living-world:redeemed',
+              id,
+              ok: false,
+              reason: err.response?.data?.message,
+            }),
+        );
+      }
       if (e.data?.type === 'living-world:create') {
         // On /assistant the page under the world already is the chat.
         if (e.data.what === 'assistant' && pathname.startsWith('/assistant')) close();
@@ -143,7 +158,7 @@ function LivingWorldFrame() {
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('message', onMessage);
     };
-  }, [close, items, pathname, send, tick]);
+  }, [close, items, pathname, redeem, send, tick]);
 
   return (
     <div

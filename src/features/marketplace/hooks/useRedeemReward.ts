@@ -15,8 +15,9 @@ export function useRedeemReward() {
       );
       return data.data;
     },
-    // Stock changed and the balance moved, so the list and the profile are both stale.
-    onSuccess: () => {
+    // Stock changed and the balance moved, so the list and the profile are both stale. A refusal
+    // means they already were.
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['rewards'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
       queryClient.invalidateQueries({ queryKey: ['redemptions'] });

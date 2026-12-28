@@ -8,6 +8,7 @@ import { shiftDay } from '@/features/dashboard/components/schedule/week-strip';
 import { useGoldPrice } from '@/features/finance/hooks/useGoldPrice';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useProjects } from '@/features/projects/hooks/useProjects';
+import { useRewards } from '@/features/rewards/hooks/useRewards';
 import { useCalendar } from '@/features/schedule/hooks/useCalendar';
 
 import type { CalendarItem } from '@/types';
@@ -26,7 +27,7 @@ function datesAround(day: string): string[] {
 
 /**
  * The person's data (with `ticks` over it) in the shape the 3D world reads, with the three weeks around `day`.
- * `state` is null until everything has answered. Projects, goals and the gold price are extras:
+ * `state` is null until everything has answered. Projects, goals, rewards and the gold price are extras:
  * when one fails the world opens without it. The profile and the schedule are what it is about.
  */
 export function useWorldState(
@@ -46,8 +47,9 @@ export function useWorldState(
   const projects = useProjects();
   const goals = useGoals();
   const gold = useGoldPrice();
+  const rewards = useRewards({ limit: 100 });
 
-  const waiting = projects.isPending || goals.isPending || gold.isPending;
+  const waiting = projects.isPending || goals.isPending || gold.isPending || rewards.isPending;
   // The weeks last loaded stay in use while the next ones load: the world still shows them, and what
   // is on show can be ticked.
   const [loaded, setLoaded] = useState<{ dates: string[]; items: CalendarItem[] } | null>(null);
@@ -67,8 +69,19 @@ export function useWorldState(
             projects: projects.data ?? [],
             goals: goals.data ?? [],
             gold: gold.data,
+            rewards: rewards.data?.items ?? null,
           }),
-    [waiting, profile.data, loaded, items, projects.data, goals.data, gold.data, avatar],
+    [
+      waiting,
+      profile.data,
+      loaded,
+      items,
+      projects.data,
+      goals.data,
+      gold.data,
+      rewards.data,
+      avatar,
+    ],
   );
 
   return {

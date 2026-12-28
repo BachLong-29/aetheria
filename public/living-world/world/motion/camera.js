@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { angleOf, clamp, lerp, RAD_PER_HOUR } from '../state/clock.js';
 import { STREAMS } from '../engine/isle.js';
+import { SHOP_A, SHOP_R } from '../engine/bazaar.js';
 
 const TAU = Math.PI * 2;
 const near = (from, to) => from + ((((to - from + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
@@ -18,7 +19,7 @@ export class Director {
   constructor(camera, world) {
     this.camera = camera; this.world = world; this.place = 'day'; this.hour = 12; this.turn = 0; this.k = 1; this.from = null; this.calm = false;
     this.pointer = { x: 0, y: 0, tx: 0, ty: 0 }; this.steady = 0; this.stage = { x: 0, y: 0, tx: 0, ty: 0, h: 0, th: 0 }; this.size = { w: 1, h: 1 };
-    this.fog = { near: 26, far: 70, max: 0.78 }; this.now = {}; this.lagHour = 12; this.push = { v: 0 }; this.drift = 0;
+    this.fog = { near: 26, far: 70, max: 0.78 }; this.now = {}; this.lagHour = 12; this.shopA = this.lagShop = SHOP_A; this.push = { v: 0 }; this.drift = 0;
   }
   get portrait() { return this.size.w / this.size.h < 0.85; }
 
@@ -33,6 +34,7 @@ export class Director {
       case 'projects': return pose(this.turn, 60, lerp(25, 31, up), 0, 0, -1.2, see(0.25, 0.3));
       case 'island': { const i = w.islandSpot(w.focusIsland); return pose(i.a + 0.24, i.r + 17.5, i.y + 5.2, i.a, i.r, i.y + 1.9, see(0.31, 0.28)); }
       case 'relics': return pose(this.turn, 13.2, 10.9, 0, 0, 9.75, see(0.17, 0.205));
+      case 'shop': return pose(this.lagShop, 18, 13.5, this.lagShop, SHOP_R, 0.8, see(0.17, 0.15));
       case 'quest': { const q = w.shrineSpot(w.focusQuest); return pose(q.a + 0.14, q.r + 9.4, 4.4, q.a, q.r - 0.4, 1.65, see(0.235, 0.24)); }
       case 'focus': { const q = w.shrineSpot(w.focusQuest); return pose(q.a - 0.12, q.r + 7.6, 2.6, q.a, q.r, 1.7, see(0.3, 0.27)); }
       case 'intro': return pose(a - 1.5, 74, 30, 0, 0, 7, 52);
@@ -47,6 +49,7 @@ export class Director {
       case 'projects': return pose(this.turn, lerp(64, 55, wide), lerp(30, 25, wide), 0, 0, -0.6, lerp(37, 32, wide));
       case 'island': { const i = w.islandSpot(w.focusIsland); return pose(i.a + 0.26, i.r + 15.5, i.y + 4.9, i.a, i.r, i.y + 2.1, 33); }
       case 'relics': return pose(this.turn, 11.8, 10.7, 0, 0, 9.7, 34);
+      case 'shop': return pose(this.lagShop, 16, 12, this.lagShop, SHOP_R, 0.8, lerp(34, 31, wide));
       case 'quest': { const q = w.shrineSpot(w.focusQuest); return pose(q.a + 0.2, q.r + 9.6, 4.3, q.a, q.r - 0.6, 1.85, 34); }
       case 'focus': { const q = w.shrineSpot(w.focusQuest); return pose(q.a - 0.12, q.r + 6.6, 2.5, q.a, q.r, 1.45, 34); }
       case 'intro': return pose(a - 1.5, 66, 30, 0, 0, 7, 46);
@@ -82,6 +85,7 @@ export class Director {
     const s = 1 - Math.exp(-dt * 4.2), p = this.pointer; p.x += (p.tx - p.x) * s; p.y += (p.ty - p.y) * s;
     const g = this.stage, q = 1 - Math.exp(-dt * 6); g.x += (g.tx - g.x) * q; g.y += (g.ty - g.y) * q; g.h = g.h ? g.h + (g.th - g.h) * q : g.th;
     this.lagHour += (this.hour - this.lagHour) * (1 - Math.exp(-dt * 7));
+    this.lagShop += (near(this.lagShop, this.shopA) - this.lagShop) * (1 - Math.exp(-dt * 6));
     const to = this.target(), n = this.now;
     if (this.from) { const f = this.from, k = this.k; n.a = lerp(f.a, near(f.a, to.a), k); for (const c of ['r', 'y', 'tx', 'ty', 'tz', 'fov']) n[c] = lerp(f[c], to[c], k); n.y += Math.sin(Math.PI * k) * Math.min(3, Math.abs(f.r - to.r) * 0.06); } else Object.assign(n, to);
     const cam = this.camera, still = this.calm ? 0 : 1, close = clamp((n.r - 6) / 22, 0.32, 1.4), amp = still * (1 - this.steady) * (this.portrait ? 0.5 : 1);

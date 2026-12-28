@@ -9,6 +9,8 @@
 //   world → app   living-world:tick { id, done }  an item was ticked or reopened, save it
 //   world → app   living-world:create { what }  open the app's dialog for: assistant, note, task, quest, habit, transaction
 //   world → app   living-world:shortcut { key }  Ctrl/⌘ + Shift + key, which the app listens for
+//   world → app   living-world:redeem { id }   spend coins/gems on a reward
+//   app → world   living-world:redeemed { id, ok, reason }  how that went; the new balance comes with the data
 //   app → world   living-world:ticked { id, done, ok, reward, reason }  how that went. The tick itself shows
 //                                             through living-world:data, at once and before it is saved
 //   app → world   living-world:details { id, details }  its rows, note, sessions and photos; null when they
@@ -33,12 +35,13 @@ export const adapter = {
   async load() {
     if (framed) return new Promise((resolve) => {
       let first = true;
-      addEventListener('message', (e) => { if (e.source !== window.parent || e.origin !== window.location.origin) return; if (e.data?.type === 'living-world:details') this.onDetails?.(e.data.id, e.data.details); if (e.data?.type === 'living-world:ticked') this.onTicked?.(e.data); if (e.data?.type !== 'living-world:data') return; if (first) { first = false; resolve(e.data.data); } else this.onData?.(e.data.data); });
+      addEventListener('message', (e) => { if (e.source !== window.parent || e.origin !== window.location.origin) return; if (e.data?.type === 'living-world:details') this.onDetails?.(e.data.id, e.data.details); if (e.data?.type === 'living-world:ticked') this.onTicked?.(e.data); if (e.data?.type === 'living-world:redeemed') this.onRedeemed?.(e.data); if (e.data?.type !== 'living-world:data') return; if (first) { first = false; resolve(e.data.data); } else this.onData?.(e.data.data); });
       tellApp({ type: 'living-world:hello' });
     });
     const today = dayKey(), saved = read(KEY);
     if (saved?.version === 1 && saved.days) { // an old visit: keep everything and open a fresh sample day if today is empty
       if (!saved.days[today] && saved.sample) { const next = sampleState(today); saved.days[today] = next.days[today].map((q) => ({ ...q, id: `${today}-${q.id}` })); }
+      if (!saved.shop) saved.shop = sampleState(today).shop; // saved before the Market existed
       return saved;
     }
     return sampleState(today);
@@ -50,6 +53,9 @@ export const adapter = {
   onDetails: null,
   /** Set by main.js: takes how saving a tick went. */
   onTicked: null,
+  /** Set by main.js: takes how redeeming a reward went. */
+  onRedeemed: null,
+  redeem(id) { tellApp({ type: 'living-world:redeem', id }); },
   tick(id, done) { tellApp({ type: 'living-world:tick', id, done }); },
   create(what) { tellApp({ type: 'living-world:create', what }); },
   shortcut(key) { tellApp({ type: 'living-world:shortcut', key }); },

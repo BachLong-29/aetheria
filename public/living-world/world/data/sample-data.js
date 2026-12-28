@@ -62,6 +62,12 @@ export function sampleState(today = dayKey()) {
       { id: 'cooking', name: 'First feast', shape: 'cooking', earned: false },
       { id: 'perfect', name: 'Perfect Day', shape: 'perfect', earned: false, rule: 'Clear every quest in one day' },
     ],
+    shop: [
+      { id: 'coffee', name: 'Good coffee', desc: 'The one from the corner.', rarity: 'common', coins: 80, gems: 0, stock: null, minLevel: null, minRank: null, lock: null, icon: null, art: { text: '☕' } },
+      { id: 'game', name: 'An evening of games', desc: '', rarity: 'rare', coins: 250, gems: 0, stock: 3, minLevel: null, minRank: null, lock: null, icon: null, art: { text: '🎮' } },
+      { id: 'book', name: 'A new book', desc: '', rarity: 'epic', coins: 400, gems: 2, stock: null, minLevel: null, minRank: null, lock: null, icon: 'book', art: { text: '📖' } },
+      { id: 'trip', name: 'Weekend away', desc: '', rarity: 'legendary', coins: 5000, gems: 20, stock: 1, minLevel: 40, minRank: null, lock: 'level', icon: null, art: { text: '🏕' } },
+    ],
     market: { label: 'SJC gold', buy: '1.000.000₫', sell: '1.100.000₫' },
     wisdom: { text: 'Every quest completed is a step toward the hero you’re becoming.', by: 'The Oracle' },
   };

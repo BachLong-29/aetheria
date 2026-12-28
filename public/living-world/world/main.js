@@ -37,9 +37,10 @@ if (window.parent !== window) new MutationObserver((_, seen) => { if (!['on', 'o
 
 await actions.boot();
 // Later versions of the data: only what really changed is touched, so an unchanged isle stays still.
-adapter.onData = (data) => { const s = get(), differs = (a, b) => JSON.stringify(a) !== JSON.stringify(b), patch = {}; for (const k of ['profile', 'projects', 'relics', 'market']) if (differs(data[k], s[k])) patch[k] = data[k]; const days = Object.entries(data.days).filter(([k, v]) => differs(v, s.days[k])); if (days.length) patch.days = { ...s.days, ...Object.fromEntries(days) }; const gone = (list, id) => id && list && !list.some((x) => x.id === id); if (gone(patch.projects, s.openProject)) { patch.openProject = null; if (s.place === 'island') patch.place = 'projects'; } if (gone(patch.relics, s.openRelic)) patch.openRelic = null; if (Object.keys(patch).length) set(patch); };
+adapter.onData = (data) => { const s = get(), differs = (a, b) => JSON.stringify(a) !== JSON.stringify(b), patch = {}; for (const k of ['profile', 'projects', 'relics', 'market', 'shop']) if (differs(data[k], s[k])) patch[k] = data[k]; const days = Object.entries(data.days).filter(([k, v]) => differs(v, s.days[k])); if (days.length) patch.days = { ...s.days, ...Object.fromEntries(days) }; const gone = (list, id) => id && list && !list.some((x) => x.id === id); if (gone(patch.projects, s.openProject)) { patch.openProject = null; if (s.place === 'island') patch.place = 'projects'; } if (gone(patch.relics, s.openRelic)) patch.openRelic = null; if (gone(patch.shop, s.openReward)) patch.openReward = null; if (Object.keys(patch).length) set(patch); };
 subscribe((s, p) => { if (s.day !== p.day) adapter.lookingAt(s.day); if (s.openQuest !== p.openQuest) adapter.opened(s.openQuest); });
 adapter.onTicked = actions.ticked;
+adapter.onRedeemed = actions.redeemed;
 adapter.onDetails = (id, details) => set((s) => ({ details: { ...s.details, [id]: details } }));
 if (reduce.matches && !get().prefs.motionChosen) set((s) => ({ prefs: { ...s.prefs, motion: 'calm' } })); // the system setting wins until the person picks one here
 reduce.addEventListener('change', () => set((s) => ({ prefs: { ...s.prefs, motion: reduce.matches ? 'calm' : 'full' } })));

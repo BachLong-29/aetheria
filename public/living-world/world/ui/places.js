@@ -1,8 +1,8 @@
 // Tablets that wait at the other places: hero, projects, relics.
-import { html, useStore, useRef, memo, Icon, Mark, Bar, cx, usePress, useFollow } from './kit.js';
+import { html, useStore, useState, useEffect, useRef, memo, Icon, Mark, Bar, cx, usePress, useFollow } from './kit.js';
 import { actions } from '../state/store.js';
 import { pctOf } from '../state/rules.js';
-import { portraitSrc } from './art.js';
+import { portraitSrc, artProps } from './art.js';
 import { adapter } from '../data/adapter.js';
 
 const n0 = (v) => v.toLocaleString('en-US');
@@ -32,6 +32,24 @@ const ProjectRow = memo(({ p, open }) => {
 export function ProjectsTablet() { const list = useStore((s) => s.projects), id = useStore((s) => s.openProject), box = useRef(null); useFollow(box, id); return html`<header className="tablet-head"><h2>Projects</h2><span className="note">${list.filter((p) => pctOf(p) === 100).length} of ${list.length} complete</span></header><div className="tablet-scroll" ref=${box}><ul className="projects">${list.map((p) => html`<${ProjectRow} key=${p.id} p=${p} open=${p.id === id} />`)}</ul></div>`; }
 
 export function RelicsTablet() { const list = useStore((s) => s.relics), id = useStore((s) => s.openRelic), box = useRef(null); useFollow(box, id); return html`<header className="tablet-head"><h2>Achievements</h2><span className="note">${list.filter((r) => r.earned).length} of ${list.length} earned</span></header><div className="tablet-scroll" ref=${box}><ul className="relics">${list.map((r) => html`<li key=${r.id} data-id=${r.id}><button className=${cx('relic', r.earned && 'earned', r.id === id && 'on')} title=${r.name} aria-pressed=${r.id === id} onClick=${() => actions.openRelic(r.id)}><span className="relic-pic"><${Icon} name=${r.earned ? 'relics' : 'lock'} /></span><b>${r.name}</b><small>${r.earned ? 'Earned' : 'Locked'}</small></button></li>`)}</ul>${!adapter.live && html`<p className="hint">Clear every quest in a day and a relic wakes up.</p>`}</div>`; }
+
+const LOCK = {
+  soldOut: () => 'Sold out', unpriced: () => 'No price yet', level: (r) => `Reach level ${r.minLevel}`, rank: (r) => `Reach rank ${r.minRank}`, funds: () => 'Not enough coins or gems',
+};
+const price = (r) => html`<span className="price">${r.coins > 0 && html`<span><${Mark} name="coins" />${n0(r.coins)}</span>`}${r.gems > 0 && html`<span><${Mark} name="gems" />${r.gems}</span>`}</span>`;
+function RewardRow({ r, open, busy }) {
+  const press = usePress(), [sure, setSure] = useState(false);
+  useEffect(() => { if (!open || r.lock) setSure(false); }, [open, r.lock]);
+  useEffect(() => { if (!busy) setSure(false); }, [busy]); // answered: ask again next time
+  return html`<li className=${cx('reward', open && 'open', r.lock && 'locked', r.rarity)} data-id=${r.id}>
+    <button className="reward-main" aria-expanded=${open} onClick=${() => actions.openReward(open ? null : r.id)} ...${press}><span className="reward-pic" aria-hidden="true">${r.art.text ? r.art.text : r.art.mask ? html`<span className="app-icon" ...${artProps(r.art)} />` : html`<img src=${r.art.src} alt="" />`}</span><span className="reward-text"><b>${r.name}</b><small>${r.rarity}${r.stock === null ? '' : `, ${r.stock} left`}</small></span>${price(r)}</button>
+    ${open && html`<div className="reward-more">${r.desc && html`<p>${r.desc}</p>`}${r.lock ? html`<p className="reward-lock"><${Icon} name="lock" />${LOCK[r.lock](r)}</p>` : html`<div className="quest-tools">${sure ? html`<button className="btn gold" disabled=${busy} onClick=${() => { actions.redeem(r.id); if (!adapter.live) setSure(false); /* sample data answers at once */ }}><${Icon} name="check" />${busy ? 'Redeeming…' : 'Confirm'}</button><button className="btn" disabled=${busy} onClick=${() => setSure(false)}>Cancel</button>` : html`<button className="btn gold" disabled=${busy} onClick=${() => setSure(true)}>Redeem</button>`}</div>`}</div>`}
+  </li>`;
+}
+export function ShopTablet() {
+  const list = useStore((s) => s.shop), id = useStore((s) => s.openReward), busy = useStore((s) => !!s.redeeming), p = useStore((s) => s.profile), box = useRef(null); useFollow(box, id);
+  return html`<header className="tablet-head"><h2>Market</h2><span className="note">${n0(p.coins)} coins, ${p.gems} gems</span></header><div className="tablet-scroll" ref=${box}>${list?.length ? html`<ul className="shop">${list.map((r) => html`<${RewardRow} key=${r.id} r=${r} open=${r.id === id} busy=${busy} />`)}</ul>` : html`<p className="hint">${list ? 'No rewards yet. Create them in Manage Rewards, then redeem them here.' : 'Your rewards could not be loaded. Close Living mode and open it again.'}</p>`}</div>`;
+}
 
 /** Compact list for very wide screens, so projects stay in sight while you plan the day. */
 export function Horizon() { const list = useStore((s) => s.projects); return html`<header className="tablet-head"><h2>Projects</h2><button className="btn small" onClick=${() => actions.go('projects')}>See all</button></header><ul className="horizon">${list.map((p) => { const pct = pctOf(p); return html`<li key=${p.id}><button style=${{ '--tone': p.tone }} onClick=${() => actions.openProject(p.id)}><b>${p.name}</b><em>${pct}%</em><${Bar} pct=${pct / 100} tone="var(--tone)" label=${`${pct} percent`} /></button></li>`; })}</ul>`; }
