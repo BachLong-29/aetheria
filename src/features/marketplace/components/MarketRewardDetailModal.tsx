@@ -76,7 +76,6 @@ export function MarketRewardDetailModal({
       onClose={onClose}
       maxWidth="540px"
       scrollable
-      closeButton
       className="!border-[1.5px] !border-[currentColor] !rounded-[16px] animate-[marketplace-detail-in_0.4s_cubic-bezier(0.34,1.56,0.64,1)]"
       containerStyle={{
         color: RARITY_COLOR[reward.rarity],
@@ -84,18 +83,10 @@ export function MarketRewardDetailModal({
         boxShadow: `0 0 60px ${RARITY_COLOR[reward.rarity]}, 0 24px 80px oklch(0 0 0 / 0.6)`,
       }}
     >
-      <div style={{ color: RARITY_COLOR[reward.rarity] }}>
-        <Button
-          type="button"
-          variant="ghost"
-          className={detailClose}
-          aria-label={tMarket('buttons.close')}
-          title={tMarket('buttons.close')}
-          onClick={onClose}
-        >
-          ✕
-        </Button>
-
+      <div
+        className="min-h-0 flex-1 overflow-y-auto"
+        style={{ color: RARITY_COLOR[reward.rarity] }}
+      >
         <div className={detailArt}>
           <div className={detailArtRune} />
           <div className={cn(detailArtRune, detailArtRune2)} />
@@ -158,9 +149,6 @@ export function MarketRewardDetailModal({
     </Modal>
   );
 }
-
-const detailClose =
-  'absolute top-[14px] right-[14px] w-8 h-8 bg-black/50 border border-[var(--border)] rounded-full text-[var(--text-mid)] cursor-pointer text-[16px] z-[5] flex items-center justify-center transition-all duration-200 hover:text-[var(--text-hi)] hover:border-[var(--text-hi)]';
 
 const detailArt =
   'relative h-[220px] flex items-center justify-center bg-[radial-gradient(circle_at_center,currentColor,transparent_55%),linear-gradient(180deg,var(--panel3),var(--panel))] overflow-hidden border-b border-[currentColor]';
