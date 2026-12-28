@@ -10,6 +10,7 @@
 //   world → app   living-world:create { what }  open the app's dialog for: assistant, note, task, quest, habit, transaction
 //   world → app   living-world:shortcut { key }  Ctrl/⌘ + Shift + key, which the app listens for
 //   world → app   living-world:redeem { id }   spend coins/gems on a reward
+//   world → app   living-world:hide-money { hidden }  amounts hidden or shown, on the Finance pages too
 //   app → world   living-world:redeemed { id, ok, reason }  how that went; the new balance comes with the data
 //   app → world   living-world:ticked { id, done, ok, reward, reason }  how that went. The tick itself shows
 //                                             through living-world:data, at once and before it is saved
@@ -42,6 +43,7 @@ export const adapter = {
     if (saved?.version === 1 && saved.days) { // an old visit: keep everything and open a fresh sample day if today is empty
       if (!saved.days[today] && saved.sample) { const next = sampleState(today); saved.days[today] = next.days[today].map((q) => ({ ...q, id: `${today}-${q.id}` })); }
       if (!saved.shop) saved.shop = sampleState(today).shop; // saved before the Market existed
+      if (!saved.treasury) saved.treasury = sampleState(today).treasury; // … or the Treasury
       return saved;
     }
     return sampleState(today);
@@ -55,6 +57,7 @@ export const adapter = {
   onTicked: null,
   /** Set by main.js: takes how redeeming a reward went. */
   onRedeemed: null,
+  hideMoney(hidden) { tellApp({ type: 'living-world:hide-money', hidden }); },
   redeem(id) { tellApp({ type: 'living-world:redeem', id }); },
   tick(id, done) { tellApp({ type: 'living-world:tick', id, done }); },
   create(what) { tellApp({ type: 'living-world:create', what }); },

@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { isModalOpen, onModalsClosed } from '@/components/ui/Modal';
+import { useFinanceUIStore } from '@/features/finance/stores/finance-ui.store';
 import { useRedeemReward } from '@/features/marketplace/hooks/useRedeemReward';
 import { toLocalDate } from '@/features/tasks/utils/date.utils';
 import { usePathname } from '@/i18n/navigation';
@@ -137,6 +138,9 @@ function LivingWorldFrame() {
               reason: err.response?.data?.message,
             }),
         );
+      }
+      if (e.data?.type === 'living-world:hide-money') {
+        useFinanceUIStore.setState({ amountsHidden: Boolean(e.data.hidden) });
       }
       if (e.data?.type === 'living-world:create') {
         // On /assistant the page under the world already is the chat.

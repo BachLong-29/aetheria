@@ -5,7 +5,14 @@ import { useMemo, useState } from 'react';
 import { useGoals } from '@/features/achievements/hooks/useGoals';
 import { useAuthStore } from '@/features/auth/stores/auth.store';
 import { shiftDay } from '@/features/dashboard/components/schedule/week-strip';
+import { useBudgets } from '@/features/finance/hooks/useBudgets';
+import { useFinanceCategories } from '@/features/finance/hooks/useFinanceCategories';
+import { useGoldAccount } from '@/features/finance/hooks/useGoldAccount';
 import { useGoldPrice } from '@/features/finance/hooks/useGoldPrice';
+import { useTransactions } from '@/features/finance/hooks/useTransactions';
+import { useWallets } from '@/features/finance/hooks/useWallets';
+import { useFinanceUIStore } from '@/features/finance/stores/finance-ui.store';
+import { currentMonthKey } from '@/features/finance/utils';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { useRewards } from '@/features/rewards/hooks/useRewards';
@@ -15,6 +22,7 @@ import type { CalendarItem } from '@/types';
 
 import { withTicks, type Ticks } from '../utils/item-ticks';
 import { toWorldState, type WorldState } from '../utils/world-state';
+import { toWorldTreasury } from '../utils/world-treasury';
 
 const NO_ITEMS: readonly CalendarItem[] = [];
 
@@ -25,9 +33,36 @@ function datesAround(day: string): string[] {
   return Array.from({ length: 21 }, (_, i) => shiftDay(start, i));
 }
 
+/** Wallets, budgets and transactions for the Treasury; undefined until all have answered. */
+function useTreasury() {
+  const month = currentMonthKey();
+  const wallets = useWallets();
+  const budgets = useBudgets(month);
+  const categories = useFinanceCategories();
+  const transactions = useTransactions();
+  const gold = useGoldAccount();
+
+  const waiting = [wallets, budgets, categories, transactions, gold].some((q) => q.isPending);
+  return useMemo(
+    () =>
+      waiting
+        ? undefined
+        : toWorldTreasury({
+            wallets: wallets.data ?? null,
+            budgets: budgets.data ?? null,
+            categories: categories.data ?? null,
+            transactions: transactions.data ?? null,
+            goldValue:
+              gold.data === null || gold.data?.totalChi === 0 ? 0 : (gold.data?.value ?? null),
+            month,
+          }),
+    [waiting, wallets.data, budgets.data, categories.data, transactions.data, gold.data, month],
+  );
+}
+
 /**
  * The person's data (with `ticks` over it) in the shape the 3D world reads, with the three weeks around `day`.
- * `state` is null until everything has answered. Projects, goals, rewards and the gold price are extras:
+ * `state` is null until everything has answered. Projects, goals, rewards, money and the gold price are extras:
  * when one fails the world opens without it. The profile and the schedule are what it is about.
  */
 export function useWorldState(
@@ -49,7 +84,15 @@ export function useWorldState(
   const gold = useGoldPrice();
   const rewards = useRewards({ limit: 100 });
 
-  const waiting = projects.isPending || goals.isPending || gold.isPending || rewards.isPending;
+  const treasury = useTreasury();
+  const hideMoney = useFinanceUIStore((s) => s.amountsHidden);
+
+  const waiting =
+    projects.isPending ||
+    goals.isPending ||
+    gold.isPending ||
+    rewards.isPending ||
+    treasury === undefined;
   // The weeks last loaded stay in use while the next ones load: the world still shows them, and what
   // is on show can be ticked.
   const [loaded, setLoaded] = useState<{ dates: string[]; items: CalendarItem[] } | null>(null);
@@ -70,6 +113,8 @@ export function useWorldState(
             goals: goals.data ?? [],
             gold: gold.data,
             rewards: rewards.data?.items ?? null,
+            treasury,
+            hideMoney,
           }),
     [
       waiting,
@@ -80,6 +125,8 @@ export function useWorldState(
       goals.data,
       gold.data,
       rewards.data,
+      treasury,
+      hideMoney,
       avatar,
     ],
   );

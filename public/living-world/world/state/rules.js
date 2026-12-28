@@ -39,3 +39,13 @@ export function nextQuest(day = [], now = new Date()) {
   const h = nowHours(now); return open.find((q) => toHours(q.time) + q.mins / 60 >= h) || open[0];
 }
 export const pctOf = (p) => (p.total ? Math.round((p.done / p.total) * 100) : 0);
+
+// ── Treasury ────────────────────────────────────────────────────────────────
+/** Written the way the Finance page does. Hidden amounts keep one width, so they say nothing about the size. */
+export const money = (n, currency = 'VND', hide = false) => { if (hide) return '••••••'; if (currency === 'VND') return `${Math.round(n).toLocaleString('vi-VN')}₫`; try { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(n); } catch { return `${n.toLocaleString('vi-VN')} ${currency}`; } };
+export const spentPct = (b) => (b.limit > 0 ? Math.round((b.spent / b.limit) * 100) : b.spent > 0 ? 100 : 0);
+export const budgetState = (b) => { const k = b.limit > 0 ? b.spent / b.limit : b.spent > 0 ? 2 : 0; return k > 1 ? 'over' : k >= 0.8 ? 'near' : 'fine'; };
+/** The wallet (`w:id`) or budget (`b:id`) behind something on the isle. */
+export const vaultOf = (t, key) => (t && key ? (key[0] === 'w' ? t.wallets : t.budgets).find((x) => x.id === key.slice(2)) : undefined);
+/** A budget without a category counts every expense. */
+export const countsFor = (b, x) => x.counts !== false && x.type === 'expense' && (!b.categoryId || b.categoryId === x.categoryId);

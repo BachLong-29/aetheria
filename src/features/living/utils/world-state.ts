@@ -11,6 +11,7 @@ import type {
 import { toEmblem, type Emblem } from './emblems';
 import { toWorldArt, type WorldArt } from './world-art';
 import { toWorldShop } from './world-shop';
+import type { WorldTreasury } from './world-treasury';
 
 export { toWorldArt, type WorldArt };
 
@@ -139,6 +140,9 @@ interface WorldSource {
   gold: GoldPriceResponse | null | undefined;
   /** null: they could not be loaded. */
   rewards: readonly Reward[] | null;
+  treasury: WorldTreasury | null;
+  /** The Finance pages' own switch: amounts hidden there are hidden here. */
+  hideMoney: boolean;
 }
 
 /** The whole state the 3D world opens on: the shape of its `data/sample-data.js`. */
@@ -175,6 +179,8 @@ export function toWorldState(source: WorldSource) {
         coins: char.coins,
         gems: char.gems,
       }),
+    treasury: source.treasury,
+    hideMoney: source.hideMoney,
     wisdom: {
       text: 'Every quest completed is a step toward the hero you’re becoming.',
       by: 'The Oracle',

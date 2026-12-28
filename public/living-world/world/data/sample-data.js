@@ -68,6 +68,36 @@ export function sampleState(today = dayKey()) {
       { id: 'book', name: 'A new book', desc: '', rarity: 'epic', coins: 400, gems: 2, stock: null, minLevel: null, minRank: null, lock: null, icon: 'book', art: { text: '📖' } },
       { id: 'trip', name: 'Weekend away', desc: '', rarity: 'legendary', coins: 5000, gems: 20, stock: 1, minLevel: 40, minRank: null, lock: 'level', icon: null, art: { text: '🏕' } },
     ],
+    // Money in the wallet's own currency. `recent` is newest first. The app's own version is made in features/living/utils/world-treasury.ts.
+    treasury: {
+      currency: 'VND',
+      wallets: [
+        { id: 'bank', name: 'River Bank', type: 'bank', color: '#4f8fe0', currency: 'VND', balance: 18500000 },
+        { id: 'purse', name: 'Pocket cash', type: 'cash', color: '#c98a4a', currency: 'VND', balance: 1350000 },
+        { id: 'pay', name: 'Moon Pay', type: 'ewallet', color: '#c05fd0', currency: 'VND', balance: 4200000 },
+      ],
+      budgets: [
+        { id: 'food', categoryId: 'food', name: 'Food', limit: 4000000, spent: 2350000 },
+        { id: 'ride', categoryId: 'ride', name: 'Transport', limit: 1000000, spent: 260000 },
+        { id: 'home', categoryId: 'home', name: 'Home', limit: 3000000, spent: 2620000 },
+        { id: 'fun', categoryId: 'fun', name: 'Fun', limit: 1200000, spent: 1480000 },
+        { id: 'learn', categoryId: 'learn', name: 'Learning', limit: 1500000, spent: 600000 },
+      ],
+      categories: [
+        { id: 'food', name: 'Food', type: 'expense', art: { text: '🍜' } }, { id: 'ride', name: 'Transport', type: 'expense', art: { text: '🛵' } }, { id: 'home', name: 'Home', type: 'expense', art: { text: '🏠' } }, { id: 'fun', name: 'Fun', type: 'expense', art: { text: '🎬' } }, { id: 'learn', name: 'Learning', type: 'expense', art: { text: '📚' } },
+        { id: 'pay', name: 'Salary', type: 'income', art: { text: '💼' } }, { id: 'gift', name: 'Gift', type: 'income', art: { text: '🎁' } },
+      ],
+      recent: [
+        { id: 't1', type: 'expense', amount: 65000, walletId: 'purse', categoryId: 'food', note: 'Noodles', date: today },
+        { id: 't2', type: 'expense', amount: 320000, walletId: 'pay', categoryId: 'fun', note: 'Cinema', date: addDays(today, -1) },
+        { id: 't3', type: 'expense', amount: 48000, walletId: 'pay', categoryId: 'ride', note: '', date: addDays(today, -1) },
+        { id: 't4', type: 'income', amount: 12000000, walletId: 'bank', categoryId: 'pay', note: 'This month', date: addDays(today, -3) },
+        { id: 't5', type: 'expense', amount: 1850000, walletId: 'bank', categoryId: 'home', note: 'Rent share', date: addDays(today, -4) },
+        { id: 't6', type: 'expense', amount: 240000, walletId: 'purse', categoryId: 'food', note: 'Groceries', date: addDays(today, -5) },
+        { id: 't7', type: 'income', amount: 500000, walletId: 'purse', categoryId: 'gift', note: '', date: addDays(today, -6) },
+        { id: 't8', type: 'expense', amount: 350000, walletId: 'bank', categoryId: 'learn', note: 'Drawing class', date: addDays(today, -7) },
+      ],
+    },
     market: { label: 'SJC gold', buy: '1.000.000₫', sell: '1.100.000₫' },
     wisdom: { text: 'Every quest completed is a step toward the hero you’re becoming.', by: 'The Oracle' },
   };
