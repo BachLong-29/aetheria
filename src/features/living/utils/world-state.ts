@@ -104,6 +104,7 @@ export function toWorldProjects(projects: readonly ProjectDTO[]) {
       name: p.name,
       done: p.doneTasks,
       total: p.totalTasks,
+      art: toWorldArt(p.icon),
       tone: PROJECT_TONES[p.color] ?? PROJECT_TONES.violet,
       shape: MONUMENTS[i % MONUMENTS.length],
     }));

@@ -93,4 +93,15 @@ describe('toWorldProjects', () => {
     ];
     expect(toWorldProjects(projects).map((p) => p.id)).toEqual(['now', 'finished']);
   });
+
+  it('sends the icon chosen for the project', () => {
+    const project = {
+      id: 'p',
+      name: 'Piano',
+      status: 'active',
+      color: 'cyan',
+      icon: '🎹',
+    } as ProjectDTO;
+    expect(toWorldProjects([project])[0]?.art).toEqual({ text: '🎹' });
+  });
 });
