@@ -39,8 +39,8 @@ const Row = memo(({ q, next, open }) => {
     </button>
     ${!event && html`<button className="tick" aria-pressed=${!!q.done} aria-label=${q.done ? `Reopen ${q.title}` : `Clear ${q.title}`} onClick=${toggle}><span key=${bump}><${Icon} name="check" /></span></button>`}
     <div className="quest-more" inert=${!open}><div>${open && html`<${Detail} id=${q.id} />`}
-      ${event ? html`<p className="reward">An event on your calendar. It has no reward and nothing to clear.</p>` : html`
-        ${adapter.live ? html`<p className="reward">${q.done ? 'Cleared.' : 'To move or delete it, use the dashboard.'}</p>` : html`<p className="reward">${q.done ? 'Cleared.' : 'Clearing it earns'} <b className="exp">+${r.exp} EXP</b> <b className="coin">+${r.coins} coins</b></p>`}
+      ${event ? html`<p className="quest-note">An event on your calendar. It has no reward and nothing to clear.</p>` : html`
+        ${adapter.live ? html`<p className="quest-note">${q.done ? 'Cleared.' : 'To move or delete it, use the dashboard.'}</p>` : html`<p className="quest-note">${q.done ? 'Cleared.' : 'Clearing it earns'} <b className="exp">+${r.exp} EXP</b> <b className="coin">+${r.coins} coins</b></p>`}
         <div className="quest-tools">
           ${!q.done && html`<button className="btn violet" onClick=${() => actions.startFocus(q.id)}><${Icon} name="focus" />Start focus</button>`}
           ${!adapter.live && html`<label className="field-inline"><span>Time</span><input type="time" value=${q.time} onChange=${(e) => e.target.value && actions.moveQuest(q.id, { time: e.target.value })} /></label>
