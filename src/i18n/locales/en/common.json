@@ -1253,7 +1253,8 @@
       "accounts": "Accounts",
       "budget": "Budget",
       "transactions": "Transactions",
-      "categories": "Categories"
+      "categories": "Categories",
+      "debts": "Debts"
     },
     "common": {
       "edit": "Edit",
@@ -1517,6 +1518,42 @@
       "notConfigured": "Not set up yet",
       "setUp": "Set up",
       "hint": "Paste this into your SePay webhook settings, with the API key from the wallet."
+    },
+    "debts": {
+      "title": "Debts",
+      "subtitle": "A note of who owes what. Wallets are not changed.",
+      "add": "Add debt",
+      "borrowed": "I owe",
+      "lent": "Lent out",
+      "total": {
+        "borrowed": "I still owe",
+        "lent": "Owed to me"
+      },
+      "empty": "Nothing here",
+      "settled": "Done ({count})",
+      "formTag": "Debts",
+      "newTitle": "New debt",
+      "editTitle": "Edit debt",
+      "person": "Name",
+      "amount": "Amount",
+      "date": "Date",
+      "dueDate": "Due date",
+      "noDueDate": "No due date",
+      "note": "Note",
+      "due": "Due {date}",
+      "overdue": "Overdue {date}",
+      "ofTotal": "of {amount}",
+      "paid": "Paid {amount}",
+      "pay": "Record payment",
+      "payTitle": "Record a payment",
+      "remaining": "{amount} left",
+      "history": "History ({count})",
+      "removePayment": "Remove payment",
+      "removePaymentBody": "Remove the {amount} payment?",
+      "deleteTitle": "Delete debt",
+      "deleteBody": "Delete the debt with {name}? Its payment history goes too.",
+      "saveFailed": "Could not save",
+      "loadFailed": "Could not load debts"
     }
   },
   "dayComplete": {

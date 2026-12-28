@@ -303,3 +303,35 @@ export type UpdateTransactionPresetPayload = Partial<Omit<TransactionPreset, 'id
 };
 
 export const MAX_TRANSACTION_PRESETS = 4;
+
+/** `borrowed`: the user owes someone. `lent`: someone owes the user. */
+export type DebtDirection = 'borrowed' | 'lent';
+
+export interface DebtPayment {
+  id: string;
+  amount: number;
+  /** YYYY-MM-DD */
+  date: string;
+  note?: string;
+}
+
+/** A note of money owed. It never touches a wallet. */
+export interface Debt {
+  id: string;
+  direction: DebtDirection;
+  person: string;
+  amount: number;
+  date: string;
+  dueDate?: string;
+  note?: string;
+  payments: DebtPayment[];
+}
+
+export type CreateDebtPayload = Omit<Debt, 'id' | 'payments'>;
+
+export type UpdateDebtPayload = Partial<Omit<CreateDebtPayload, 'dueDate' | 'note'>> & {
+  dueDate?: string | null;
+  note?: string | null;
+};
+
+export type CreateDebtPaymentPayload = Omit<DebtPayment, 'id'>;

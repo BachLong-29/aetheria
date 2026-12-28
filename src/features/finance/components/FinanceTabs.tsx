@@ -23,6 +23,11 @@ const TABS = [
     match: (p: string) => p.startsWith('/finance/transactions'),
   },
   {
+    href: '/finance/debts',
+    key: 'debts',
+    match: (p: string) => p.startsWith('/finance/debts'),
+  },
+  {
     href: '/finance/categories',
     key: 'categories',
     match: (p: string) => p.startsWith('/finance/categories'),

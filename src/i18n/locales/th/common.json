@@ -1253,7 +1253,8 @@
       "accounts": "บัญชี",
       "budget": "งบประมาณ",
       "transactions": "รายการ",
-      "categories": "หมวดหมู่"
+      "categories": "หมวดหมู่",
+      "debts": "หนี้สิน"
     },
     "common": {
       "edit": "แก้ไข",
@@ -1517,6 +1518,42 @@
       "notConfigured": "ยังไม่ได้ตั้งค่า",
       "setUp": "ตั้งค่า",
       "hint": "วาง URL นี้ในการตั้งค่า webhook ของ SePay พร้อม API key จากกระเป๋าเงิน"
+    },
+    "debts": {
+      "title": "หนี้และการให้ยืม",
+      "subtitle": "บันทึกว่าใครติดใคร ไม่กระทบยอดในกระเป๋าเงิน",
+      "add": "เพิ่มรายการ",
+      "borrowed": "ฉันติดหนี้",
+      "lent": "ให้ยืม",
+      "total": {
+        "borrowed": "ฉันยังติดอยู่",
+        "lent": "คนอื่นยังติดฉัน"
+      },
+      "empty": "ยังไม่มีรายการ",
+      "settled": "เสร็จแล้ว ({count})",
+      "formTag": "หนี้สิน",
+      "newTitle": "รายการใหม่",
+      "editTitle": "แก้ไขรายการ",
+      "person": "ชื่อ",
+      "amount": "จำนวนเงิน",
+      "date": "วันที่",
+      "dueDate": "กำหนดคืน",
+      "noDueDate": "ไม่มีกำหนด",
+      "note": "บันทึก",
+      "due": "ครบกำหนด {date}",
+      "overdue": "เกินกำหนด {date}",
+      "ofTotal": "จาก {amount}",
+      "paid": "จ่ายแล้ว {amount}",
+      "pay": "บันทึกการจ่าย",
+      "payTitle": "บันทึกการจ่าย",
+      "remaining": "เหลือ {amount}",
+      "history": "ประวัติ ({count})",
+      "removePayment": "ลบการจ่าย",
+      "removePaymentBody": "ลบการจ่าย {amount} ใช่ไหม",
+      "deleteTitle": "ลบรายการหนี้",
+      "deleteBody": "ลบรายการของ {name} ใช่ไหม ประวัติการจ่ายจะหายด้วย",
+      "saveFailed": "บันทึกไม่สำเร็จ",
+      "loadFailed": "โหลดรายการหนี้ไม่สำเร็จ"
     }
   },
   "dayComplete": {

@@ -1253,7 +1253,8 @@
       "accounts": "Tài khoản",
       "budget": "Ngân sách",
       "transactions": "Giao dịch",
-      "categories": "Danh mục"
+      "categories": "Danh mục",
+      "debts": "Nợ"
     },
     "common": {
       "edit": "Sửa",
@@ -1517,6 +1518,42 @@
       "notConfigured": "Chưa thiết lập",
       "setUp": "Thiết lập",
       "hint": "Dán URL này vào phần webhook của SePay, kèm API key lấy từ ví."
+    },
+    "debts": {
+      "title": "Nợ và cho mượn",
+      "subtitle": "Sổ ghi nhớ ai nợ ai. Không đổi số dư ví.",
+      "add": "Thêm khoản",
+      "borrowed": "Tôi nợ",
+      "lent": "Cho mượn",
+      "total": {
+        "borrowed": "Tôi còn nợ",
+        "lent": "Người khác còn nợ tôi"
+      },
+      "empty": "Chưa có khoản nào",
+      "settled": "Đã xong ({count})",
+      "formTag": "Sổ nợ",
+      "newTitle": "Khoản mới",
+      "editTitle": "Sửa khoản",
+      "person": "Tên người",
+      "amount": "Số tiền",
+      "date": "Ngày",
+      "dueDate": "Hạn trả",
+      "noDueDate": "Không có hạn",
+      "note": "Ghi chú",
+      "due": "Hạn {date}",
+      "overdue": "Quá hạn {date}",
+      "ofTotal": "trên {amount}",
+      "paid": "Đã trả {amount}",
+      "pay": "Ghi trả",
+      "payTitle": "Ghi một lần trả",
+      "remaining": "Còn lại {amount}",
+      "history": "Lịch sử ({count})",
+      "removePayment": "Xóa lần trả",
+      "removePaymentBody": "Xóa lần trả {amount}?",
+      "deleteTitle": "Xóa khoản nợ",
+      "deleteBody": "Xóa khoản với {name}? Lịch sử trả cũng mất.",
+      "saveFailed": "Không lưu được",
+      "loadFailed": "Không tải được sổ nợ"
     }
   },
   "dayComplete": {

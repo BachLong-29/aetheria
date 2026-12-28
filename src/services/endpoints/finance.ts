@@ -28,6 +28,12 @@ import type {
   CreateTransactionPresetPayload,
   UpdateTransactionPresetPayload,
 } from '@/types';
+import type {
+  CreateDebtPayload,
+  CreateDebtPaymentPayload,
+  Debt,
+  UpdateDebtPayload,
+} from '@/types/finance';
 
 function toQueryString(filters?: TransactionFilters): string {
   if (!filters) return '';
@@ -43,6 +49,22 @@ function toQueryString(filters?: TransactionFilters): string {
 }
 
 export const financeEndpoints = {
+  listDebts: () => apiClient.get<ApiResponse<Debt[]>>('/finance/debts'),
+
+  createDebt: (payload: CreateDebtPayload) =>
+    apiClient.post<ApiResponse<Debt>>('/finance/debts', payload),
+
+  updateDebt: (id: string, payload: UpdateDebtPayload) =>
+    apiClient.patch<ApiResponse<Debt>>(`/finance/debts/${id}`, payload),
+
+  removeDebt: (id: string) => apiClient.delete<ApiResponse<null>>(`/finance/debts/${id}`),
+
+  addDebtPayment: (id: string, payload: CreateDebtPaymentPayload) =>
+    apiClient.post<ApiResponse<Debt>>(`/finance/debts/${id}/payments`, payload),
+
+  removeDebtPayment: (id: string, paymentId: string) =>
+    apiClient.delete<ApiResponse<Debt>>(`/finance/debts/${id}/payments/${paymentId}`),
+
   listWallets: () => apiClient.get<ApiResponse<Wallet[]>>('/finance/wallets'),
 
   createWallet: (payload: CreateWalletPayload) =>

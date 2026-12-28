@@ -118,6 +118,11 @@ export function GlobalSearch() {
         keywords: ['ledger', 'history'],
       },
       {
+        href: '/finance/debts',
+        icon: '🤝',
+        label: `${tNav('finance')} · ${tFinance('tabs.debts')}`,
+      },
+      {
         href: '/finance/categories',
         icon: '🏷',
         label: `${tNav('finance')} · ${tFinance('tabs.categories')}`,
