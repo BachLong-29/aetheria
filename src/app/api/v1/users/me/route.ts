@@ -1,22 +1,13 @@
 import type { NextRequest } from 'next/server';
 
 import { connectDB } from '@/libs/mongodb';
-import { verifyAccessToken } from '@/libs/jwt';
+import { getAuthUser } from '@/server/helpers/get-auth-user';
 import { UserModel } from '@/server/models/user.model';
 import { asyncHandler, successResponse, unauthorizedResponse } from '@/server';
 
 export const GET = asyncHandler(async (req: NextRequest) => {
-  const authHeader = req.headers.get('authorization');
-  if (!authHeader?.startsWith('Bearer ')) return unauthorizedResponse();
-
-  const token = authHeader.slice(7);
-
-  let payload;
-  try {
-    payload = verifyAccessToken(token);
-  } catch {
-    return unauthorizedResponse('Invalid or expired token');
-  }
+  const payload = getAuthUser(req);
+  if (!payload) return unauthorizedResponse();
 
   await connectDB();
 

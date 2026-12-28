@@ -5,14 +5,13 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/navigation';
 
 import { apiClient } from '@/libs/axios';
-import { setTokens } from '@/libs/axios/instance';
-import type { ApiResponse, AuthSession } from '@/types';
+import type { ApiResponse, WebSession } from '@/types';
 
 import { useAuthStore } from '../stores/auth.store';
 import { getCallbackUrl } from '../utils';
 
-async function loginWithGoogle(credential: string): Promise<ApiResponse<AuthSession>> {
-  const { data } = await apiClient.post<ApiResponse<AuthSession>>('/auth/google', { credential });
+async function loginWithGoogle(credential: string): Promise<ApiResponse<WebSession>> {
+  const { data } = await apiClient.post<ApiResponse<WebSession>>('/auth/google', { credential });
   return data;
 }
 
@@ -23,9 +22,7 @@ export function useGoogleLogin() {
   return useMutation({
     mutationFn: loginWithGoogle,
     onSuccess: (data) => {
-      const { user, tokens } = data.data;
-      setTokens(tokens.accessToken, tokens.refreshToken);
-      setUser(user);
+      setUser(data.data.user);
       router.push(getCallbackUrl());
     },
   });

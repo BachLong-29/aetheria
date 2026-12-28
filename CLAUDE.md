@@ -57,9 +57,11 @@ src/
 ├── hooks/ stores/ libs/ constants/ types/ i18n/
 ```
 
-- **Auth:** the web keeps tokens in cookies; `src/proxy.ts` guards pages and refreshes the pair
-  during navigation; the Axios client sends `Authorization: Bearer`. API routes read only the
-  Bearer header through `getAuthUser` (`src/server/helpers/get-auth-user.ts`).
+- **Auth:** the web keeps tokens in httpOnly cookies; `src/proxy.ts` guards pages and refreshes
+  the pair during navigation. The app sends `Authorization: Bearer`. API routes accept either
+  through `getAuthUser` (`src/server/helpers/get-auth-user.ts`).
+- **CSP:** `src/proxy.ts` sends a nonce-based policy from `src/libs/security/csp.ts`. A new
+  external source (CDN, image host, font, embed) must be listed there or the browser blocks it.
 - **API shape:** handlers wrap in `asyncHandler`, validate with `validateBody` /
   `validateSearchParams` (Zod), and answer through `successResponse` / `errorResponse`.
 - **Scheduling core:** tasks and quests are placed on the calendar by `ScheduleBlock` sessions;

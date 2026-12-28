@@ -2,9 +2,10 @@ import { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
 
 import { connectDB } from '@/libs/mongodb';
-import { signAccessToken, signRefreshToken } from '@/libs/jwt';
+import { signedIn } from '@/server/helpers/auth-cookies';
+import { issueSession } from '@/server/services/session';
 import { UserModel } from '@/server/models/user.model';
-import { asyncHandler, successResponse, unauthorizedResponse } from '@/server';
+import { asyncHandler, unauthorizedResponse } from '@/server';
 import { validateBody } from '@/server/validate';
 
 const googleLoginSchema = z.object({
@@ -58,26 +59,5 @@ export const POST = asyncHandler(async (req) => {
     }
   }
 
-  const accessToken = signAccessToken({
-    sub: user._id.toString(),
-    email: user.email,
-    role: user.role,
-  });
-  const refreshToken = signRefreshToken({ sub: user._id.toString() });
-
-  return successResponse(
-    {
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        avatar: user.avatar,
-        createdAt: user.createdAt.toISOString(),
-        updatedAt: user.updatedAt.toISOString(),
-      },
-      tokens: { accessToken, refreshToken },
-    },
-    'Login successful',
-  );
+  return signedIn(req, issueSession(user), 'Login successful');
 });

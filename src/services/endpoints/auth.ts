@@ -1,16 +1,16 @@
 import { apiClient } from '@/libs/axios';
 import type {
   ApiResponse,
-  AuthSession,
   LoginCredentials,
   RegisterCredentials,
   RegistrationStart,
   User,
+  WebSession,
 } from '@/types';
 
 export const authEndpoints = {
   login: (credentials: LoginCredentials) =>
-    apiClient.post<ApiResponse<AuthSession>>('/auth/login', credentials),
+    apiClient.post<ApiResponse<WebSession>>('/auth/login', credentials),
 
   registerStart: (credentials: RegisterCredentials & { locale: string }) =>
     apiClient.post<ApiResponse<RegistrationStart>>('/auth/register/start', credentials),
@@ -19,15 +19,12 @@ export const authEndpoints = {
     apiClient.post<ApiResponse<RegistrationStart>>('/auth/register/resend', { registrationId }),
 
   registerVerify: (registrationId: string, code: string) =>
-    apiClient.post<ApiResponse<AuthSession>>('/auth/register/verify', { registrationId, code }),
+    apiClient.post<ApiResponse<WebSession>>('/auth/register/verify', { registrationId, code }),
 
   google: (credential: string) =>
-    apiClient.post<ApiResponse<AuthSession>>('/auth/google', { credential }),
+    apiClient.post<ApiResponse<WebSession>>('/auth/google', { credential }),
 
-  refresh: (refreshToken: string) =>
-    apiClient.post<ApiResponse<{ accessToken: string; refreshToken: string }>>('/auth/refresh', {
-      refreshToken,
-    }),
+  logout: () => apiClient.post<ApiResponse<null>>('/auth/logout'),
 
   me: () => apiClient.get<ApiResponse<User>>('/users/me'),
 };

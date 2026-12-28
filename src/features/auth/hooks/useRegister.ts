@@ -4,7 +4,6 @@ import { useMutation } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 
 import { useRouter } from '@/i18n/navigation';
-import { setTokens } from '@/libs/axios/instance';
 import { authEndpoints } from '@/services/endpoints/auth';
 import type { RegistrationStart } from '@/types';
 
@@ -42,8 +41,7 @@ export function useVerifyRegistration() {
   return useMutation({
     mutationFn: async ({ registrationId, code }: { registrationId: string; code: string }) =>
       unwrap((await authEndpoints.registerVerify(registrationId, code)).data.data),
-    onSuccess: ({ user, tokens }) => {
-      setTokens(tokens.accessToken, tokens.refreshToken);
+    onSuccess: ({ user }) => {
       setUser(user);
       router.push(getCallbackUrl());
     },

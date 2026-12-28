@@ -20,6 +20,9 @@ export interface AuthSession {
   tokens: AuthTokens;
 }
 
+/** What the web gets on signing in: the tokens stay in httpOnly cookies. */
+export type WebSession = Pick<AuthSession, 'user'>;
+
 export interface LoginCredentials {
   email: string;
   password: string;

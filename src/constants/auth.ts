@@ -28,3 +28,6 @@ export const PUBLIC_ROUTES = [
 ] as const;
 
 export const DEFAULT_AFTER_LOGIN = '/dashboard';
+
+/** Sent by the web client to get its session as cookies rather than in the response body. */
+export const AUTH_MODE_HEADER = 'x-auth-mode';

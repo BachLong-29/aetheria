@@ -1,8 +1,10 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { AUTH_ROUTES, PUBLIC_ROUTES, TOKEN_KEYS, TOKEN_MAX_AGE } from '@/constants/auth';
+import { AUTH_ROUTES, PUBLIC_ROUTES, TOKEN_KEYS } from '@/constants/auth';
+import { setAuthCookies } from '@/server/helpers/auth-cookies';
 import { shouldTryRefresh } from '@/libs/auth/refresh-policy';
+import { buildCsp } from '@/libs/security/csp';
 import { routing } from '@/i18n/routing';
 
 const handleI18n = createMiddleware(routing);
@@ -42,6 +44,11 @@ interface IssuedTokens {
   refresh: string;
 }
 
+const asCookies = ({ access, refresh }: IssuedTokens) => ({
+  accessToken: access,
+  refreshToken: refresh,
+});
+
 /**
  * Trade a refresh token for a new pair, or `null` if it is spent.
  *
@@ -66,25 +73,6 @@ async function refreshTokens(req: NextRequest, refreshToken: string): Promise<Is
     // the caller falls through to the login redirect.
     return null;
   }
-}
-
-/**
- * Written to match what the axios client writes, attribute for attribute —
- * differing on `path` or `sameSite` would leave the browser holding two
- * cookies of the same name.
- *
- * Deliberately **not** `httpOnly`: the client reads these with `document.cookie`
- * to set the Authorization header, and hiding them here would silently log the
- * app out of its own API.
- */
-function writeTokenCookies(res: NextResponse, tokens: IssuedTokens) {
-  const base = {
-    path: '/',
-    sameSite: 'strict' as const,
-    secure: process.env.NODE_ENV === 'production',
-  };
-  res.cookies.set(TOKEN_KEYS.ACCESS, tokens.access, { ...base, maxAge: TOKEN_MAX_AGE.ACCESS });
-  res.cookies.set(TOKEN_KEYS.REFRESH, tokens.refresh, { ...base, maxAge: TOKEN_MAX_AGE.REFRESH });
 }
 
 export default async function proxy(req: NextRequest): Promise<NextResponse> {
@@ -127,16 +115,25 @@ export default async function proxy(req: NextRequest): Promise<NextResponse> {
   // (`issued`) is written onto this redirect too, or it would be lost and traded again next hop.
   if (cleanPathname === AUTH_ROUTES.LOGIN && token) {
     const redirect = NextResponse.redirect(new URL(`${localePrefix}/dashboard`, req.url));
-    if (issued) writeTokenCookies(redirect, issued);
+    if (issued) setAuthCookies(redirect, asCookies(issued));
     return redirect;
   }
 
+  const csp = buildCsp({
+    nonce: Buffer.from(crypto.randomUUID()).toString('base64'),
+    isDev: process.env.NODE_ENV === 'development',
+    apiUrl: process.env.NEXT_PUBLIC_API_URL,
+  });
+  // On the request too: Next reads the nonce from here to stamp its own scripts.
+  req.headers.set('Content-Security-Policy', csp);
+
   // Delegate to next-intl for locale detection and routing
   const res = handleI18n(req);
+  res.headers.set('Content-Security-Policy', csp);
 
   // Persist a refreshed pair to the browser, or it would be traded again on
   // every navigation for the rest of the fifteen minutes.
-  if (issued) writeTokenCookies(res, issued);
+  if (issued) setAuthCookies(res, asCookies(issued));
 
   return res;
 }

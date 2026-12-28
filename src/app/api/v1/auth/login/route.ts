@@ -3,10 +3,11 @@ import { z } from 'zod';
 
 import { connectDB } from '@/libs/mongodb';
 import { UserModel } from '@/server/models/user.model';
+import { signedIn } from '@/server/helpers/auth-cookies';
 import { getRequestIp } from '@/server/libs/rate-limit';
 import { hitLimit } from '@/server/services/rate-limit-db';
 import { issueSession } from '@/server/services/session';
-import { asyncHandler, errorResponse, successResponse, unauthorizedResponse } from '@/server';
+import { asyncHandler, errorResponse, unauthorizedResponse } from '@/server';
 import { validateBody } from '@/server/validate';
 
 const loginSchema = z.object({
@@ -37,5 +38,5 @@ export const POST = asyncHandler(async (req) => {
   const isValid = await bcrypt.compare(data.password, user?.password ?? NO_ACCOUNT_HASH);
   if (!user?.password || !isValid) return unauthorizedResponse('Invalid credentials');
 
-  return successResponse(issueSession(user), 'Login successful');
+  return signedIn(req, issueSession(user), 'Login successful');
 });

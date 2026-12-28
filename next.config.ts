@@ -25,10 +25,9 @@ const nextConfig: NextConfig = {
   /**
    * Let the Expo client call this API from its dev server.
    *
-   * A single named origin rather than `*`, and no `Allow-Credentials`: the
-   * clients send their token in an Authorization header, so the browser never
-   * needs to attach cookies — and a wildcard origin would be refused if it
-   * ever did.
+   * A single named origin rather than `*`, and no `Allow-Credentials`: the app
+   * sends its token in an Authorization header, and the web is same-origin, so
+   * no cross-origin request ever needs cookies.
    */
   async headers() {
     return [
