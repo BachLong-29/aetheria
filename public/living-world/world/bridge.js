@@ -101,12 +101,13 @@ export async function openWorld({ canvas, labelLayer, panelLayer, fxLayer, tier,
     hover: (h) => { hovering = h; actions.hoverQuest(h?.type === 'quest' ? h.id : null); } });
 
   // ── Every frame ─────────────────────────────────────────────────────────
-  let lastRing = -1; const live = engine.after;
+  let lastRing = -1, landHour = null; const live = engine.after;
   live.push((dt) => {
     const place = d.place; d.stage.tx = (insets.left - insets.right) / 2; d.stage.ty = (insets.top - insets.bottom) / 2; d.stage.th = engine.h - insets.top - insets.bottom; panels.update(dt, engine.camera); if (engine.time - (api.seen || 0) > 0.4) { api.seen = engine.time; const r = document.querySelector('.title')?.getBoundingClientRect(); insets.avoid = r && r.width ? { l: r.left, r: Math.min(r.right, r.left + [...document.querySelectorAll('.title > *')].reduce((m, n) => Math.max(m, n.getBoundingClientRect().right - r.left), 0)), t: r.top, b: r.bottom } : null; } if (place === 'day') { V.set(0, 6.9, 0).project(engine.camera); const x = (V.x * 0.5 + 0.5) * engine.w, y = (-V.y * 0.5 + 0.5) * engine.h, r = engine.h * 0.075; insets.keep = { l: x - r, r: x + r, t: y - r, b: y + r }; } else insets.keep = null; labels.update(dt, engine.camera, d.size, insets, !!engine.skipIntro && d.k < 0.9);
     const u = engine.hushU || (engine.hushU = engine.uniforms); u.uHush.value = engine.scene.userData.hush; if (engine.focusQuest && engine.shrines.live.has(engine.focusQuest)) u.uFocus.value.copy(engine.shrines.live.get(engine.focusQuest).g.position);
     if (over && !busy && performance.now() - overAt > 520) { over *= Math.exp(-dt * 6); if (Math.abs(over) < 0.05) { over = 0; engine.want = engine.want > 20 ? 24 : 6; } else engine.want = over > 0 ? 24 + 1.15 * (1 - Math.exp(-over / 0.8)) : 6 - 1.15 * (1 - Math.exp(over / 0.8)); const k = clamp(Math.abs(over) / GATE, 0, 1); engine.lands.veil.material.uniforms.uCharge.value = k; gateEars.forEach((f) => f(k, Math.sign(over))); }
-    if (Math.abs(engine.hour - lastRing) > 0.002) { lastRing = engine.hour; const c = clockHour(engine.hour); hourEars.forEach((f) => f(engine.hour, c)); if (get().place === 'day' && !engine.skipIntro) actions.setLand(landOf(c < 6 ? 23.9 : c).id); }
+    if (Math.abs(engine.hour - lastRing) > 0.002) { lastRing = engine.hour; const c = clockHour(engine.hour); hourEars.forEach((f) => f(engine.hour, c)); }
+    if (engine.hour !== landHour && get().place === 'day' && !engine.skipIntro) { landHour = engine.hour; const c = clockHour(landHour); actions.setLand(landOf(c < 6 ? 23.9 : c).id); } // on its own: the hour may already stand still when the intro ends
     quiet += dt; if (quiet > 90 && !get().live && get().place === 'day' && !get().openQuest && !get().dialog && !get().focus && get().day === dayKey()) api.now(); // left alone, the isle drifts back to now
   });
 
