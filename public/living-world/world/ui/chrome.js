@@ -24,7 +24,7 @@ export function Header({ mobile }) {
   const p = useStore((s) => s.profile), m = useStore((s) => s.market), motion = useStore((s) => s.prefs.motion), engine = useStore((s) => s.engine), notes = useNotes(); useStore((s) => s.minute);
   const date = new Date().toLocaleDateString('en-US', mobile ? { weekday: 'short', month: 'short', day: 'numeric' } : { weekday: 'long', month: 'long', day: 'numeric' });
   return html`<header className="top">
-    <${Avatar} /><div className="hello"><small>${date}</small><strong>${greeting()}, ${p.firstName}</strong></div><${Counters} />
+    <${Avatar} /><div className="hello"><small>${date}</small><strong>${greeting()}${mobile ? '' : `, ${p.firstName}`}</strong></div><${Counters} />
     <div className="top-right">
       ${!mobile && m && html`<p className="market" title=${adapter.live ? undefined : 'Sample price, not live'}><span>${m.label}</span><b className="buy"><small>Buy</small>${m.buy}</b><b className="sell"><small>Sell</small>${m.sell}</b></p>`}
       <${NewsButton} mobile=${mobile} />
@@ -64,15 +64,17 @@ export function Dock({ mobile }) {
 // ── The dial: one arc for the whole day, over a native range input ──────────
 const X = (h) => ((h - 6) / 18) * 1000, Y = (h) => { const u = (h - 15) / 9; return 34 + u * u * 20; };
 const arc = (a, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const h = a + ((b - a) * i) / n; return `${i ? 'L' : 'M'}${X(h).toFixed(1)} ${Y(h).toFixed(1)}`; }).join('');
+/** Heights go through --s (how flat the arc is) and --gap (label to arc), so the phone can have a smaller one. */
+const down = (y) => `calc(${(y / 16).toFixed(3)}rem * var(--s, 1))`;
 export function Dial({ mobile }) {
   const fresh = useStore((s) => !s.prefs.turned), items = useStore((s) => s.days[s.day]) || [], day = useStore((s) => s.day), land = useStore((s) => s.land), hover = useStore((s) => s.hoverQuest), input = useRef(null), bead = useRef(null), text = useRef(null), hint = useRef(null); useStore((s) => s.minute);
   const now = nowHours(), isToday = day === dayKey(), lived = isToday ? Math.max(6, now) : day < dayKey() ? 24 : 6;
-  useEffect(() => { const w = world.current; if (!w) return undefined; const off = w.onHour((ring, clock) => { const h = clamp(ring, 6, 24); if (bead.current) bead.current.style.transform = `translate(${X(h) / 10}cqw, ${Y(h) / 16}rem)`; if (text.current) text.current.textContent = toHHMM(clock); if (input.current && document.activeElement !== input.current) { input.current.value = h; const say = toHHMM(clock); if (input.current.getAttribute('aria-valuetext') !== say) input.current.setAttribute('aria-valuetext', say); } }); const off2 = w.onGate((k, dir) => { const n = hint.current; if (!n) return; n.style.opacity = k > 0.03 ? 1 : 0; n.style.setProperty('--k', k); n.dataset.side = dir > 0 ? 'r' : 'l'; n.firstChild.textContent = dir > 0 ? 'Keep turning for tomorrow' : 'Keep turning for yesterday'; }); return () => { off(); off2(); }; }, []);
+  useEffect(() => { const w = world.current; if (!w) return undefined; const off = w.onHour((ring, clock) => { const h = clamp(ring, 6, 24); if (bead.current) { bead.current.style.transform = `translate(${X(h) / 10}cqw, ${down(Y(h))})`; bead.current.style.setProperty('--at', `${X(h) / 10}cqw`); } if (text.current) text.current.textContent = toHHMM(clock); if (input.current && document.activeElement !== input.current) { input.current.value = h; const say = toHHMM(clock); if (input.current.getAttribute('aria-valuetext') !== say) input.current.setAttribute('aria-valuetext', say); } }); const off2 = w.onGate((k, dir) => { const n = hint.current; if (!n) return; n.style.opacity = k > 0.03 ? 1 : 0; n.style.setProperty('--k', k); n.dataset.side = dir > 0 ? 'r' : 'l'; n.firstChild.textContent = dir > 0 ? 'Keep turning for tomorrow' : 'Keep turning for yesterday'; }); return () => { off(); off2(); }; }, []);
   return html`<div className="dial" data-land=${land}>
     <svg viewBox="0 0 1000 78" preserveAspectRatio="none" aria-hidden="true">${LANDS.map((l) => html`<path key=${l.id} d=${arc(l.from + 0.06, l.to - 0.06)} className=${`seg ${l.id}`} vectorEffect="non-scaling-stroke" />`)}<path d=${arc(6, Math.max(6.01, lived))} className="lived" vectorEffect="non-scaling-stroke" /></svg>
-    ${LANDS.map((l) => html`<span key=${l.id} className=${cx('dial-land', land === l.id && 'on')} data-land=${l.id} style=${{ left: `${(X(l.from) + X(l.to)) / 20}cqw`, top: `${(Y((l.from + l.to) / 2) - 25) / 16}rem` }}>${l.label}</span>`)}
-    ${items.map((q) => { const h = clamp(toHours(q.time), 6.1, 23.9); return html`<i key=${q.id} className=${cx('pip', q.kind === 'event' && 'event', q.done && 'done', hover === q.id && 'lit')} style=${{ left: `${X(h) / 10}cqw`, top: `${Y(h) / 16}rem` }} />`; })}
-    ${isToday && now >= 6 && html`<span className="sunmark" style=${{ left: `${X(now) / 10}cqw`, top: `${Y(now) / 16}rem` }}><${Icon} name="sun" /></span>`}
+    ${LANDS.map((l) => html`<span key=${l.id} className=${cx('dial-land', land === l.id && 'on')} data-land=${l.id} style=${{ left: `${(X(l.from) + X(l.to)) / 20}cqw`, top: `calc(${down(Y((l.from + l.to) / 2))} - var(--gap, 1.5625rem))` }}>${l.label}</span>`)}
+    ${items.map((q) => { const h = clamp(toHours(q.time), 6.1, 23.9); return html`<i key=${q.id} className=${cx('pip', q.kind === 'event' && 'event', q.done && 'done', hover === q.id && 'lit')} style=${{ left: `${X(h) / 10}cqw`, top: down(Y(h)) }} />`; })}
+    ${isToday && now >= 6 && html`<span className="sunmark" style=${{ left: `${X(now) / 10}cqw`, top: down(Y(now)) }}><${Icon} name="sun" /></span>`}
     <span className="bead" ref=${bead}><b ref=${text}>15:00</b></span>
     ${fresh && html`<p className="turn-hint">${mobile ? 'Swipe the isle to turn the day' : 'Drag the isle or scroll to turn the day'}</p>`}
     <span className="gate-hint" ref=${hint}><span>Keep turning for tomorrow</span></span>

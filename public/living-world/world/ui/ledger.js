@@ -51,10 +51,10 @@ const Row = memo(({ q, next, open }) => {
   </li>`;
 });
 
-/** Phone, sheet lowered: the one quest that matters now, within reach of the thumb. */
-function UpNext({ items, next, openId, show, day }) {
-  const q = items.find((x) => x.id === openId) || next, all = quests(items);
-  return html`<div className="peek" inert=${!show}><div className="peek-clip"><div className="peek-in">${q ? html`<ul><${Row} key=${q.id} q=${q} next=${q === next && day === dayKey()} open=${openId === q.id} /></ul>` : html`<p className="all-clear"><${Icon} name=${all.length ? 'check' : 'sun'} />${all.length ? 'Every quest is cleared' : 'Nothing planned here'}</p>`}</div></div></div>`;
+/** Phone, sheet lowered: the quest that is open, within reach of the thumb. */
+function OpenQuest({ items, next, openId, show, day }) {
+  const q = items.find((x) => x.id === openId); if (!q) return null;
+  return html`<div className="peek" inert=${show ? undefined : ''}><div className="peek-clip"><div className="peek-in"><ul><${Row} key=${q.id} q=${q} next=${q === next && day === dayKey()} open=${true} /></ul></div></div></div>`;
 }
 
 export function Ledger({ sheet }) {
@@ -68,7 +68,7 @@ export function Ledger({ sheet }) {
       <${Bar} pct=${sum.pct} label=${`${Math.round(sum.pct * 100)} percent of quests cleared`} /><${Bar} pct=${sum.minsTotal ? sum.minsLeft / sum.minsTotal : 0} tone="var(--mint-ink)" label=${`${fmtMins(sum.minsLeft)} of work left`} /></div>`;
   return html`
     <header className="tablet-head"><h2>${day === dayKey() ? 'Today’s schedule' : `${dayName(day)}’s schedule`}</h2><button className="btn gold small add" aria-haspopup="dialog" onClick=${() => actions.dialog('add')}><${Icon} name="plus" />${adapter.live ? 'Add new' : 'Add quest'}</button></header>
-    ${sheet && html`<${UpNext} items=${items} next=${next} openId=${openId} show=${stop === 'peek'} day=${day} />`}
+    ${sheet && html`<${OpenQuest} items=${items} next=${next} openId=${openId} show=${stop === 'peek'} day=${day} />`}
     ${sheet ? [total, week] : [week, total]}
     <div className="lands" ref=${box} tabIndex="0" role="region" aria-label="Quests by time of day">
       ${lands.map((l) => html`<section key=${l.id} className="slot" data-land=${l.id}>
