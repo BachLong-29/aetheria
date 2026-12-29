@@ -5780,9 +5780,10 @@ body {
 }
 
 /* On a very wide screen the page body stops stretching and sits in the middle. The header and
-   its event strip keep the full width; overlays (`fixed`) are left alone. */
+   its event strip keep the full width; overlays (`fixed`) are left alone. A body whose bars must
+   reach both edges sets `data-full-width` and centres its own content. */
 @media (width > 1600px) {
-  .app-frame .h-screen > :not([data-app-header], .fixed, [class*='toast']) {
+  .app-frame .h-screen > :not([data-app-header], [data-full-width], .fixed, [class*='toast']) {
     width: 100%;
     max-width: 1600px;
     margin-inline: auto;

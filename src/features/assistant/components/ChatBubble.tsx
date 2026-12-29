@@ -28,7 +28,7 @@ export function ChatBubble({ role, text }: ChatBubbleProps) {
           failed
             ? 'border-[var(--rose)] bg-[color-mix(in_oklab,var(--rose)_12%,transparent)] text-[var(--rose)]'
             : mine
-              ? 'border-[var(--gold)] bg-[color-mix(in_oklab,var(--gold)_14%,transparent)] text-[var(--text-hi)]'
+              ? 'border-[color-mix(in_oklab,var(--gold)_35%,var(--surface))]! bg-[color-mix(in_oklab,var(--gold)_12%,var(--surface))] text-[var(--text-hi)]'
               : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-hi)]',
         )}
       >

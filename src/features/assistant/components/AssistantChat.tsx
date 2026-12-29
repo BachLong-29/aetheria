@@ -280,8 +280,14 @@ export function AssistantChat({
   const canSend = draft.trim().length > 0 && !thinking && !loading && !blanksLeft;
 
   return (
-    <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
-      <div className="relative z-10 shrink-0 px-4 pt-2 pb-2 shadow-[0_6px_10px_-4px_oklch(0.32_0.03_270_/_0.7)]">
+    <div className={cn('flex min-h-0 flex-1 flex-col', className)} data-full-width>
+      {/* The same surface and hairline as the message box below, so the two frame the chat. */}
+      <div
+        className={cn(
+          'shrink-0 border-b border-[var(--border-lo)] px-4',
+          heading ? 'bg-[var(--bg-1)] py-3' : 'py-2',
+        )}
+      >
         <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-x-3 gap-y-2">
           {heading && <div className="order-1 min-w-0 flex-1">{heading}</div>}
           {/* Quick starts: fill the box with a sentence to complete, caret on the first blank.
@@ -320,7 +326,10 @@ export function AssistantChat({
         </div>
       </div>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+      <div
+        ref={scrollRef}
+        className="min-h-0 flex-1 overflow-y-auto px-4 py-5 [scrollbar-gutter:stable_both-edges]"
+      >
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
           {loading && (
             <div className="flex flex-col gap-3" aria-hidden>
