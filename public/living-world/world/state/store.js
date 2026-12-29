@@ -14,7 +14,7 @@ const ears = new Set();
 export const onMoment = (fn) => { ears.add(fn); return () => ears.delete(fn); };
 const tell = (m) => { for (const fn of ears) fn(m); };
 
-const whole = () => { const { profile, days, projects, relics, market, shop, treasury, wisdom, sample, seededOn } = state; return { version: 1, profile, days, projects, relics, market, shop, treasury, wisdom, sample, seededOn }; };
+const whole = () => { const { profile, days, projects, relics, market, shop, treasury, announcement, wisdom, sample, seededOn } = state; return { version: 1, profile, days, projects, relics, market, shop, treasury, announcement, wisdom, sample, seededOn }; };
 const push = (type, payload) => adapter.push(type, payload, whole);
 let tid = 0;
 export const toast = (t) => { const id = ++tid; set({ toasts: [{ id, ...t }] }); /* one at a time, so there is only ever one Undo */ setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), t.undo ? 5600 : 3200); };
@@ -36,6 +36,14 @@ export const actions = {
   stepDay: (n) => actions.selectDay(addDays(state.day, n)),
   openQuest(id) { set({ openQuest: id, openVault: null, place: 'day' }); },
   openProject(id) { set({ place: id ? 'island' : 'projects', openProject: id, openVault: null }); },
+  seenNews() { const a = state.announcement; if (a && state.prefs.seenNews !== a.id) actions.setPrefs({ seenNews: a.id }); },
+  /** Sample data: adds the gift once. Resolves to what was added, or null when there is nothing to claim. */
+  async claimGift() {
+    const a = state.announcement; if (!a || a.claimed || dayKey() > a.until) return null;
+    const profile = { ...state.profile, coins: state.profile.coins + a.gift.coins, gems: state.profile.gems + a.gift.gems };
+    set({ profile, announcement: { ...a, claimed: dayKey() } }); push('announcement.claim', { id: a.id }); return a.gift;
+  },
+  landGift(gift) { tell({ type: 'gift', ...gift }); toast({ text: `New Year gift: ${gift.gems} gems and`, coins: gift.coins }); },
   openRelic(id) { set({ place: 'relics', openRelic: id, openVault: null }); },
   openReward(id) { set({ place: 'shop', openReward: id, openVault: null }); },
   /** `w:id` for a wallet, `b:id` for a budget, null to step back. */
@@ -110,6 +118,11 @@ if (adapter.live) {
   };
   for (const k of ['addQuest', 'moveQuest', 'deleteQuest', 'projectTask', 'setPortrait', 'addTransaction']) actions[k] = () => toast({ text: 'View only here. Change it on the dashboard.' });
   actions.unlockRelic = () => {};
+  /** The app pays; the new balance arrives with the data. Throws to offer another try. */
+  actions.claimGift = async () => {
+    const a = state.announcement, { ok, retry } = await adapter.claimGift();
+    if (ok) return a.gift; if (retry) throw new Error('The gift was not claimed'); return null;
+  };
   actions.redeem = (id) => { if (state.redeeming) return; set({ redeeming: id }); adapter.redeem(id); };
   /** The app's answer. The new balance and stock arrive with the data. */
   actions.redeemed = ({ id, ok, reason }) => {

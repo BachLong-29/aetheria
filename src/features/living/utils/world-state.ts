@@ -12,6 +12,7 @@ import { toEmblem, type Emblem } from './emblems';
 import { toWorldArt, type WorldArt } from './world-art';
 import { toWorldShop } from './world-shop';
 import type { WorldTreasury } from './world-treasury';
+import type { Announcement } from '@/types/announcement';
 
 export { toWorldArt, type WorldArt };
 
@@ -142,6 +143,8 @@ interface WorldSource {
   /** null: they could not be loaded. */
   rewards: readonly Reward[] | null;
   treasury: WorldTreasury | null;
+  /** null: it could not be loaded, so there is no News button. */
+  announcement: Announcement | null;
   /** The Finance pages' own switch: amounts hidden there are hidden here. */
   hideMoney: boolean;
 }
@@ -181,6 +184,7 @@ export function toWorldState(source: WorldSource) {
         gems: char.gems,
       }),
     treasury: source.treasury,
+    announcement: source.announcement,
     hideMoney: source.hideMoney,
     wisdom: {
       text: 'Every quest completed is a step toward the hero you’re becoming.',

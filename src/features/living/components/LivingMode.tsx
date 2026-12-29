@@ -12,6 +12,7 @@ import { usePathname } from '@/i18n/navigation';
 import { useUIStore } from '@/stores/ui.store';
 import type { CalendarItem } from '@/types';
 
+import { useClaimGift } from '../hooks/useAnnouncement';
 import { useItemDetails } from '../hooks/useItemDetails';
 import { useItemTicks } from '../hooks/useItemTicks';
 import { useWorldState } from '../hooks/useWorldState';
@@ -24,7 +25,8 @@ import { worldId } from '../utils/world-state';
  * no build step), so it runs in a frame of its own and cannot disturb the app's styles or state.
  * It shows the person's own data: this side loads it with the app's hooks and hands it over by
  * `postMessage` (the messages are listed in `world/data/adapter.js`). The world can change two
- * things, whether an item is done and which reward is redeemed, and both are saved here. Creating is
+ * things: whether an item is done, which reward is redeemed and whether the season gift is claimed,
+ * and all are saved here. Creating is
  * done in the app's own dialogs, which open over the world.
  * The frame is only mounted while open, so nothing of it loads (or draws) until it is asked for.
  */
@@ -53,6 +55,7 @@ function LivingWorldFrame() {
   const [day, setDay] = useState(() => toLocalDate(new Date()));
   const { ticks, tick } = useItemTicks();
   const { mutateAsync: redeem } = useRedeemReward();
+  const { mutateAsync: claimGift } = useClaimGift();
   const { state, items, failed, retry } = useWorldState(day, ticks);
   /** The item opened in the world, by its id there. */
   const [openId, setOpenId] = useState<string | null>(null);
@@ -139,6 +142,18 @@ function LivingWorldFrame() {
             }),
         );
       }
+      if (e.data?.type === 'living-world:claim-gift') {
+        claimGift().then(
+          () => send({ type: 'living-world:gift-claimed', ok: true }),
+          (err: { response?: { status?: number } }) =>
+            // 409: claimed somewhere else. Not something to try again.
+            send({
+              type: 'living-world:gift-claimed',
+              ok: false,
+              retry: err.response?.status !== 409,
+            }),
+        );
+      }
       if (e.data?.type === 'living-world:hide-money') {
         useFinanceUIStore.setState({ amountsHidden: Boolean(e.data.hidden) });
       }
@@ -162,7 +177,7 @@ function LivingWorldFrame() {
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('message', onMessage);
     };
-  }, [close, items, pathname, redeem, send, tick]);
+  }, [claimGift, close, items, pathname, redeem, send, tick]);
 
   return (
     <div

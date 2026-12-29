@@ -1,4 +1,5 @@
 // Header, place title, navigation and the dial of the day.
+import { NewsButton } from './news.js';
 import { html, useStore, useState, useEffect, useRef, memo, Icon, Mark, Glyph, cx, world, usePress } from './kit.js';
 import { actions, get, set } from '../state/store.js';
 import { greeting, LANDS, landById, landOf, fmtMins, dayKey, toHours, toHHMM, nowHours, clamp, fromKey } from '../state/clock.js';
@@ -26,6 +27,7 @@ export function Header({ mobile }) {
     <${Avatar} /><div className="hello"><small>${date}</small><strong>${greeting()}, ${p.firstName}</strong></div><${Counters} />
     <div className="top-right">
       ${!mobile && m && html`<p className="market" title=${adapter.live ? undefined : 'Sample price, not live'}><span>${m.label}</span><b className="buy"><small>Buy</small>${m.buy}</b><b className="sell"><small>Sell</small>${m.sell}</b></p>`}
+      <${NewsButton} mobile=${mobile} />
       <button className="pill search" onClick=${() => actions.dialog('search')} aria-label="Search and fly to anything"><${Icon} name="search" />${!mobile && html`<span>Search</span><kbd>⌘K</kbd>`}</button>
       <button className="pill round" onClick=${() => actions.dialog('events')} aria-label=${`Events and reminders, ${notes} waiting`}><${Icon} name="bell" />${notes > 0 && html`<em>${notes}</em>`}</button>
       ${!mobile && engine === 'on' && html`<button className="pill round" onClick=${() => actions.setPrefs({ motion: motion === 'calm' ? 'full' : 'calm', motionChosen: true })} aria-label=${motion === 'calm' ? 'Let the world move' : 'Hold the world still'} title=${motion === 'calm' ? 'Let the world move' : 'Hold the world still'}><${Icon} name=${motion === 'calm' ? 'play' : 'pause'} /></button>`}

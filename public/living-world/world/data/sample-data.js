@@ -99,6 +99,11 @@ export function sampleState(today = dayKey()) {
       ],
     },
     market: { label: 'SJC gold', buy: '1.000.000₫', sell: '1.100.000₫' },
+    announcement: {
+      id: 'first-light-2027', kind: 'Season news', title: 'The Year of First Light', until: '2027-01-07', gift: { coins: 500, gems: 5 }, claimed: null,
+      text: '2027 is at the gate. Your streak, your coins and your relics come along, and the dawn has sent a small gift ahead.',
+      rows: [{ icon: 'gift', title: 'New Year gift' }, { icon: 'relic', title: 'The Perfect Day relic', open: 'relic' }, { icon: 'moon', title: 'Plan tomorrow tonight', open: 'tomorrow' }],
+    },
     wisdom: { text: 'Every quest completed is a step toward the hero you’re becoming.', by: 'The Oracle' },
   };
 }

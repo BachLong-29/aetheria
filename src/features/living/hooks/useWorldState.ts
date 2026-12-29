@@ -20,6 +20,7 @@ import { useCalendar } from '@/features/schedule/hooks/useCalendar';
 
 import type { CalendarItem } from '@/types';
 
+import { useAnnouncement } from './useAnnouncement';
 import { withTicks, type Ticks } from '../utils/item-ticks';
 import { toWorldState, type WorldState } from '../utils/world-state';
 import { toWorldTreasury } from '../utils/world-treasury';
@@ -84,6 +85,7 @@ export function useWorldState(
   const gold = useGoldPrice();
   const rewards = useRewards({ limit: 100 });
 
+  const announcement = useAnnouncement();
   const treasury = useTreasury();
   const hideMoney = useFinanceUIStore((s) => s.amountsHidden);
 
@@ -92,6 +94,7 @@ export function useWorldState(
     goals.isPending ||
     gold.isPending ||
     rewards.isPending ||
+    announcement.isPending ||
     treasury === undefined;
   // The weeks last loaded stay in use while the next ones load: the world still shows them, and what
   // is on show can be ticked.
@@ -114,6 +117,7 @@ export function useWorldState(
             gold: gold.data,
             rewards: rewards.data?.items ?? null,
             treasury,
+            announcement: announcement.data ?? null,
             hideMoney,
           }),
     [
@@ -126,6 +130,7 @@ export function useWorldState(
       gold.data,
       rewards.data,
       treasury,
+      announcement.data,
       hideMoney,
       avatar,
     ],

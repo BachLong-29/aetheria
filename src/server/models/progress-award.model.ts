@@ -1,7 +1,14 @@
 import type { Document } from 'mongoose';
 import mongoose, { Schema } from 'mongoose';
 
-export type ProgressAwardKind = 'task' | 'task-log' | 'habit' | 'quest' | 'penalty' | 'goal';
+export type ProgressAwardKind =
+  | 'task'
+  | 'task-log'
+  | 'habit'
+  | 'quest'
+  | 'penalty'
+  | 'goal'
+  | 'gift';
 
 export interface IProgressAward extends Document {
   userId: mongoose.Types.ObjectId;
