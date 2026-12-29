@@ -20,14 +20,14 @@ import { Artifact, REST } from './parts/artifact.js';
 import { buildDialog } from './ui/dialog.js';
 import * as score from './motion/score.js';
 
-/** The stylesheet travels with the module, so a page needs no extra line. */
-let sheet; const styles = () => (sheet ||= new Promise((r) => { const href = new URL('./announcement.css', import.meta.url).href; if ([...document.styleSheets].some((x) => x.href === href)) return r(); const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href }); l.onload = l.onerror = r; document.head.append(l); }));
+/** The stylesheet travels with the module, so a page needs no extra line. Nothing is shown before it is here; when it fails, the next call tries again. */
+let sheet; const styles = () => (sheet ||= new Promise((r, no) => { const href = new URL('./announcement.css', import.meta.url).href; if ([...document.styleSheets].some((x) => x.href === href)) return r(); const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href }); l.onload = () => r(); l.onerror = () => { sheet = null; l.remove(); no(new Error('announcement.css did not load')); }; document.head.append(l); }));
 const rest = (ms = 0) => new Promise((r) => (ms || !globalThis.scheduler?.yield ? setTimeout(r, ms) : scheduler.yield().then(r)));
 const ease = (dt, k) => 1 - Math.exp(-dt * k);
 /** closed → preparing → entering → open → leaving → closed */
 export class Announcement {
   constructor(opt = {}) {
-    this.opt = opt; this.state = 'closed'; this.t = 0; this.runs = new Set(); this.seen = 0; this.lean = { x: 0, y: 0, tx: 0, ty: 0 }; this.gaze = { x: 0.2, y: 0 }; this.hot = {}; this.spring = {}; this.pointer = null; this.off = new AbortController(); const on = (t, f) => addEventListener(t, f, { signal: this.off.signal });
+    styles().catch(() => {}); this.opt = opt; this.state = 'closed'; this.t = 0; this.runs = new Set(); this.seen = 0; this.lean = { x: 0, y: 0, tx: 0, ty: 0 }; this.gaze = { x: 0.2, y: 0 }; this.hot = {}; this.spring = {}; this.pointer = null; this.off = new AbortController(); const on = (t, f) => addEventListener(t, f, { signal: this.off.signal });
     for (const t of ['pointerup', 'pointercancel']) on(t, () => { this.pressed = null; this.dirty = true; }); on('resize', () => this.resized());
   }
   get still() { return this.opt.calm?.() ?? matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -37,13 +37,13 @@ export class Announcement {
   // ── Getting ready ─────────────────────────────────────────────────────────
   /** Builds the HTML at once. New content gets new HTML around the same canvas. */
   mount(content) {
-    const key = JSON.stringify(content); if (this.ui && this.key === key) { this.content = content; return; } const old = this.ui; this.key = key; this.content = content; this.fitted = null; styles();
+    const key = JSON.stringify(content); if (this.ui && this.key === key) { this.content = content; return; } const old = this.ui; this.key = key; this.content = content; this.fitted = null;
     const ui = this.ui = buildDialog(content, { act: () => this.act(), close: () => this.close('button'), row: (i) => this.emit('onRow', this.content.rows[i], this) }, old?.canvas); old?.dialog.remove(); if (this.flat) ui.dialog.classList.add('is-flat'); (this.opt.root || document.body).append(ui.dialog); this.listen(ui); this.art?.dress(content.rows.map((r) => r.icon));
   }
   /** Makes the 3D parts in small steps, so nothing on the page stutters. Safe to call early, for example when the button is hovered. */
   prepare(content = this.opt.content) {
     this.mount(content); if (this.ready) return this.ready; const ui = this.ui, q = typeof this.opt.quality === 'function' ? this.opt.quality() : this.opt.quality || 'high'; return (this.ready = (async () => {
-      await styles(); if (q === 'flat') return this.flatten(); try { this.stage = new Stage(ui.canvas, q); } catch { return this.flatten(); }
+      try { await styles(); } catch (e) { this.ready = null; throw e; } if (q === 'flat') return this.flatten(); try { this.stage = new Stage(ui.canvas, q); } catch { return this.flatten(); }
       ui.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (this.stage) this.flatten(); }); // not when dispose() lets go of it on purpose
       this.art = new Artifact(this.stage, { few: innerWidth < 760 || q === 'light', icons: content.rows.map((r) => r.icon) }); for (const _ of this.art.build()) await rest(); await document.fonts.ready; await rest(); this.measure(); await rest(); this.art.update(0.5); await this.stage.compile(); })());
   }
@@ -77,7 +77,7 @@ export class Announcement {
 
   // ── Opening and closing ───────────────────────────────────────────────────
   async open(content = this.opt.content) {
-    if (this.state !== 'closed') return; this.mount(content); const { ui } = this, d = ui.dialog; this.go('preparing'); this.reset(); this.done = this.next = false; this.emit('onOpen', this); d.showModal(); ui.scroll.scrollTop = 0; ui.title.focus({ preventScroll: true }); const calm = this.still;
+    if (this.state !== 'closed') return; this.mount(content); const { ui } = this, d = ui.dialog; this.go('preparing'); try { await styles(); } catch (e) { if (this.state === 'preparing') this.go('closed'); throw e; } if (this.off.signal.aborted) throw new Error('The announcement was taken away while it loaded'); if (this.state !== 'preparing') return; this.reset(); this.done = this.next = false; this.emit('onOpen', this); d.showModal(); ui.scroll.scrollTop = 0; ui.title.focus({ preventScroll: true }); const calm = this.still;
     gsap.killTweensOf(d); gsap.set(d, { '--veil': 0, '--seed': 0, '--show': calm ? 0 : 1 }); this.dimmed = gsap.to(d, { '--veil': calm ? 1 : 0.55, '--seed': calm ? 0 : 1, duration: 0.5, ease: 'power1.out' }); // the answer to the click never waits for the 3D
     try { await this.prepare(content); } catch (e) { console.error(e); this.flat = true; d.classList.add('is-flat'); } if (this.state !== 'preparing') return;
     if (this.fitted !== `${innerWidth}x${innerHeight}` || this.flat) this.measure(); this.dimmed.kill(); this.runs.clear(); this.hot = {}; if (this.art) this.art.pose = Object.assign(this.art.pose, REST());

@@ -25,8 +25,8 @@ const make = () => import('../../announcement/index.js').then(({ createAnnouncem
   onClosed() { const e = world.current?.engine; if (e) e.paused = paused; set({ news: false }); if (gift) actions.landGift(gift); then?.(); gift = then = null; },
 })).then((n) => { if (window.aetheria) window.aetheria.news = n; n.opt.mute = !!window.__mute; return n; });
 /** Everything heavy is made ahead, as soon as someone reaches for the button. */
-export const warm = () => { if (get().engine !== 'loading') load().then((n) => n.state === 'closed' && n.prepare(words()), () => {}); }; // a failure is told when someone really asks
-export async function openNews() { if (get().news) return; set({ news: true }); try { (await load()).open(words()); } catch (e) { console.error(e); set({ news: false }); toast({ text: 'The news did not load. Try again in a moment' }); } }
+export const warm = () => { if (get().engine !== 'loading') load().then((n) => n.state === 'closed' && n.prepare(words())).catch(() => {}); }; // a failure is told when someone really asks
+export async function openNews() { if (get().news) return; set({ news: true }); try { await (await load()).open(words()); } catch (e) { console.error(e); set({ news: false }); toast({ text: 'The news did not load. Try again in a moment' }); } }
 
 const STAR = html`<svg className="news-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.3 8.2 8.2 2.3-8.2 2.3L12 22.5l-2.3-8.2L1.5 12l8.2-2.3z" fill="#ffe2a0" /><path d="M12 1.5l2.3 8.2L12 12zM22.5 12l-8.2 2.3L12 12zM12 22.5l-2.3-8.2L12 12zM1.5 12l8.2-2.3L12 12z" fill="#e59a2a" /></svg>`;
 export const NewsButton = memo(({ mobile }) => {
