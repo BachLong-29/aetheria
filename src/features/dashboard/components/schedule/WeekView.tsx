@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import {
   DndContext,
@@ -17,6 +18,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 import { Icon } from '@/components/common/Icon';
+import { queryKeys } from '@/constants/query-keys';
 import { usePlannedWeeks } from '@/features/plan-week/hooks/useWeekPlanned';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/libs/utils';
@@ -41,18 +43,16 @@ import { EditTaskModal } from '@/features/tasks/components/shared/EditTaskModal'
 import { DayActionMenu } from './DayActionMenu';
 import { OccurrenceModal } from '@/features/events/components/OccurrenceModal';
 import { TaskPickerModal } from './TaskPickerModal';
-import { SessionPlanner, type PlannerTask } from '@/features/schedule/components/SessionPlanner';
-import { planSessionMoves } from '@/features/tasks/utils/session-moves';
-import {
-  SessionUpdatePrompt,
-  type SessionUpdateTarget,
-} from '@/features/tasks/components/shared/SessionUpdatePrompt';
+import { datesAfterSessionDrag, singleSessionTaskIds } from '@/features/tasks/utils/session-drag';
 import { taskToUITask } from '@/features/tasks/data/adapters';
 import { parseLocalDate, todayISO } from '@/features/tasks/utils/date.utils';
 import type { ScheduleBlock, Task as CoreTask } from '@/types';
 import { formatHours } from './week-strip';
 import { useProfile } from '@/features/profile/hooks/useProfile';
-import { useScheduleBlocks } from '@/features/schedule/hooks/useScheduleBlocks';
+import {
+  useScheduleBlocks,
+  useUpdateScheduleBlock,
+} from '@/features/schedule/hooks/useScheduleBlocks';
 import { EventFlame } from '@/features/events/components/EventFlame';
 import { useEventOccurrences, useOverrideEvent } from '@/features/events/hooks/useEvents';
 import { isEventLive, LIVE_TICK_MS } from '@/features/events/utils/live';
@@ -104,10 +104,6 @@ function formatWeekRange(weekStart: string): string {
   return `${fmt(start)} – ${fmt(end)}, ${end.getFullYear()}`;
 }
 
-function dayDiff(from: string, to: string): number {
-  return Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86400000);
-}
-
 const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function WeekView({
@@ -137,7 +133,12 @@ export function WeekView({
     return () => clearInterval(timer);
   }, []);
   const { mutate: overrideEvent } = useOverrideEvent();
-  const { mutate: updateTask } = useUpdateTask();
+  const { mutate: updateTask, mutateAsync: updateTaskAsync } = useUpdateTask();
+  const { mutateAsync: updateBlock } = useUpdateScheduleBlock();
+  const queryClient = useQueryClient();
+  // Every date, not just this week: a task with another session elsewhere cannot be dragged.
+  const { data: allTaskBlocks = [] } = useScheduleBlocks({ sourceType: 'task' });
+  const draggableTaskIds = useMemo(() => singleSessionTaskIds(allTaskBlocks), [allTaskBlocks]);
   const { mutate: deleteTask } = useDeleteTask();
   const { mutate: deleteQuest, isPending: deletingQuestPending } = useDeleteQuest();
   const { mutate: moveQuest } = useMoveQuest();
@@ -156,8 +157,6 @@ export function WeekView({
   const [pickerDay, setPickerDay] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<EventOccurrence | null>(null);
   const [deletingQuest, setDeletingQuest] = useState<Quest | null>(null);
-  const [sessionPrompt, setSessionPrompt] = useState<SessionUpdateTarget | null>(null);
-  const [plannerTask, setPlannerTask] = useState<PlannerTask | null>(null);
   const tDash = useTranslations('dashboard');
   const tPlan = useTranslations('planWeek');
   const { weeks: plannedWeeks, isLoaded: plannedLoaded } = usePlannedWeeks();
@@ -286,6 +285,17 @@ export function WeekView({
     setDeletingTask(undefined);
   }
 
+  async function moveSession(task: Task, blockId: string, day: string) {
+    try {
+      await updateBlock({ id: blockId, date: day });
+      await updateTaskAsync({ id: task.id, ...datesAfterSessionDrag(task, day) });
+    } catch {
+      // Part of it may have gone through: refetch so the card shows what the server has.
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all });
+    }
+  }
+
   function handleDragStart(event: DragStartEvent) {
     setActiveDrag(event.active.data.current as ActiveDrag);
   }
@@ -300,42 +310,9 @@ export function WeekView({
     if (drag.dayStr === targetDay) return;
 
     if (drag.type === 'task') {
-      const task = drag.item;
-      const diff = dayDiff(drag.dayStr, targetDay);
-      const newStartDate = addDays(task.startDate, diff);
-      const newEndDate = task.endDate ? addDays(task.endDate, diff) : undefined;
-
-      // Captured before the write: the ids do not change, and after the
-      // mutation invalidates, this list is briefly refetching.
-      const moves = planSessionMoves(
-        weekTaskBlocks.filter((b) => b.sourceId === task.id),
-        task.startDate,
-        newStartDate,
-      );
-
-      updateTask(
-        { id: task.id, startDate: newStartDate, endDate: newEndDate },
-        {
-          onSuccess: () => {
-            // Sessions stay on the day they were booked, so a task dragged away
-            // from them needs the same prompt the edit modal gives.
-            if (moves.length === 0) return;
-            setSessionPrompt({
-              moves,
-              dateMoved: true,
-              plannerData: {
-                id: task.id,
-                name: task.name,
-                icon: task.icon,
-                color: task.color,
-                duration: task.duration,
-                startDate: newStartDate,
-                endDate: newEndDate,
-              },
-            });
-          },
-        },
-      );
+      // Only single-session tasks can be picked up, so the card is that session.
+      const block = allTaskBlocks.find((x) => x.sourceId === drag.item.id && x.duration > 0);
+      if (block) void moveSession(drag.item, block.id, targetDay);
     } else if (drag.type === 'quest') {
       moveQuest({ id: drag.item.id, dueDate: targetDay });
     } else if (drag.type === 'habit') {
@@ -500,24 +477,21 @@ export function WeekView({
                           const task = item.item;
                           const blocked = isBlocked(task);
                           const itemKey = item.blockId ?? `span-${task.id}`;
-                          // A task carrying both ends of a range shows up on
-                          // every day it covers, so dragging one of those days
-                          // is an ambiguous way to move the whole span. It gets
-                          // moved by editing its dates instead.
-                          const spansDates = Boolean(task.endDate);
+                          // A span card has no session to move; its dates are edited instead.
+                          const locked = !item.blockId || !draggableTaskIds.has(task.id);
                           return (
                             <DraggableItem
                               key={itemKey}
                               id={`task|${task.id}|${dayStr}|${itemKey}`}
                               data={{ type: 'task', item: task, color: item.color, dayStr }}
-                              disabled={spansDates}
+                              disabled={locked}
                             >
                               <div
                                 className={cn(
                                   miniTask,
                                   task.status === 'done' && miniTaskDone,
                                   blocked && miniTaskBlocked,
-                                  spansDates && miniTaskNoGrab,
+                                  locked && miniTaskNoGrab,
                                 )}
                                 style={{ borderLeftColor: item.color, borderLeftWidth: 2 }}
                                 onClick={() => handleEdit(task)}
@@ -686,18 +660,6 @@ export function WeekView({
       </DndContext>
 
       {/* Pick — assign an existing task onto a day */}
-      <SessionUpdatePrompt
-        target={sessionPrompt}
-        onClose={() => setSessionPrompt(null)}
-        onManage={setPlannerTask}
-      />
-
-      <SessionPlanner
-        open={plannerTask !== null}
-        task={plannerTask}
-        onClose={() => setPlannerTask(null)}
-      />
-
       {/* Quests have no edit path, so removing a mistaken one is the only repair */}
       <ConfirmDialog
         open={deletingQuest !== null}
