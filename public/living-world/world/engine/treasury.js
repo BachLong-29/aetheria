@@ -89,7 +89,7 @@ function isle({ group, wallets, budgets, solid, both, proxy, items, glow }) {
 export function makeTreasury(data) {
   const group = new THREE.Group(), pick = [], items = [], solid = surface(), both = surface({ side: THREE.DoubleSide }), hidden = new THREE.MeshBasicMaterial(), glow = [];
   group.position.set(Math.sin(ISLE.a) * ISLE.r, ISLE.y, Math.cos(ISLE.a) * ISLE.r); group.rotation.y = ISLE.a; group.visible = false;
-  const none = { group, pick, items, byId: () => undefined, spot: () => ({ x: group.position.x, y: ISLE.y, z: group.position.z }), top: (it, out) => out.copy(group.position), select() {}, set() {}, show() {}, update() {} };
+  const none = { group, pick, items, byId: () => undefined, spot: () => ({ x: group.position.x, y: ISLE.y, z: group.position.z }), top: (it, out) => out.copy(group.position), foot: (it, out) => out.copy(group.position), select() {}, set() {}, show() {}, update() {} };
   if (!data) return none;
 
   const ground = new THREE.Mesh(land(), surface({ leaf: 0.05 })); ground.receiveShadow = true; group.add(ground);
@@ -109,6 +109,7 @@ export function makeTreasury(data) {
     /** Resting place of an item in the world (the middle of the isle without one), whatever the isle is doing now. */
     spot(id) { const x = byId(id), y = group.position.y; still(); x ? V.set(0, 0, 0).applyMatrix4(x.g.matrixWorld) : V.set(0, 0, 0.8).applyMatrix4(group.matrixWorld); group.position.y = y; return { x: V.x, y: V.y, z: V.z, item: x }; },
     top: (x, out) => out.set(0, x.top + 0.1, 0).applyMatrix4(x.g.matrixWorld),
+    foot: (x, out) => out.set(0, 0, 0.8).applyMatrix4(x.g.matrixWorld),
     /** Wallets are measured against the fullest wallet; the root keeps small ones visible. */
     set(next, move) { const most = Math.max(1, ...next.wallets.map((w) => w.balance)); for (const x of items) { const id = x.id.slice(2), w = x.kind === 'wallet' ? next.wallets.find((q) => q.id === id) : next.budgets.find((q) => q.id === id); if (!w) continue; x.goal = x.kind === 'wallet' ? Math.sqrt(Math.max(0, w.balance) / most) : w.limit > 0 ? w.spent / w.limit : w.spent > 0 ? 1.01 : 0; if (!move) { x.v = x.goal; x.apply(x.v); } } },
     show(on, now) { want = on ? 1 : 0; if (now) up = want; },
