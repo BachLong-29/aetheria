@@ -85,8 +85,8 @@ export function CashLogReminderModal({ suppressed }: { suppressed?: boolean }) {
         </div>
       </ModalBody>
       <ModalFoot>
-        <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
-          <Button variant="ghost" onClick={close} className="w-full justify-center sm:w-auto">
+        <div className="grid w-full gap-2 sm:grid-cols-2">
+          <Button variant="ghost" onClick={close} className="w-full justify-center">
             Later
           </Button>
           <Button
@@ -95,7 +95,7 @@ export function CashLogReminderModal({ suppressed }: { suppressed?: boolean }) {
               close();
               openQuickAddTransaction();
             }}
-            className="w-full justify-center sm:w-auto"
+            className="w-full justify-center"
           >
             Log it now
           </Button>
