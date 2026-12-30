@@ -371,10 +371,7 @@ export function RewardManagement() {
       )}
 
       {deletingId && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[oklch(0_0_0_/_0.6)] p-4 backdrop-blur-sm"
-          onClick={(e) => e.target === e.currentTarget && setDeletingId(null)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[oklch(0_0_0_/_0.6)] p-4 backdrop-blur-sm">
           <div className="w-full max-w-[360px] bg-[var(--panel)] border border-[var(--border)] rounded-[var(--r-md)] shadow-[0_16px_48px_oklch(0_0_0_/_0.4)] p-5">
             <div className="font-[var(--font-title)] text-[13px] font-bold text-[var(--text-hi)] tracking-[0.06em] mb-1.5">
               <span className="text-[var(--rose)] mr-1.5">⚠</span>Delete Reward

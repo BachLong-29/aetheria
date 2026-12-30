@@ -174,7 +174,7 @@ export function TimePicker({
         pos &&
         createPortal(
           <>
-            {asSheet && <PickerBackdrop onClose={() => setOpen(false)} />}
+            {asSheet && <PickerBackdrop />}
             <div
               ref={panelRef}
               role="dialog"

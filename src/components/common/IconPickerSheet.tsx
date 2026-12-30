@@ -118,6 +118,7 @@ export function IconPickerSheet({
       onClose={onClose}
       bottomSheet
       scrollable
+      closeButton
       maxWidth="520px"
       className="h-[85dvh] sm:h-[620px]"
     >

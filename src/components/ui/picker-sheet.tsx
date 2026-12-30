@@ -24,14 +24,13 @@ export const PICKER_SHEET_PANEL =
   'bg-[linear-gradient(180deg,var(--bg-2),var(--bg-1))] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 ' +
   'shadow-[0_-8px_40px_oklch(0_0_0_/_0.5)] animate-sheet-in';
 
-/** The dimmed layer behind a picker sheet; tapping it closes the picker. */
-export function PickerBackdrop({ onClose }: { onClose: () => void }) {
+/** The dimmed layer behind a picker sheet. Tapping it does nothing; the sheet's ✕ closes it. */
+export function PickerBackdrop() {
   return (
     <div
       aria-hidden="true"
       className="fixed inset-0 z-[1050] bg-black/60"
       onMouseDown={(e) => e.stopPropagation()}
-      onClick={onClose}
     />
   );
 }

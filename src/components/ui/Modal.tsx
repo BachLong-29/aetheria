@@ -100,6 +100,10 @@ export function ModalFoot({ children, className }: ModalFootProps) {
   );
 }
 
+/**
+ * Closes from its own buttons or Escape only. A click on the mask does nothing, so every modal
+ * needs a visible way out: a Cancel/Close button in its footer, or `closeButton`.
+ */
 export function Modal({
   open,
   onClose,
@@ -141,15 +145,17 @@ export function Modal({
   const modal = (
     <div
       className={cn(
-        'fixed inset-0 z-[1000] flex justify-center',
-        bottomSheet ? 'items-end sm:items-center sm:p-4' : 'items-center p-4',
+        // Scrolls when the modal is taller than the screen, so its buttons can always be reached.
+        // Centred with auto margins: `items-center` would cut the top off where no scroll gets to.
+        'fixed inset-0 z-[1000] flex items-start justify-center overflow-x-hidden overflow-y-auto overscroll-contain',
+        bottomSheet ? 'sm:p-4' : 'p-4',
       )}
       style={{ background: 'oklch(0.03 0.02 270 / 0.7)', backdropFilter: 'blur(6px)' }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         className={cn(
           'relative w-full overflow-hidden',
+          bottomSheet ? 'mt-auto sm:my-auto' : 'my-auto',
           'border border-[var(--gold)] shadow-[var(--sh-4),var(--sh-glow-gold)]',
           bottomSheet
             ? 'max-w-none sm:max-w-[var(--modal-max-w)] rounded-t-[20px] sm:rounded-[var(--r-lg)] animate-sheet-in sm:animate-[modal-in_0.3s_cubic-bezier(0.34,1.56,0.64,1)]'

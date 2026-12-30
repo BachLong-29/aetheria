@@ -42,13 +42,10 @@ export function ImageLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={alt}
-      className="fixed inset-0 z-[2000] flex cursor-zoom-out items-center justify-center bg-black/85 p-4"
+      className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/85 p-4"
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
-      onClick={(e) => {
-        e.stopPropagation();
-        onClose();
-      }}
+      onClick={(e) => e.stopPropagation()}
     >
       <div className="relative h-full max-h-[90vh] w-full max-w-[90vw]">
         <Image src={src} alt={alt} fill sizes="90vw" className="object-contain" />

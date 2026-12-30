@@ -360,7 +360,7 @@ export function Select({
           menuRect &&
           createPortal(
             <>
-              {asSheet && <PickerBackdrop onClose={() => setOpen(false)} />}
+              {asSheet && <PickerBackdrop />}
               <div
                 ref={menuRef}
                 style={

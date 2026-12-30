@@ -249,7 +249,7 @@ export function DatePicker({
         panelPos &&
         createPortal(
           <>
-            {asSheet && <PickerBackdrop onClose={() => setOpen(false)} />}
+            {asSheet && <PickerBackdrop />}
             <div
               ref={panelRef}
               className={

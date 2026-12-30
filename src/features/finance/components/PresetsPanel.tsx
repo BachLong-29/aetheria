@@ -134,7 +134,7 @@ function PresetFormModal({ open, onClose, preset }: FormProps) {
   }
 
   return (
-    <Modal open={open} onClose={onClose} maxWidth="440px">
+    <Modal open={open} onClose={onClose} maxWidth="440px" closeButton>
       <ModalHead
         tag={t('presets.title')}
         title={preset ? `✎ ${t('presets.edit')}` : `＋ ${t('presets.add')}`}

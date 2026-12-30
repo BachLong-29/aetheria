@@ -71,7 +71,7 @@ export function QuickNotes() {
 
   return (
     <>
-      <Modal open={open} onClose={closeNotes} maxWidth="520px" bottomSheet>
+      <Modal open={open} onClose={closeNotes} maxWidth="520px" bottomSheet closeButton>
         <ModalHead title="Quick Notes" />
         <ModalBody>
           <div className="flex flex-col gap-3">

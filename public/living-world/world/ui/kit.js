@@ -68,12 +68,11 @@ export const Glyph = ({ land }) => ({
   twilight: html`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.2A7 7 0 1 0 16.8 13 6 6 0 0 1 13.5 3.2z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>`,
 }[land]);
 
-/** Native modal dialog with light dismiss, including browsers without closedby. */
+/** Native modal dialog. Closes from its own button or Escape; a click on the mask does nothing. */
 export function Modal({ open, onClose, label, className, children }) {
   const ref = useRef(null);
   useEffect(() => { const n = ref.current; if (open && !n.open) { n.showModal(); n.querySelector('[data-focus]')?.focus(); } if (!open && n.open) n.close(); }, [open]);
-  useEffect(() => { const n = ref.current; if ('closedBy' in HTMLDialogElement.prototype) return undefined; const click = (e) => { if (e.target !== n) return; const r = n.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) n.close(); }; n.addEventListener('click', click); return () => n.removeEventListener('click', click); }, []);
-  return html`<dialog ref=${ref} className=${cx('modal', className)} aria-label=${label} closedby="any" onClose=${onClose}>${open ? children : null}</dialog>`;
+  return html`<dialog ref=${ref} className=${cx('modal', className)} aria-label=${label} closedby="closerequest" onClose=${onClose}>${open ? children : null}</dialog>`;
 }
 /** Keeps the row with data-id=id inside its scroll box. Used by every list that has something selected. */
 export function useFollow(box, id, extra) {

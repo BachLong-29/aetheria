@@ -713,10 +713,7 @@ function BingoDetailPanel({
   return (
     <>
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-[800] bg-[oklch(0_0_0_/_0.55)] backdrop-blur-sm animate-[fade-in_0.3s_ease]"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 z-[800] bg-[oklch(0_0_0_/_0.55)] backdrop-blur-sm animate-[fade-in_0.3s_ease]" />
 
       {/* Panel */}
       <aside

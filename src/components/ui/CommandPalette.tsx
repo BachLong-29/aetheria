@@ -139,7 +139,6 @@ export function CommandPalette({
     <div
       className="fixed inset-0 z-[1100] flex items-start justify-center pt-24 px-4"
       style={{ background: 'oklch(0.03 0.02 270 / 0.7)', backdropFilter: 'blur(6px)' }}
-      onClick={(e) => e.target === e.currentTarget && handleClose()}
     >
       <div
         className={cn(
@@ -162,9 +161,17 @@ export function CommandPalette({
             onKeyDown={handleKeyDown}
             className="flex-1 bg-transparent border-none outline-none text-[var(--text-hi)] text-[18px] placeholder:text-[var(--text-dim)]"
           />
-          <span className="font-[var(--f-mono)] text-[9px] tracking-[0.1em] text-[var(--text-md)] bg-[var(--bg-3)] border border-b-2 border-[var(--border)] rounded-[3px] px-1.5 py-0.5 shrink-0">
-            ESC
-          </span>
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label={t('modal.close')}
+            className="-my-2 -mr-2 flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center text-[var(--text-md)] hover:text-[var(--text-hi)]"
+          >
+            <span className="text-[15px] sm:hidden">✕</span>
+            <span className="hidden font-[var(--f-mono)] text-[9px] tracking-[0.1em] bg-[var(--bg-3)] border border-b-2 border-[var(--border)] rounded-[3px] px-1.5 py-0.5 sm:inline">
+              ESC
+            </span>
+          </button>
         </div>
 
         <div className="p-1 max-h-80 overflow-y-auto">

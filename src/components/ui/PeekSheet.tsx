@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslations } from 'next-intl';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 
 import { cn } from '@/libs/utils';
@@ -59,7 +60,7 @@ export interface PeekSheetProps {
  * card with a 10px margin, the entry's colour washed over it, a head (icon tile, eyebrow, title),
  * chips, a note, a progress bar, four-ish facts in two columns, and a row of action tiles.
  *
- * It rises and scales in together with the scrim, and leaves the same way in reverse. A scrim tap,
+ * It rises and scales in together with the scrim, and leaves the same way in reverse. The ✕,
  * Escape, or a downward drag or flick (see `shouldDismiss`) closes it. The drag starts from the
  * head only, so the body underneath can still scroll with a finger — a drag listener on the whole
  * card would take every touch the scroll needed.
@@ -79,6 +80,7 @@ export function PeekSheet({
   actions = [],
   children,
 }: PeekSheetProps) {
+  const t = useTranslations('common');
   const dragControls = useDragControls();
   // Portalled to <body>, which does not exist while the page is rendered on the server.
   const mounted = useSyncExternalStore(
@@ -111,7 +113,6 @@ export function PeekSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={onClose}
             aria-hidden="true"
           />
 
@@ -168,6 +169,16 @@ export function PeekSheet({
                     {title}
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  // Not the start of a drag: the head under it is the sheet's handle.
+                  onPointerDown={(e) => e.stopPropagation()}
+                  aria-label={t('modal.close')}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-[var(--r-sm)] text-[13px] text-[var(--text-lo)] hover:bg-[var(--panel2)] hover:text-[var(--text-hi)]"
+                >
+                  ✕
+                </button>
               </div>
 
               {tags && <div className="flex flex-wrap items-center gap-2">{tags}</div>}

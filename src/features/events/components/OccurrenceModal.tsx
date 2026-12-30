@@ -39,7 +39,7 @@ interface Props {
  */
 export function OccurrenceModal({ occurrence, onClose, ...rest }: Props) {
   return (
-    <Modal open={occurrence !== null} onClose={onClose} maxWidth="380px">
+    <Modal open={occurrence !== null} onClose={onClose} maxWidth="380px" closeButton>
       {/* Keyed, so each occurrence starts from its own date and time. */}
       {occurrence && <OccurrenceForm key={occurrence.id} occurrence={occurrence} {...rest} />}
     </Modal>
@@ -62,7 +62,7 @@ function OccurrenceForm({
 
   return (
     <>
-      <ModalHead title={`↻ ${occurrence.title}`} />
+      <ModalHead title={`↻ ${occurrence.title}`} className="pr-12" />
       <ModalBody>
         <p className="mb-3 text-[12px] leading-relaxed text-[var(--text-mid)]">
           {t('hint', { date: occurrence.date })}
